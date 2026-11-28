@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-29 — Thử đăng nhập Google thật trên localhost (BE6)
+
+- **Người làm:** Leader.
+- **Đã xong:** thử PR #50 với OAuth client ID của Daika trên `http://localhost:3000` (server Node + PostgreSQL 16 trong Docker), bằng Chrome. Bảng "Tài khoản" hiện nút "Đăng nhập bằng Google", Console không lỗi. Đăng nhập xong thì server tạo user có `google_sub` và avatar, trang tải lại, nút thành avatar, bảng có tên, email, "Đăng xuất". Đăng xuất đưa trang về khách, `nholau-signed-in` là `null`.
+- **Tiếp theo:** thử lại trên domain thật sau BE9 (thêm origin domain vào OAuth client) rồi đánh BE6 Xong; BE7 nối vào `onSignIn()`.
+- **Vướng mắc:** khung trình duyệt trong app Claude không mở được popup Google, phải thử bằng Chrome.
+
 ## 2026-11-28 — Nút đăng nhập/đăng xuất Google (BE6)
 
 - **Người làm:** Leader.
