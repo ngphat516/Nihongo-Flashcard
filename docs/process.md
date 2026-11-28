@@ -24,6 +24,25 @@
 - **Màu và cấu trúc:** lấy 6 màu từ `deck.color` bằng class `cover-*` có sẵn cho chấm cạnh tên và dải đầu thẻ. Hai mặt trắng, chữ đậm; màu 4 nút đánh giá cố định. Ví dụ gắn `lang="ja"`; gợi ý Space dành cho desktop, mobile hiện lời nhắc chạm. Chỉ sửa `pages/study/` và tài liệu tiến độ, không đổi token chung hoặc luồng dữ liệu.
 - **Kiểm tra:** Node 24 + PostgreSQL 16, `npm ci` và `npm test`: **150 pass, 0 fail, 0 skip**. Edge headless: **35 kiểm tra thiết kế qua**, các chiều rộng 320/360/375/390/430/768/1366/1920/2560 và ngang 812×375; cả hai mặt, 6 màu bộ, 2 chiều học và tải lại, ví dụ dài, chữ phóng 200%, giảm chuyển động. Không cuộn ngang; ở 375×812 với nội dung ngắn thấy thẻ và 4 nút trên thanh điều hướng. **36 kiểm tra hồi quy BE8 qua**, gồm chậm/mất mạng, lỗi 409/401, xóa thẻ/bộ và retry; thử riêng đủ 4 tooltip/phím 1–4 lưu đúng mức đánh giá. Ảnh `pages/study/screenshots/design-*`.
 - **Tiếp theo:** Leader review S14. Chưa thử Safari hoặc điện thoại thật; câu ví dụ dài/chữ phóng lớn có thể cần cuộn trang theo thiết kế.
+## 2026-11-29 — Thử đăng nhập Google thật trên localhost (BE6)
+
+- **Người làm:** Leader.
+- **Đã xong:** thử PR #50 với OAuth client ID của Daika trên `http://localhost:3000` (server Node + PostgreSQL 16 trong Docker), bằng Chrome. Bảng "Tài khoản" hiện nút "Đăng nhập bằng Google", Console không lỗi. Đăng nhập xong thì server tạo user có `google_sub` và avatar, trang tải lại, nút thành avatar, bảng có tên, email, "Đăng xuất". Đăng xuất đưa trang về khách, `nholau-signed-in` là `null`.
+- **Tiếp theo:** thử lại trên domain thật sau BE9 (thêm origin domain vào OAuth client) rồi đánh BE6 Xong; BE7 nối vào `onSignIn()`.
+- **Vướng mắc:** khung trình duyệt trong app Claude không mở được popup Google, phải thử bằng Chrome.
+
+## 2026-11-28 — Nút đăng nhập/đăng xuất Google (BE6)
+
+- **Người làm:** Leader.
+- **Đã xong:** nhánh `core/dang-nhap-google`, PR #50.
+  - `core/account.js` (mới): nút "Tài khoản" ở cột điều hướng, `startPage()` tự gọi nên không sửa JS trang nào. Khách bấm nút thì mở bảng, tải client ID và script Google, vẽ nút "Đăng nhập bằng Google"; Google trả `credential` → `POST /api/auth/google` → `rememberSignedIn(true)` → tải lại trang. Đã đăng nhập: avatar + tên trên nút, bảng có email và nút "Đăng xuất" (`POST /api/auth/logout` → `rememberSignedIn(false)` → `disableAutoSelect()` → tải lại). Tên, email, avatar dựng bằng `h()`; avatar chỉ nhận `https:`, `referrerpolicy="no-referrer"`, ảnh lỗi thì hiện chữ cái đầu. Có `onSignIn(fn)` để BE7 nối vào sau đăng nhập.
+  - 4 file HTML: thêm nút `rail-account` và `account-panel` sau nút furigana. `styles/base.css`: CSS nút và bảng; điện thoại thành ô thứ 6 trên thanh tab.
+  - `server/routes/auth.js`: thêm `GET /api/auth/config` trả `{ googleClientId }` từ `.env`, thiếu thì `503` (file của Daika, Leader chốt cách này).
+  - Test: `tests/account.test.js` (fetch giả, không gọi Google), thêm test `GET /api/auth/config` trong `tests/api/auth.test.js`.
+- **Quyết định:** client ID lấy từ `GET /api/auth/config`; nút tài khoản ở 375px là ô thứ 6 trên thanh tab; script Google chỉ tải khi mở bảng đăng nhập hoặc bấm Đăng xuất. Ghi ở architecture.md, design.md, backend-trien-khai.md.
+- **Kiểm tra:** `REQUIRE_TEST_POSTGRES=1 npm test` (Docker, PostgreSQL 16): **162 pass, 0 fail, 0 skip**. `python -m http.server`: khách không có request `/api/` hay tới Google, `?seed` chạy như cũ; bấm "Tài khoản" thì báo cần máy chủ Node (Console có dòng 404 của trình duyệt sau khi bấm). Server Node + PostgreSQL trong Docker, phiên thử tạo bằng `signSession`: đã đăng nhập thì dữ liệu đọc từ `/api/*`, nút và bảng đúng ở 1440px, 375px, 320px, không cuộn ngang; Đăng xuất xóa cookie và dấu, trang về khách không gọi `/api`. Ở 320px nhãn "Trang chủ", "Tài khoản" bị cắt "…".
+- **Tiếp theo:** thử đăng nhập Google thật trên `localhost:3000` (cần `GOOGLE_CLIENT_ID` có origin `http://localhost:3000`), BE7 nối vào `onSignIn()`.
+- **Vướng mắc:** chưa thử được nút Google thật vì máy chưa có OAuth client ID. Domain thật chưa có (BE1, BE9 chưa xong), nên BE6 chưa đánh Xong.
 
 ## 2026-11-27 — Sửa theo review PR #47 (BE8)
 
