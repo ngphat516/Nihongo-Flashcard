@@ -16,6 +16,15 @@
 
 ---
 
+## 2026-11-29 — Đưa dữ liệu khách lên tài khoản (BE7)
+
+- **Người làm:** Leader.
+- **Đã xong:** nhánh `core/dua-du-lieu-khach` từ `main` sau PR #49. `core/guest-upload.js` (mới): ngay sau đăng nhập, nếu máy có dữ liệu khách thì hỏi "Bạn đang có dữ liệu trên máy. Đưa lên tài khoản?" kèm số bộ thẻ, thẻ, lượt ôn; đưa lên thì gửi bộ → thẻ → lượt ôn, xong hết thì xóa khỏi máy, lỗi thì báo trong hộp thoại và cho "Thử lại". `core/storage.js` thêm `readGuestData`, `uploadGuestData` (chia batch theo 1000 bản ghi và dưới 2 MB), `removeGuestData`, không phụ thuộc chế độ đã nhớ. `core/account.js` đăng ký bằng `onSignIn()`. Không sửa `server/`, `db/`, `pages/`.
+- **Quyết định (người dùng chốt, ghi ở product.md):** đưa lên xong thì xóa dữ liệu trên máy; bấm "Không" thì lần đăng nhập sau hỏi lại; bản ghi không hợp lệ bị bỏ qua và báo số lượng; `?seed` đưa lên như dữ liệu thường.
+- **Tìm thấy khi làm:** (1) server trả `404` cho **cả batch** (rollback) khi có id đã thuộc tài khoản khác, nên không ghi chéo được; xóa dữ liệu khỏi máy sau khi đưa lên tránh được trường hợp này. (2) `?seed` sinh mốc thời gian lẻ (VD `reviewedAt` `…810.64`) mà server chỉ nhận số nguyên ms: `prepareGuestData` làm tròn, nếu không thì hơn nửa dữ liệu mẫu bị bỏ.
+- **Kiểm tra:** Docker PostgreSQL 16, `npm ci` và `REQUIRE_TEST_POSTGRES=1 npm test`: **176 pass, 0 fail, 0 skip** (thêm `tests/guest-upload.test.js` fetch giả: thứ tự, chia batch theo số lượng và kích thước, lỗi giữa chừng rồi thử lại; `tests/api/guest-upload.test.js` trên DB thật: gửi 2 lần không nhân đôi, server có tiến độ mới hơn thì giữ, user B không ghi chéo dữ liệu của A). `localhost:3000` (Node + PostgreSQL): khách `?seed` + 1 bộ tự tạo, học 2 thẻ → đưa lên tài khoản thử A: DB 4 bộ / 45 thẻ / 275 lượt ôn, khớp Trang chủ và Album ở chế độ đăng nhập, localStorage trống. Tài khoản thử B, giả lập mất mạng ở batch thẻ: báo lỗi, DB dở 3 bộ / 0 thẻ, máy còn đủ; "Thử lại" → 3 / 42 / 279, không nhân đôi. 375px không cuộn ngang, có dòng "Bỏ qua 1 thẻ không hợp lệ"; "Không" giữ dữ liệu; Console không lỗi; khách không gọi `/api/`, `?reset` chạy như cũ.
+- **Tiếp theo:** bấm nút Google thật bằng Chrome trên `localhost:3000` (lần này Chrome extension không kết nối, nên phiên thử tạo bằng `signSession` và gọi thẳng `offerGuestUpload()`, đúng hàm `onSignIn` chạy); Leader review PR.
+
 ## 2026-11-29 — Làm rõ dải màu thẻ theo review PR #49 (S14)
 
 - **Người làm:** At.

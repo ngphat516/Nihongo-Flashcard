@@ -385,6 +385,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
    - Thêm khu vực tài khoản ở cột điều hướng `.rail` (cả 4 file HTML + `styles/base.css`): hiển thị nút **"Đăng nhập Google"** khi là khách; khi đã đăng nhập hiện avatar nhỏ + tên + nút **"Đăng xuất"** (`POST /api/auth/logout`). Kiểm tra gọn ở cả `1440px` và `375px` (thanh tab dưới đáy).
    - **Đưa dữ liệu khách lên tài khoản:** khi vừa đăng nhập thành công mà `localStorage` (`nholau:decks`, `nholau:cards`, `nholau:reviewLogs`) có dữ liệu, bật hộp thoại hỏi: *"Bạn đang có dữ liệu trên máy. Đưa lên tài khoản?"*.
      - Nếu đồng ý → validate lại bằng logic nhập của C7 rồi đẩy lên server qua `POST /api/decks/batch`, `POST /api/cards/batch`, `POST /api/reviewLogs/batch` (dùng UUID sẵn có nên bấm lại không nhân đôi). Sau đó xóa hoặc đánh dấu đã chuyển ở localStorage.
+     - **Đã làm (BE7):** kiểm tra bằng `validateDeck` / `validateCard` trong `core/guest-upload.js` (không import `pages/create/file-io.js`, vì `core/` không import file của trang); đưa lên xong thì xóa khỏi máy. Không sửa `server/`. Chi tiết ở [architecture.md › Các lớp JS](architecture.md#các-lớp-js), quyết định ở [product.md](product.md#đưa-dữ-liệu-trên-máy-lên-tài-khoản).
 
 6. **Trạng thái mạng & Điều phối / Kiểm thử cuối** (BE8, L3, BE11)
    - Hoàn thiện trạng thái đang tải, báo lỗi mạng rõ ràng (tận dụng khung lỗi của `startPage`) trên **Trang chủ**, đồng thời nhắc Daika (`Album`), kakushi (`Tạo thẻ`), At (`Học`) làm phần của trang mình (mỗi người chỉ sửa folder trang của mình).

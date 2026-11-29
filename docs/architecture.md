@@ -80,6 +80,7 @@ core/repo.js ──► core/storage.js ──► localStorage   (khách)
 
 dom.js, routes.js, furigana.js: tiện ích cho trang
 dom.js startPage() ──► account.js ──► fetch /api/auth/* · storage.session() · rememberSignedIn()
+                           └─► guest-upload.js ──► storage.readGuestData / uploadGuestData / removeGuestData
 ```
 
 - **Trang** chỉ lo giao diện: đọc dữ liệu qua `repo.js`, vẽ bằng `h()`, gắn sự kiện.
@@ -88,6 +89,7 @@ dom.js startPage() ──► account.js ──► fetch /api/auth/* · storage.s
   - Trình duyệt chưa có dấu đăng nhập (key `nholau-signed-in`) → **khách**: localStorage, không gọi mạng.
   - Có dấu → hỏi `GET /api/me`: `200` → **đã đăng nhập**, gọi API; `401` / `404` → xóa dấu, về khách. Dấu chỉ để khỏi hỏi server khi chắc chắn là khách (Chrome ghi mọi `401`/`404` thành lỗi đỏ trong Console); quyền thật nằm ở cookie phiên. BE6 ghi dấu bằng `rememberSignedIn(true)` sau khi đăng nhập, `false` khi đăng xuất.
   - Hàm chung: `list(c, filter?)`, `get`, `put(c, item, { expectedUpdatedAt? })`, `putMany`, `remove`, `removeMany`, `clearAll`, và 3 thao tác nhiều bước `review`, `undoReview`, `removeDeck` (chế độ API là 1 transaction trên server). Thêm `session()` / `isSignedIn()` cho biết đang ở chế độ nào.
+  - Riêng cho BE7: `readGuestData()`, `uploadGuestData(data, { onProgress })`, `removeGuestData(data)`. Ba hàm này **không theo chế độ đã chọn** (đọc thẳng `nholau:*`, gửi thẳng `/api/`), vì lúc vừa đăng nhập `session()` vẫn đang nhớ chế độ khách; xem `guest-upload.js` bên dưới.
   - Chế độ API: `putMany` chỉ thêm mới; `put` trả bản server đã lưu (server tự đặt `updatedAt`); `repo.js` gửi `expectedUpdatedAt` khi sửa bộ / thẻ, bản trên server đã đổi thì báo `ConflictError`.
   - Đã đăng nhập thì `?seed`, `?reset`, `dev.seed()`, `dev.reset()` bị bỏ qua (cảnh báo ở Console), `seedDemoData()` ném lỗi, `migrateCards()` không chạy.
 - **`account.js`** (BE6) lo nút tài khoản trong cột điều hướng; `startPage()` tự gọi `setupAccount()`, trang không phải viết gì.
@@ -95,6 +97,11 @@ dom.js startPage() ──► account.js ──► fetch /api/auth/* · storage.s
   - Google trả `credential` → `POST /api/auth/google { idToken }` → `rememberSignedIn(true)` → chạy các hàm đăng ký bằng `onSignIn(fn)` (chỗ để BE7 nối vào) → tải lại trang, `storage.session()` chọn chế độ API.
   - Đã đăng nhập: nút là avatar + tên (dựng bằng `h()`, ảnh lỗi thì hiện chữ cái đầu); bảng có tên, email, nút "Đăng xuất": `POST /api/auth/logout` → `rememberSignedIn(false)` → `google.accounts.id.disableAutoSelect()` → tải lại trang. Server không xóa được phiên (mất mạng, lỗi) thì giữ dấu và báo lỗi.
   - Lỗi hiện trong bảng: `400`/`401` "Đăng nhập không thành công", `429` thử lại sau, mất mạng, `404` (chạy bằng `python -m http.server`, không có API) thì báo cần máy chủ Node.
+- **`guest-upload.js`** (BE7) đưa dữ liệu khách lên tài khoản vừa đăng nhập; quyết định sản phẩm ở [product.md › Đưa dữ liệu trên máy lên tài khoản](product.md#đưa-dữ-liệu-trên-máy-lên-tài-khoản). `account.js` đăng ký `offerGuestUpload` bằng `onSignIn()`, nên hàm chạy sau `POST /api/auth/google`, trước khi tải lại trang, và chỉ trả về khi hộp thoại đã đóng.
+  - `readGuestData()` → `prepareGuestData()`: chuẩn hóa như lúc đọc (bộ cũ chưa có màu / chiều học, thẻ `front` / `back`, mốc thời gian lẻ của `?seed` làm tròn), chỉ giữ các trường server lưu, bỏ bản ghi server sẽ từ chối (kiểm tra giống `server/validate.js`, dùng `validateDeck` / `validateCard`); bộ bị bỏ thì thẻ của bộ cũng bị bỏ. Không còn bản ghi nào thì không hỏi.
+  - Hộp thoại `<dialog class="dialog">` dựng bằng `h()`, chỉ hiện số lượng. "Đưa lên" → `uploadGuestData`: `POST /api/decks/batch` → `cards/batch` → `reviewLogs/batch` (server kiểm tra cha), mỗi batch tối đa 1000 bản ghi và dưới 2 MB. Batch chỉ thêm mới nên lỗi giữa chừng bấm "Thử lại" gửi lại từ đầu, không nhân đôi, không đè tiến độ trên server. Khi gửi: khóa nút, `aria-busy`, dòng tiến độ; Esc không đóng (trình duyệt ép đóng thì vẫn chờ gửi xong mới tải lại trang).
+  - Xong hết → `removeGuestData`: xóa khỏi localStorage đúng các bản ghi đã gửi; bản ghi bị bỏ qua ở lại máy.
+  - Server trả `404` cho cả batch khi có id đã thuộc tài khoản khác: hộp thoại báo "Một phần dữ liệu trên máy đã thuộc tài khoản khác…".
 - **`scheduler.js`, `queue.js`, `models.js`, `date.js`** là hàm thuần (không đụng DOM hay localStorage), nên test được bằng Node.
 
 Trang được import những module nào: xem [conventions.md › Code](conventions.md#code).
@@ -116,7 +123,7 @@ Các module khác trong `pages/create/` (hàm thuần có test ở `tests/<tên>
 
 Ba "bảng" trong localStorage, key có tiền tố `nholau:`: `decks`, `cards`, `reviewLogs`. Mỗi bảng lưu thành một object JSON `{ [id]: bản ghi }`.
 
-Khi đã đăng nhập, cùng 3 bảng đó nằm trên server, xem [backend.md](backend.md#database). localStorage của khách giữ nguyên, không bị đụng tới (đưa lên tài khoản là BE7).
+Khi đã đăng nhập, cùng 3 bảng đó nằm trên server, xem [backend.md](backend.md#database). localStorage của khách giữ nguyên, không bị đụng tới, trừ khi người dùng đồng ý đưa lên tài khoản lúc đăng nhập (BE7: đưa lên xong thì xóa khỏi máy, xem [Các lớp JS](#các-lớp-js)).
 
 Ngoài ra, lựa chọn bật/tắt furigana (L7) nằm ở key riêng `nholau-furigana` (`'on'` / `'off'`, không có key thì coi như bật), đọc/ghi qua `core/preferences.js`, không đi qua `storage.js`. Key không có tiền tố `nholau:`, nên `?reset` không xóa lựa chọn này.
 
