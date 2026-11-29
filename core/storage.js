@@ -16,6 +16,9 @@
  *   list / get / put / putMany / remove / removeMany / clearAll
  *   review / undoReview / removeDeck  — các thao tác nhiều bước, ở chế độ API là 1 transaction trên server.
  *
+ * Đưa dữ liệu khách lên tài khoản (BE7, gọi từ core/guest-upload.js): readGuestData / uploadGuestData /
+ * removeGuestData. Ba hàm này KHÔNG theo chế độ đã chọn: đọc thẳng localStorage, gửi thẳng API.
+ *
  * Khác nhau cần biết ở chế độ API:
  *   - `put` gửi `expectedUpdatedAt` (nếu có): bản trên server đã đổi → ConflictError.
  *   - `put` trả về bản server đã lưu (server tự đặt `updatedAt`); luôn dùng kết quả trả về.
@@ -242,6 +245,57 @@ export async function removeDeck(deckId) {
   await removeMany(COLLECTIONS.decks, [deckId]);
 }
 
+// ================== Đưa dữ liệu khách lên tài khoản (BE7) ==================
+// Chạy ngay sau khi đăng nhập, TRƯỚC khi tải lại trang: lúc đó `session()` vẫn đang nhớ chế độ khách,
+// nên các hàm dưới đây đọc thẳng localStorage và gọi thẳng API, không đi qua chế độ đã chọn.
+
+/** Thứ tự gửi: server kiểm tra cha, thẻ mà bộ chưa có trên server sẽ bị 404. */
+const GUEST_ORDER = [COLLECTIONS.decks, COLLECTIONS.cards, COLLECTIONS.reviewLogs];
+
+/** Mọi bản ghi khách trong localStorage, không phụ thuộc chế độ. JSON hỏng → ném lỗi như `readMap`. */
+export function readGuestData() {
+  return Object.fromEntries(GUEST_ORDER.map((c) => [c, Object.values(readMap(c))]));
+}
+
+/**
+ * Gửi dữ liệu khách lên tài khoản đang đăng nhập: `POST /api/<bảng>/batch` theo thứ tự bộ → thẻ → lượt ôn,
+ * chia nhỏ theo cả số lượng lẫn kích thước body. Batch chỉ thêm mới (id đã có thì server giữ bản của nó),
+ * nên lỗi giữa chừng thì gọi lại từ đầu là an toàn: không nhân đôi, không đè tiến độ trên server.
+ * @param {{ decks?: object[], cards?: object[], reviewLogs?: object[] }} data bản ghi đã kiểm tra
+ * @param {{ onProgress?: (p: { sent: number, total: number }) => void }} [options]
+ */
+export async function uploadGuestData(data, { onProgress } = {}) {
+  const total = GUEST_ORDER.reduce((n, c) => n + (data[c]?.length ?? 0), 0);
+  let sent = 0;
+  for (const collection of GUEST_ORDER) {
+    for (const batch of batches(data[collection] ?? [])) {
+      try {
+        await request('POST', `${path(collection)}/batch`, { items: batch });
+      } catch (err) {
+        // 404 ở batch: id đã thuộc tài khoản khác (server không ghi chéo, rollback cả batch).
+        if (err instanceof NotFoundError) {
+          throw new NotFoundError('Một phần dữ liệu trên máy đã thuộc tài khoản khác nên không đưa lên được.');
+        }
+        throw err;
+      }
+      sent += batch.length;
+      onProgress?.({ sent, total });
+    }
+  }
+}
+
+/** Xóa khỏi localStorage các bản ghi đã đưa lên (theo id). Bảng nào hết bản ghi thì xóa luôn key. */
+export function removeGuestData(data) {
+  for (const collection of GUEST_ORDER) {
+    const ids = (data[collection] ?? []).map((item) => item.id);
+    if (!ids.length) continue;
+    const map = readMap(collection);
+    for (const id of ids) delete map[id];
+    if (Object.keys(map).length) writeMap(collection, map);
+    else localStorage.removeItem(keyOf(collection));
+  }
+}
+
 // ============================== localStorage ==============================
 
 const PREFIX = 'nholau:';
@@ -293,6 +347,27 @@ function requireId(collection, item) {
 
 function* chunks(items) {
   for (let i = 0; i < items.length; i += BATCH_SIZE) yield items.slice(i, i + BATCH_SIZE);
+}
+
+/** Server nhận body JSON tối đa 2 MB (2 097 152 byte); chừa chỗ cho phần bao `{"items":[…]}`. */
+const BATCH_BYTES = 2 * 1024 * 1024 - 64 * 1024;
+
+/** Như `chunks`, thêm giới hạn kích thước: tổng số byte UTF-8 của các bản ghi trong một batch ≤ BATCH_BYTES. */
+function* batches(items) {
+  const encoder = new TextEncoder();
+  let batch = [];
+  let bytes = 0;
+  for (const item of items) {
+    const size = encoder.encode(JSON.stringify(item)).length + 1; // + dấu phẩy
+    if (batch.length && (batch.length >= BATCH_SIZE || bytes + size > BATCH_BYTES)) {
+      yield batch;
+      batch = [];
+      bytes = 0;
+    }
+    batch.push(item);
+    bytes += size;
+  }
+  if (batch.length) yield batch;
 }
 
 async function apiList(collection, { deckId, from, to } = {}) {

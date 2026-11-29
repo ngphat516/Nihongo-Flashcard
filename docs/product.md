@@ -72,6 +72,17 @@ Không có trường cấp JLPT (đã bỏ ở L16): giao diện không dùng, d
 - **Cú pháp furigana:** viết `漢字[かんじ]` trong `term` và `example`, app hiển thị thành `<ruby>`. Cách đọc gắn vào cụm kanji liền ngay trước `[` (kể cả `々`); ngoặc thiếu, ngoặc rỗng, hoặc trước `[` không có kanji thì giữ nguyên là chữ thường. Hàm ở `core/furigana.js`: `renderFurigana()` để hiện, `plainFurigana()` để tìm kiếm và so trùng.
 - `term`, `meaning` bắt buộc; mỗi ô tối đa 2000 ký tự.
 
+### Đưa dữ liệu trên máy lên tài khoản
+
+**Trạng thái:** xong (`BE7`, 2026-11-29). Cách chạy: [architecture.md › Các lớp JS](architecture.md#các-lớp-js).
+
+- Vừa đăng nhập mà máy có dữ liệu của chế độ khách thì hỏi "Bạn đang có dữ liệu trên máy. Đưa lên tài khoản?", kèm số bộ thẻ, thẻ, lượt ôn.
+- **Đưa lên:** bộ, thẻ, lượt ôn đã có trên tài khoản giữ nguyên, không bị ghi đè; gửi lại không nhân đôi. Đưa lên xong hết thì **xóa dữ liệu đó khỏi máy** (đăng xuất thì chế độ khách trống). Lỗi giữa chừng thì báo trong hộp thoại, dữ liệu trên máy còn nguyên, bấm "Thử lại".
+- **Không:** dữ liệu ở lại trên máy; lần đăng nhập sau hỏi lại.
+- Bản ghi không hợp lệ bị bỏ qua và báo số lượng; chúng vẫn nằm trên máy.
+- Dữ liệu mẫu `?seed` được đưa lên như dữ liệu thường.
+- Dữ liệu trên máy đã thuộc tài khoản khác (VD đưa lên dở cho tài khoản A rồi đăng nhập tài khoản B) thì server từ chối, hộp thoại báo lỗi; không ghi chéo dữ liệu giữa hai tài khoản.
+
 ## Đã chốt, chưa làm
 
 Các quyết định này đã chốt nhưng code chưa có. Ai làm thì cập nhật [tasks.md](tasks.md) và chuyển mục ra khỏi đây khi xong.
