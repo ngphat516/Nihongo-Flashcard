@@ -177,7 +177,7 @@
   min-height: clamp(15rem, 40vh, 22rem);
   gap: var(--space-4);
   box-shadow: var(--shadow);
-  border-top: var(--space-1) solid var(--cover-bg);
+  border-top: var(--space-1) solid var(--cover-ink);
 }
 
 .study-card .flashcard-back {

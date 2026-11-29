@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-11-29 — Làm rõ dải màu thẻ theo review PR #49 (S14)
+
+- **Người làm:** At.
+- **Đã xong:** đồng bộ commit ghép BE6 của Leader; đổi một dòng CSS dải đầu thẻ từ `--cover-bg` sang `--cover-ink`, áp dụng cho cả hai mặt và mọi bộ. Cập nhật ảnh PC/mobile trong PR #49.
+- **Kiểm tra:** Edge, 18 trường hợp (6 màu × 375/1366/2560px): dải cả hai mặt trùng màu đậm cạnh tên bộ, không tràn ngang; màu đào ra `rgb(122, 64, 31)` theo yêu cầu review. Không chạy lại toàn bộ `npm test` vì chỉ đổi màu CSS; chưa thử điện thoại thật.
+- **Tiếp theo:** Leader review lại PR #49.
+
 ## 2026-11-28 — Giao diện Học ưu tiên mobile và màu bộ (S14)
 
 - **Điều chỉnh theo người dùng:** câu ví dụ căn giữa trên cả PC/mobile. Edge: câu ngắn và dài ở 375, 1366, 2560px đều căn giữa và không tràn ngang; cập nhật ảnh mặt sau trong PR #49.
