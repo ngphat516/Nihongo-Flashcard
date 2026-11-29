@@ -10,12 +10,14 @@
  *   - Khách mở trang: không gọi mạng. Bấm nút thì mở bảng, lúc đó mới hỏi `GET /api/auth/config`
  *     (client ID) và tải script Google Identity Services (GIS) để vẽ nút Google.
  *   - Google trả `credential` → `POST /api/auth/google { idToken }` → `rememberSignedIn(true)` → các hàm
- *     đăng ký bằng `onSignIn()` (BE7 sẽ dùng) → tải lại trang; `storage.session()` lúc đó chọn chế độ API.
+ *     đăng ký bằng `onSignIn()` (BE7: hỏi đưa dữ liệu khách lên, core/guest-upload.js) → tải lại trang;
+ *     `storage.session()` lúc đó chọn chế độ API.
  *   - Đăng xuất: `POST /api/auth/logout` → `rememberSignedIn(false)` → `google.accounts.id.disableAutoSelect()`
  *     → tải lại trang.
  * Tên, email, avatar của Google chỉ đưa vào trang bằng `h()` (không `innerHTML`).
  */
 import { h } from './dom.js';
+import { offerGuestUpload } from './guest-upload.js';
 import { NetworkError } from './models.js';
 import { rememberSignedIn, session } from './storage.js';
 
@@ -67,6 +69,7 @@ const signInHandlers = [];
 
 /**
  * Đăng ký việc cần làm ngay sau khi đăng nhập, trước khi tải lại trang (BE7: đưa dữ liệu khách lên).
+ * Hàm cần người dùng trả lời (hộp thoại) phải chờ xong rồi mới trả về, vì trang tải lại ngay sau đó.
  * Hàm nhận `user` của server, có thể async; lỗi trong hàm không chặn việc đăng nhập.
  */
 export function onSignIn(handler) {
@@ -214,6 +217,8 @@ function setupPanel(button, panel) {
 
 // Khách: nút giữ nguyên icon và nhãn "Tài khoản" viết sẵn trong HTML.
 function renderGuest(button, panel) {
+  // Chỉ khách mới đăng nhập được, và renderGuest chạy một lần mỗi lần mở trang.
+  onSignIn(offerGuestUpload);
   const line = statusLine();
   const slot = h('div', { class: 'account-google' });
   panel.replaceChildren(
