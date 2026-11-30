@@ -13,22 +13,30 @@ import { renderActivity, renderMonthly, renderForecast, installTooltips } from '
 const countLabels = { new: 'Mới', learning: 'Đang học', review: 'Đến hạn' };
 let loading = false;
 let loaded = false;
+let expired = false; // phiên đăng nhập hết hạn: ngừng tự tải lại, chỉ còn nút "Tải lại trang"
 let revision = '';
 
 startPage(async () => {
   installTooltips();
   await loadHome();
-  // Đọc lại khi quay về từ trang Học, đổi tab, qua mốc 4h hoặc có thẻ đến hạn.
+  // Đọc lại khi quay về từ trang Học, đổi tab, qua mốc 4h, có thẻ đến hạn hoặc có mạng lại.
   window.addEventListener('pageshow', (event) => { if (event.persisted) loadHome(); });
   window.addEventListener('storage', () => loadHome());
+  window.addEventListener('online', () => loadHome());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadHome(); });
   setInterval(() => { if (!document.hidden) loadHome(); }, 60_000);
 });
 
-async function loadHome() {
-  if (loading) return;
+/**
+ * Tải số liệu. Lần đầu và khi bấm "Thử lại" thì hiện "Đang tải…" thay cho khung lỗi (nút cũ biến mất,
+ * không bấm lặp được); tự tải ngầm thì giữ nguyên màn hình, chỉ báo nếu lỗi.
+ * @param {{ manual?: boolean }} [options]
+ */
+async function loadHome({ manual = false } = {}) {
+  if (loading || expired) return;
   loading = true;
   const status = $('#home-status');
+  if (manual || !loaded) showLoading(status);
   $('#home-content').setAttribute('aria-busy', 'true');
   try {
     const now = Date.now();
@@ -55,19 +63,36 @@ async function loadHome() {
     loaded = true;
     status.hidden = true;
   } catch (error) {
-    status.hidden = false;
-    status.className = 'alert alert-error home-status';
-    status.setAttribute('role', 'alert');
-    status.replaceChildren(
-      h('div', {}, h('strong', {}, loaded ? 'Chưa cập nhật được tiến độ.' : 'Chưa tải được tiến độ học tập.'),
-        h('p', {}, loaded ? 'Số liệu bên dưới là lần tải thành công gần nhất.' : 'Dữ liệu của bạn vẫn được giữ nguyên.'),
-        h('p', {}, error.message)),
-      h('button', { type: 'button', class: 'btn', onClick: loadHome }, 'Thử lại'),
-    );
+    expired = error.name === 'AuthError';
+    showError(status, error);
+    if (manual) status.querySelector('button').focus({ preventScroll: true });
   } finally {
     $('#home-content').setAttribute('aria-busy', 'false');
     loading = false;
   }
+}
+
+function showLoading(status) {
+  status.hidden = false;
+  status.className = 'home-status muted';
+  status.setAttribute('role', 'status');
+  status.replaceChildren(loaded ? 'Đang cập nhật tiến độ học tập…' : 'Đang tải tiến độ học tập…');
+}
+
+function showError(status, error) {
+  status.hidden = false;
+  status.className = 'alert alert-error home-status';
+  status.setAttribute('role', 'alert');
+  // Hết phiên: tải lại trang để vào chế độ khách (storage.js đã xóa dấu đăng nhập), thử lại không có ích.
+  const button = expired
+    ? h('button', { type: 'button', class: 'btn', onClick: () => location.reload() }, 'Tải lại trang')
+    : h('button', { type: 'button', class: 'btn', onClick: () => loadHome({ manual: true }) }, 'Thử lại');
+  status.replaceChildren(
+    h('div', {}, h('strong', {}, loaded ? 'Chưa cập nhật được tiến độ.' : 'Chưa tải được tiến độ học tập.'),
+      h('p', {}, loaded ? 'Số liệu bên dưới là lần tải thành công gần nhất.' : 'Dữ liệu của bạn vẫn được giữ nguyên.'),
+      h('p', {}, error.message)),
+    button,
+  );
 }
 
 function renderSummary(stats, deckCount) {
