@@ -16,6 +16,18 @@
 
 ---
 
+## 2026-11-30 — Trạng thái tải và lỗi mạng ở Trang chủ (BE8)
+
+- **Người làm:** Leader.
+- **Đã xong:** nhánh `feature/home-trang-thai-mang` từ `main` sau PR #51, chỉ sửa `pages/home/home.js`. Trang chủ đã có sẵn khung lỗi có nút "Thử lại"; nay bổ sung 4 điểm:
+  - Bấm "Thử lại" thì khung lỗi đổi thành "Đang cập nhật tiến độ học tập…" (lần đầu là "Đang tải…"), nút biến mất nên không bấm lặp được. Lỗi lần nữa thì focus về nút "Thử lại".
+  - Trình duyệt có mạng lại (sự kiện `online`) thì tự tải lại.
+  - Hết phiên (`AuthError`): nút đổi thành "Tải lại trang" để vào chế độ khách, và ngừng tự tải mỗi phút (trước đây vẫn gọi API).
+  - Tải ngầm (mỗi phút, đổi tab) bị lỗi thì báo lỗi nhưng giữ số liệu cũ và không giật focus.
+- **Sổ sách:** `tasks.md` sửa trạng thái BE6, BE7 (đã merge PR #50, #51) và BE8 Học (đã merge PR #47).
+- **Kiểm tra:** `npm test`: 161 pass, 0 fail, 8 skip (test DB bỏ qua vì máy không chạy Docker/PostgreSQL; lần này không sửa `core/`). Trình duyệt, `python -m http.server`, giả lập chế độ đăng nhập bằng cách thay `fetch` trong trang: mất mạng thì báo "Không kết nối được máy chủ…", 3 bìa bộ vẫn hiện; mạng chậm 1,2 s thì thấy "Đang cập nhật…", không có nút, lần tải chen ngang bị bỏ qua (5 lần gọi API, bằng đúng một lần tải); `401` thì có nút "Tải lại trang", sau đó `online`/đổi tab không gọi API nữa, bấm nút thì vào lại chế độ khách; có mạng lại thì khung lỗi tự ẩn. 375px không cuộn ngang. `?seed`, `?reset` chạy như cũ. Chưa có bước "lần đầu mở trang đã lỗi" trên server thật (server tĩnh trả 404 cho `/api/me` nên luôn về chế độ khách), nhánh đó dùng chung code, chỉ khác chữ.
+- **Tiếp theo:** thử lại trên `localhost:3000` với Node + PostgreSQL (tắt DB giữa chừng); Daika, kakushi làm BE8 cho Album, Tạo thẻ.
+
 ## 2026-11-29 — Đưa dữ liệu khách lên tài khoản (BE7)
 
 - **Người làm:** Leader.
