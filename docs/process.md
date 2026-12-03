@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-04 — Vuốt chuyển flashcard trên cảm ứng (S15)
+
+- **Người làm:** At.
+- **Đã xong:** nhánh `feature/study-swipe` từ `main` sau PR #52. Vuốt trái/phải gọi lại `moveCard` và hiệu ứng trượt/nghiêng S8; giữ giới hạn hai đầu, khóa khi đang lưu/lỗi và giảm chuyển động. Pointer Events chỉ nhận cảm ứng, vuốt ngang đủ 48px và rõ hướng; chặn click phát sinh sau vuốt để không lật nhầm, bỏ qua nhiều ngón/hủy thao tác. `touch-action: pan-y pinch-zoom` giữ cuộn dọc và phóng bằng hai ngón. Có lời nhắc vuốt trên thiết bị cảm ứng, giữ nút/phím thay thế.
+- **Kiểm tra:** thêm 4 test trong `pages/study/swipe.test.js`, đều qua. `npm ci` và `npm test` trên Node 24.23.0: **165 pass, 0 fail, 8 skip** (test DB cần Docker/PostgreSQL, máy này chưa có). Edge qua CDP Touch: **37 kiểm tra qua** ở 360/375/390/430px, gồm vuốt hai chiều/hai đầu, chạm lật, vuốt từ mặt sau, cuộn dọc với ví dụ dài, giảm chuyển động; click/Space desktop vẫn đúng. Ảnh `pages/study/screenshots/swipe-*.jpg`.
+- **Tiếp theo:** Leader review S15. Chưa thử Safari hoặc điện thoại thật; không thay đổi luồng lưu/chấm điểm.
+
 ## 2026-11-30 — Trạng thái tải và lỗi mạng ở Trang chủ (BE8)
 
 - **Người làm:** Leader.
