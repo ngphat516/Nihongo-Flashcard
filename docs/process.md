@@ -16,6 +16,14 @@
 
 ---
 
+## 2026-12-08 — Ôn nhanh bằng chồng thẻ độc lập (S16)
+
+- **Người làm:** At.
+- **Đã xong:** nhánh `feature/study-card-stack` từ `main`. Người dùng chốt đây là chế độ riêng, giữ SM-2. Trong màn chọn bộ có nút “Ôn nhanh · Chồng thẻ”; đọc `getDeck()` / `getCards()` rồi ánh xạ `meaning` thành `definition`. Phân loại chỉ giữ trong lượt ôn đang mở, không ghi thẻ hoặc lịch sử ôn.
+- **Tương tác:** chạm lật quanh trục Y 300ms; kéo theo tay qua requestAnimationFrame, nghiêng tối đa 10°, viền/nhãn cam Đang học bên trái và xanh Đã biết bên phải đậm theo khoảng kéo. Quá 30% chiều rộng hoặc vuốt nhanh thì bay ra; chưa đủ ngưỡng hoặc hủy thì spring về giữa. Thẻ kế phía sau phóng lên; thẻ mới luôn mặt trước. Khóa trong lúc bay/undo để một thao tác chỉ phân loại một thẻ. Có tiến độ, 2 bộ đếm, undo cả ở tổng kết, ôn lại nhóm đang học và học lại toàn bộ, nút/phím thay thế và giảm chuyển động. Dùng transform/opacity cho animation, không thêm thư viện.
+- **Kiểm tra:** 3 test state với mẫu `{ id, term, definition }` qua. Node 24, `npm ci` / `npm test`: **164 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL). Edge CDP Touch: **68 kiểm tra qua** ở 360/375/390/430px, gồm kéo live/nhãn, spring, ngưỡng/vận tốc, hủy, thẻ mới mặt trước, undo, tổng kết/lặp vòng, bấm nhanh và kiểm tra dữ liệu SM-2 không đổi. **21 kiểm tra bổ sung qua** ở 320px, PC 1366px và ngang 812×375: nội dung dài, chuỗi HTML chỉ là chữ, bàn phím, phóng chữ 200%, giảm chuyển động, bộ trống và màn SM-2 cũ. Ảnh `pages/study/screenshots/stack-*`.
+- **Tiếp theo:** Leader review S16. Chưa đo 60fps trên điện thoại thật hoặc thử Safari; trên web phần kéo chạy JS theo frame, animation transform/opacity giao cho trình duyệt. Lượt ôn nhanh chưa lưu qua tải lại trang theo phạm vi đã chốt.
+
 ## 2026-11-30 — Trạng thái tải và lỗi mạng ở Trang chủ (BE8)
 
 - **Người làm:** Leader.

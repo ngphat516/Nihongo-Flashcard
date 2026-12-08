@@ -2,6 +2,7 @@ import { $, h } from '../../core/dom.js';
 import { getDeckOverview } from '../../core/repo.js';
 import { routes } from '../../core/routes.js';
 import { countItems } from './queue-view.js';
+import { openQuickStack } from './stack.js';
 
 export async function showDeckPicker() {
   const overview = await getDeckOverview();
@@ -24,7 +25,8 @@ export async function showDeckPicker() {
         h('span', { class: 'study-deck-arrow', 'aria-hidden': 'true' }, '→')),
       h('span', { class: 'study-deck-total' },
         total ? `${total} thẻ cần học` : 'Không có thẻ cần học'),
-      h('span', { class: 'counts' }, countItems(due))));
+      h('span', { class: 'counts' }, countItems(due))),
+      h('button', { class: 'btn study-stack-open', type: 'button', onClick: () => openQuickStack(deck.id) }, 'Ôn nhanh · Chồng thẻ'));
     })));
   }
 
