@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-09 — Merge #53, review lại #54; màu Ôn nhanh (L3)
+
+- **Người làm:** Leader.
+- **Đã xong:** approve và merge PR #53 (S15). Review lại PR #54 (S16): đã sửa các ý 1–8.
+- **Quyết định:** Ôn nhanh dùng `--deck-peach-ink` cho Chưa nhớ và `--deck-sky-ink` cho Đã nhớ, ngoại lệ của luật "màu bộ thẻ chỉ dùng qua `cover-<màu>`". Ghi ở [design.md › Màu nào dùng ở đâu](design.md#màu-nào-dùng-ở-đâu).
+- **Tiếp theo:** At cập nhật #54 từ `main`, sửa conflict ở `docs/process.md` và `docs/tasks.md`; thử trên iPhone Safari và Android thật.
 ## 2026-12-09 — Sửa review Ôn nhanh (S16, PR #54)
 
 - **Người làm:** At.

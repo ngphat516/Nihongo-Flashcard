@@ -43,7 +43,8 @@ Mọi màu là biến trong `styles/tokens.css`. Chia theo tỉ lệ **60-30-10*
 | Báo lỗi / thành công | `--danger`, `--success` | Alert, toast, nút xóa |
 | Heatmap | `--heat-0` … `--heat-4` | Ô heatmap, từ không học tới học nhiều |
 | Biểu đồ | `--chart-new`, `--chart-review` | Hai phần của cột: Học mới / Ôn lại |
-| Bìa bộ thẻ | `--deck-<màu>`, `--deck-<màu>-ink` | Chỉ dùng qua class `cover-<màu>` |
+| Bìa bộ thẻ | `--deck-<màu>`, `--deck-<màu>-ink` | Chỉ dùng qua class `cover-<màu>`; ngoại lệ là dòng Ôn nhanh bên dưới |
+| Ôn nhanh | `--deck-peach-ink` (Chưa nhớ), `--deck-sky-ink` (Đã nhớ) | Hai nhóm phân loại ở [chế độ Ôn nhanh](product.md#ôn-nhanh): nút, nhãn và viền khi kéo, bộ đếm. Không dùng `--state-*` vì hai nhóm này không phải trạng thái thẻ SM-2 |
 
 - **Màu trạng thái và màu chấm điểm giữ theo quy ước của Anki.** Xanh lá của Ôn tập, nút Tốt và thông báo thành công là màu mang nghĩa, khác sắc với màu chính. Màu chính chỉ dùng cho hành động; trạng thái và chấm điểm dùng màu riêng của chúng.
 - **Màu luôn đi kèm chữ hoặc số:** badge có chữ, nút có chữ, ô heatmap có chú thích khi rê chuột.
