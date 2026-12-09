@@ -16,12 +16,26 @@
 
 ---
 
+## 2026-12-09 — Sửa review vuốt chuyển thẻ (S15, PR #53)
+
+- **Người làm:** At.
+- **Đã xong:** chặn click dư tối đa 500ms sau vuốt/hủy, không giữ cờ vô hạn. Click `detail=0` của Enter/trợ năng không bị chặn, kể cả trong cửa sổ này. Có test với thời gian giả lập cho hạn 500ms và Enter/trợ năng; chuyển S15 xuống sau S14 trong bảng việc. Đồng bộ quyết định Ôn nhanh mới từ main, giữ cả hai nhật ký khi giải quyết conflict.
+- **Kiểm tra:** Node 24, `npm ci`/`npm test`: **167 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL); 6 test cử chỉ qua. Edge 375px thử đúng cách tái hiện Leader: Enter ngay sau vuốt, click sau 510ms và click `detail=0` đều lật ngay.
+- **Tiếp theo:** Leader review/merge #53 trước; #54 sẽ cập nhật main sau khi #53 merge. Chưa có thiết bị iPhone/Android thật để ghi kết quả, không thay bằng kết quả giả lập.
+
 ## 2026-12-09 — Review PR #53, #54; chốt chế độ Ôn nhanh (L3)
 
 - **Người làm:** Leader.
 - **Đã xong:** review và yêu cầu sửa PR #53 (S15, vuốt chuyển thẻ) và PR #54 (S16, ôn nhanh bằng chồng thẻ). Cả hai: Enter / trình đọc màn hình bị nuốt sau khi vuốt (`suppressClick` không tự tắt). #54 thêm: không theo chiều học của bộ, chữ và màu trùng trạng thái thẻ SM-2.
 - **Quyết định:** giữ chế độ Ôn nhanh, không tính vào lịch ôn; hai nhóm gọi là Chưa nhớ / Đã nhớ. Chi tiết ở [product.md › Ôn nhanh](product.md#ôn-nhanh).
 - **Tiếp theo:** At sửa #53 rồi #54; merge #53 trước, #54 cập nhật từ `main` sau đó.
+
+## 2026-12-04 — Vuốt chuyển flashcard trên cảm ứng (S15)
+
+- **Người làm:** At.
+- **Đã xong:** nhánh `feature/study-swipe` từ `main` sau PR #52. Vuốt trái/phải gọi lại `moveCard` và hiệu ứng trượt/nghiêng S8; giữ giới hạn hai đầu, khóa khi đang lưu/lỗi và giảm chuyển động. Pointer Events chỉ nhận cảm ứng, vuốt ngang đủ 48px và rõ hướng; chặn click phát sinh sau vuốt để không lật nhầm, bỏ qua nhiều ngón/hủy thao tác. `touch-action: pan-y pinch-zoom` giữ cuộn dọc và phóng bằng hai ngón. Có lời nhắc vuốt trên thiết bị cảm ứng, giữ nút/phím thay thế.
+- **Kiểm tra:** thêm 4 test trong `pages/study/swipe.test.js`, đều qua. `npm ci` và `npm test` trên Node 24.23.0: **165 pass, 0 fail, 8 skip** (test DB cần Docker/PostgreSQL, máy này chưa có). Edge qua CDP Touch: **37 kiểm tra qua** ở 360/375/390/430px, gồm vuốt hai chiều/hai đầu, chạm lật, vuốt từ mặt sau, cuộn dọc với ví dụ dài, giảm chuyển động; click/Space desktop vẫn đúng. Ảnh `pages/study/screenshots/swipe-*.jpg`.
+- **Tiếp theo:** Leader review S15. Chưa thử Safari hoặc điện thoại thật; không thay đổi luồng lưu/chấm điểm.
 
 ## 2026-11-30 — Trạng thái tải và lỗi mạng ở Trang chủ (BE8)
 

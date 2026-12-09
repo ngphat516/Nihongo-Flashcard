@@ -12,6 +12,7 @@ import { routes } from '../../core/routes.js';
 import { createStudyFeedback } from './feedback.js';
 import { showDeckPicker } from './picker.js';
 import { bindStudyShortcuts } from './shortcuts.js';
+import { bindStudySwipe } from './swipe.js';
 import { browsableCards, countItems, renderRatingButtons } from './queue-view.js';
 
 const clock = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' });
@@ -283,6 +284,7 @@ async function startSession(deckId) {
       if (current) showFront(current);
     }, { message: 'Đang lưu chiều học…', write: true });
   });
+  bindStudySwipe(stage, moveCard, () => busy || blocked || !current);
   stage.addEventListener('click', flipCard);
   previousCard.addEventListener('click', () => moveCard(-1));
   nextCard.addEventListener('click', () => moveCard(1));
