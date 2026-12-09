@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-09 — Sửa review vuốt chuyển thẻ (S15, PR #53)
+
+- **Người làm:** At.
+- **Đã xong:** chặn click dư tối đa 500ms sau vuốt/hủy, không giữ cờ vô hạn. Click `detail=0` của Enter/trợ năng không bị chặn, kể cả trong cửa sổ này. Có test với thời gian giả lập cho hạn 500ms và Enter/trợ năng; chuyển S15 xuống sau S14 trong bảng việc. Đồng bộ quyết định Ôn nhanh mới từ main, giữ cả hai nhật ký khi giải quyết conflict.
+- **Kiểm tra:** Node 24, `npm ci`/`npm test`: **167 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL); 6 test cử chỉ qua. Edge 375px thử đúng cách tái hiện Leader: Enter ngay sau vuốt, click sau 510ms và click `detail=0` đều lật ngay.
+- **Tiếp theo:** Leader review/merge #53 trước; #54 sẽ cập nhật main sau khi #53 merge. Chưa có thiết bị iPhone/Android thật để ghi kết quả, không thay bằng kết quả giả lập.
+
 ## 2026-12-09 — Review PR #53, #54; chốt chế độ Ôn nhanh (L3)
 
 - **Người làm:** Leader.
