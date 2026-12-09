@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-09 — Review PR #53, #54; chốt chế độ Ôn nhanh (L3)
+
+- **Người làm:** Leader.
+- **Đã xong:** review và yêu cầu sửa PR #53 (S15, vuốt chuyển thẻ) và PR #54 (S16, ôn nhanh bằng chồng thẻ). Cả hai: Enter / trình đọc màn hình bị nuốt sau khi vuốt (`suppressClick` không tự tắt). #54 thêm: không theo chiều học của bộ, chữ và màu trùng trạng thái thẻ SM-2.
+- **Quyết định:** giữ chế độ Ôn nhanh, không tính vào lịch ôn; hai nhóm gọi là Chưa nhớ / Đã nhớ. Chi tiết ở [product.md › Ôn nhanh](product.md#ôn-nhanh).
+- **Tiếp theo:** At sửa #53 rồi #54; merge #53 trước, #54 cập nhật từ `main` sau đó.
+
 ## 2026-11-30 — Trạng thái tải và lỗi mạng ở Trang chủ (BE8)
 
 - **Người làm:** Leader.
