@@ -55,8 +55,8 @@
 .study-stack-position { font-variant-numeric: tabular-nums; }
 .study-stack-counts { margin-bottom: var(--space-4); font-size: var(--text-sm); }
 .study-stack-counts > span { border: 1px solid currentColor; border-radius: var(--radius-full); padding: var(--space-1) var(--space-3); }
-.study-stack-learning { color: var(--state-learning); }
-.study-stack-known { color: var(--state-review); }
+.study-stack-learning { color: var(--deck-peach-ink); }
+.study-stack-known { color: var(--deck-sky-ink); }
 
 .study-stack-board {
   display: grid;
@@ -126,7 +126,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: var(--space-1) solid var(--stack-drag-color, var(--state-review));
+  border: var(--space-1) solid var(--stack-drag-color, var(--deck-sky-ink));
   border-radius: var(--radius);
   opacity: var(--stack-drag-strength, 0);
   pointer-events: none;
@@ -140,13 +140,13 @@
   border: 2px solid currentColor;
   border-radius: var(--radius-sm);
   background: var(--surface);
-  color: var(--state-learning);
+  color: var(--deck-peach-ink);
   font-size: var(--text-lg);
   font-weight: 700;
   opacity: 0;
   pointer-events: none;
 }
-.study-stack-choice.is-known { right: auto; left: var(--space-5); color: var(--state-review); }
+.study-stack-choice.is-known { right: auto; left: var(--space-5); color: var(--deck-sky-ink); }
 .study-stack-actions > .btn { flex: 1; min-height: calc(var(--space-6) + var(--space-2)); border-color: currentColor; }
 .study-stack-summary { display: grid; gap: var(--space-4); padding: var(--space-5); text-align: center; }
 .study-stack-summary p { margin: 0; }

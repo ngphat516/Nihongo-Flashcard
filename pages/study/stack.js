@@ -15,7 +15,7 @@ export async function openQuickStack(deckId) {
   try {
     const deck = await getDeck(deckId);
     if (!deck) throw new Error('Không tìm thấy bộ thẻ.');
-    const cards = (await getCards(deckId)).map(card => ({ ...card, definition: card.meaning }));
+    const cards = await getCards(deckId);
     mountStack(deck, cards);
     feedback.settled();
   } catch (error) {
@@ -25,12 +25,13 @@ export async function openQuickStack(deckId) {
   }
 }
 
-function face(card, back = false, contentId = null) {
+function face(card, back = false, contentId = null, reverse = false) {
+  const japanese = back ? reverse : !reverse;
   return h('span', { class: `flashcard-face flashcard-${back ? 'back' : 'front'}`,
     'aria-hidden': back ? 'true' : 'false' },
-  h('span', { class: 'study-stack-label' }, back ? 'Định nghĩa' : 'Thuật ngữ'),
-  h('span', { class: 'study-stack-content', id: contentId, lang: back ? 'vi' : 'ja' },
-    back ? card.definition : renderFurigana(card.term),
+  h('span', { class: 'study-stack-label' }, back ? 'Mặt sau' : 'Mặt trước'),
+  h('span', { class: 'study-stack-content', id: contentId, lang: japanese ? 'ja' : 'vi' },
+    japanese ? renderFurigana(card.term) : card.meaning,
     back && card.reading && h('span', { class: 'study-stack-reading', lang: 'ja' }, card.reading),
     back && card.example && h('span', { class: 'study-stack-example', lang: 'ja' }, renderFurigana(card.example))),
   h('span', { class: 'study-stack-label', id: contentId && `${contentId}-hint` }, 'Chạm để lật thẻ'));
@@ -40,6 +41,7 @@ function mountStack(deck, cards) {
   const picker = $('#deck-picker');
   const returnFocus = document.activeElement;
   const state = createStackState(cards);
+  const reverse = deck.direction === 'vi-ja';
   let busy = false;
   let closed = false;
   let card;
@@ -62,17 +64,17 @@ function mountStack(deck, cards) {
   const learning = h('strong');
   const known = h('strong');
   const counts = h('div', { class: 'study-stack-counts', 'aria-live': 'polite' },
-    h('span', { class: 'study-stack-learning' }, 'Đang học ', learning),
-    h('span', { class: 'study-stack-known' }, 'Đã biết ', known));
+    h('span', { class: 'study-stack-learning' }, 'Chưa nhớ ', learning),
+    h('span', { class: 'study-stack-known' }, 'Đã nhớ ', known));
   const board = h('div', { class: 'study-stack-board' });
   const undo = h('button', { class: 'btn btn-ghost', type: 'button', onClick: undoLast }, 'Hoàn tác');
-  const again = h('button', { class: 'btn study-stack-learning', type: 'button', onClick: () => classify(false) }, '← Đang học');
-  const good = h('button', { class: 'btn study-stack-known', type: 'button', onClick: () => classify(true) }, 'Đã biết →');
+  const again = h('button', { class: 'btn study-stack-learning', type: 'button', onClick: () => classify(false) }, '← Chưa nhớ');
+  const good = h('button', { class: 'btn study-stack-known', type: 'button', onClick: () => classify(true) }, 'Đã nhớ →');
   const actions = h('div', { class: 'study-stack-actions', role: 'group', 'aria-label': 'Phân loại thẻ' }, again, good);
   root.append(h('header', { class: 'study-stack-header' }, heading, close),
-    h('p', { class: 'muted study-stack-caption' }, 'Ôn nhanh · Không thay đổi lịch ôn SM-2'),
+    h('p', { class: 'muted study-stack-caption' }, 'Ôn nhanh · Kết quả không được lưu, lịch ôn không đổi'),
     h('div', { class: 'study-stack-tools' }, position, undo), progress, counts, board, actions,
-    h('p', { class: 'muted study-stack-caption' }, 'Vuốt trái: đang học · Vuốt phải: đã biết'));
+    h('p', { class: 'muted study-stack-caption' }, 'Vuốt trái: chưa nhớ · Vuốt phải: đã nhớ'));
   picker.hidden = true;
   $('main').append(root);
 
@@ -86,8 +88,8 @@ function mountStack(deck, cards) {
   function flip() {
     if (busy || !card) return;
     const flipped = card.classList.toggle('is-flipped');
-    card.setAttribute('aria-labelledby', flipped ? 'study-stack-definition' : 'study-stack-term');
-    card.setAttribute('aria-describedby', flipped ? 'study-stack-definition-hint' : 'study-stack-term-hint');
+    card.setAttribute('aria-labelledby', flipped ? 'study-stack-back' : 'study-stack-front');
+    card.setAttribute('aria-describedby', flipped ? 'study-stack-back-hint' : 'study-stack-front-hint');
     card.querySelector('.flashcard-front').setAttribute('aria-hidden', String(flipped));
     card.querySelector('.flashcard-back').setAttribute('aria-hidden', String(!flipped));
   }
@@ -104,23 +106,23 @@ function mountStack(deck, cards) {
     board.replaceChildren();
     if (!state.current) {
       const title = h('h2', { class: 'empty-title', tabindex: '-1' }, state.total ? 'Xong rồi!' : 'Bộ này chưa có thẻ nào');
-      const repeat = h('button', { class: 'btn', type: 'button', onClick: () => restart(true) }, 'Ôn lại thẻ đang học');
+      const repeat = h('button', { class: 'btn', type: 'button', onClick: () => restart(true) }, 'Ôn lại thẻ chưa nhớ');
       repeat.disabled = state.learning === 0;
       board.append(h('div', { class: 'panel study-stack-summary' }, title,
-        h('p', {}, `${state.learning} thẻ đang học · ${state.known} thẻ đã biết`),
+        h('p', {}, `${state.learning} thẻ chưa nhớ · ${state.known} thẻ đã nhớ`),
         repeat,
         h('button', { class: 'btn btn-primary', type: 'button', onClick: () => restart() }, 'Học lại từ đầu')));
       title.focus({ preventScroll: true });
       updateControls();
       return;
     }
-    preview = h('div', { class: 'study-stack-preview', 'aria-hidden': 'true' }, state.next ? face(state.next) : null);
+    preview = h('div', { class: 'study-stack-preview', 'aria-hidden': 'true' }, state.next ? face(state.next, false, null, reverse) : null);
     preview.hidden = !state.next;
     const badge = h('span', { class: 'study-stack-choice', 'aria-hidden': 'true' });
     card = h('button', { class: 'flashcard study-stack-card', type: 'button',
-      'aria-labelledby': 'study-stack-term', 'aria-describedby': 'study-stack-term-hint' },
-      h('span', { class: 'flashcard-inner' }, face(state.current, false, 'study-stack-term'),
-        face(state.current, true, 'study-stack-definition')), badge);
+      'aria-labelledby': 'study-stack-front', 'aria-describedby': 'study-stack-front-hint' },
+      h('span', { class: 'flashcard-inner' }, face(state.current, false, 'study-stack-front', reverse),
+        face(state.current, true, 'study-stack-back', reverse)), badge);
     board.append(preview, card);
     disposeGesture = bindStackGesture(card, preview, badge, { classify, flip, isLocked: () => busy || closed });
     updateControls();
@@ -171,7 +173,10 @@ function mountStack(deck, cards) {
 
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close.click();
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       classify(event.key === 'ArrowRight');
     } else if (event.key.toLowerCase() === 'z') {

@@ -2,7 +2,7 @@ const transform = (x, y, rotation) => `translate3d(${x}px, ${y}px, 0) rotate(${r
 
 export function bindStackGesture(card, preview, badge, { classify, flip, isLocked }) {
   let drag = null;
-  let suppressClick = false;
+  let suppressUntil = 0;
   let frame = 0;
   let spring = null;
   let offset = { x: 0, y: 0, rotation: 0 };
@@ -16,10 +16,10 @@ export function bindStackGesture(card, preview, badge, { classify, flip, isLocke
     offset = { x, y: y * 0.25, rotation: reduced() ? 0 : Math.max(-10, Math.min(10, x / width * 10)) };
     card.style.transform = transform(offset.x, offset.y, offset.rotation);
     preview.style.transform = `translateY(${12 * (1 - strength)}px) scale(${0.95 + strength * 0.05})`;
-    badge.textContent = x >= 0 ? 'Đã biết' : 'Đang học';
+    badge.textContent = x >= 0 ? 'Đã nhớ' : 'Chưa nhớ';
     badge.classList.toggle('is-known', x >= 0);
     badge.style.opacity = strength;
-    card.style.setProperty('--stack-drag-color', x >= 0 ? 'var(--state-review)' : 'var(--state-learning)');
+    card.style.setProperty('--stack-drag-color', x >= 0 ? 'var(--deck-sky-ink)' : 'var(--deck-peach-ink)');
     card.style.setProperty('--stack-drag-strength', strength);
   }
 
@@ -43,7 +43,7 @@ export function bindStackGesture(card, preview, badge, { classify, flip, isLocke
 
   card.addEventListener('pointerdown', event => {
     if (!event.isPrimary) {
-      if (drag) { drag = null; suppressClick = true; settle(); }
+      if (drag) { drag = null; suppressUntil = performance.now() + 500; settle(); }
       return;
     }
     if (isLocked() || event.button !== 0) return;
@@ -51,7 +51,7 @@ export function bindStackGesture(card, preview, badge, { classify, flip, isLocke
     cancelAnimationFrame(frame);
     reset();
     offset = { x: 0, y: 0, rotation: 0 };
-    suppressClick = false;
+    suppressUntil = 0;
     drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
       x: 0, y: 0, lastX: event.clientX, lastTime: event.timeStamp, velocity: 0,
       width: card.getBoundingClientRect().width, moved: false };
@@ -81,7 +81,7 @@ export function bindStackGesture(card, preview, badge, { classify, flip, isLocke
     paint();
     const gesture = drag;
     drag = null;
-    suppressClick = gesture.moved || cancelled;
+    suppressUntil = gesture.moved || cancelled ? performance.now() + 500 : 0;
     if (card.hasPointerCapture(event.pointerId)) card.releasePointerCapture(event.pointerId);
     const horizontal = Math.abs(gesture.x) > Math.abs(gesture.y) * 1.2;
     const fast = event.timeStamp - gesture.lastTime < 100 &&
@@ -98,8 +98,8 @@ export function bindStackGesture(card, preview, badge, { classify, flip, isLocke
   });
   card.addEventListener('click', event => {
     event.preventDefault();
-    if (!suppressClick && !isLocked()) flip();
-    suppressClick = false;
+    if ((event.detail === 0 || performance.now() >= suppressUntil) && !isLocked()) flip();
+    suppressUntil = 0;
   });
   return () => {
     cancelAnimationFrame(frame);

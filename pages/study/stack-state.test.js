@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { createStackState } from './stack-state.js';
 
 const cards = [
-  { id: '1', term: '朝', definition: 'buổi sáng' },
-  { id: '2', term: '秋', definition: 'mùa thu' },
-  { id: '3', term: '口', definition: 'miệng' },
+  { id: '1', term: '朝', meaning: 'buổi sáng' },
+  { id: '2', term: '秋', meaning: 'mùa thu' },
+  { id: '3', term: '口', meaning: 'miệng' },
 ];
 
 test('phân loại, đếm, undo và không vượt quá số thẻ', () => {

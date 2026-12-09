@@ -16,6 +16,14 @@
 
 ---
 
+## 2026-12-09 — Sửa review Ôn nhanh (S16, PR #54)
+
+- **Người làm:** At.
+- **Đã xong:** sửa cả 6 yêu cầu bắt buộc của Leader: hai mặt và thẻ xem trước theo `deck.direction`; dùng Chưa nhớ / Đã nhớ ở toàn bộ giao diện; dùng màu đậm đào/trời trong token sẵn có, không còn `--state-*`; nhãn Mặt trước / Mặt sau; câu phụ đúng “Ôn nhanh · Kết quả không được lưu, lịch ôn không đổi”; chặn click dư tối đa 500ms, không chặn `detail=0` của Enter/trợ năng. Dùng trực tiếp `meaning`, bỏ lớp ánh xạ `definition`, thêm Esc thoát và trả focus. S16 chuyển xuống sau S14; đồng bộ main hiện tại và giữ cả nhật ký của Leader khi xử lý conflict.
+- **Kiểm tra:** 5 test state/cử chỉ qua, gồm thời gian giả lập và Enter/trợ năng. Node 24: **166 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL). Edge: **68 kiểm tra cảm ứng + 21 kiểm tra biên cũ qua** với nhãn mới; **44 kiểm tra review qua** ở 375/1366px, gồm bộ 挨拶 chiều Việt→Nhật với `?seed`, thẻ sau xem trước, cả hai mặt/nhãn, màu riêng, Esc trả focus, Enter ngay sau kéo và click sau khi hủy quá 500ms. Ảnh `review-stack-*` và `stack-*` đã cập nhật.
+- **Còn lại:** #53 đã push bản sửa nhưng vẫn chờ Leader review/merge; sau đó #54 phải cập nhật main lần nữa và xử lý conflict tài liệu nếu có. Chưa có kết quả thử tay trên iPhone Safari/Android thật; không coi giả lập là thay thế bước này.
+- **Tiếp theo:** Leader review bản sửa #53 và #54. Không tự merge hai PR vào main.
+
 ## 2026-12-09 — Review PR #53, #54; chốt chế độ Ôn nhanh (L3)
 
 - **Người làm:** Leader.
