@@ -25,7 +25,7 @@ export async function openQuickStack(deckId) {
   }
 }
 
-function face(card, back = false, contentId = null, reverse = false) {
+function face(card, back, contentId, reverse) {
   const japanese = back ? reverse : !reverse;
   return h('span', { class: `flashcard-face flashcard-${back ? 'back' : 'front'}`,
     'aria-hidden': back ? 'true' : 'false' },
@@ -45,7 +45,6 @@ function mountStack(deck, cards) {
   let busy = false;
   let closed = false;
   let card;
-  let preview;
   let disposeGesture;
   let animation;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,15 +115,13 @@ function mountStack(deck, cards) {
       updateControls();
       return;
     }
-    preview = h('div', { class: 'study-stack-preview', 'aria-hidden': 'true' }, state.next ? face(state.next, false, null, reverse) : null);
-    preview.hidden = !state.next;
     const badge = h('span', { class: 'study-stack-choice', 'aria-hidden': 'true' });
     card = h('button', { class: 'flashcard study-stack-card', type: 'button',
       'aria-labelledby': 'study-stack-front', 'aria-describedby': 'study-stack-front-hint' },
       h('span', { class: 'flashcard-inner' }, face(state.current, false, 'study-stack-front', reverse),
         face(state.current, true, 'study-stack-back', reverse)), badge);
-    board.append(preview, card);
-    disposeGesture = bindStackGesture(card, preview, badge, { classify, flip, isLocked: () => busy || closed });
+    board.append(card);
+    disposeGesture = bindStackGesture(card, badge, { classify, flip, isLocked: () => busy || closed });
     updateControls();
     if (!busy) card.focus({ preventScroll: true });
   }
@@ -136,13 +133,27 @@ function mountStack(deck, cards) {
     updateControls();
     const direction = isKnown ? 1 : -1;
     const endX = direction * (innerWidth + card.getBoundingClientRect().width);
-    preview.animate([{ transform: getComputedStyle(preview).transform }, { transform: 'none' }],
-      { duration: reduced() ? 0 : 200, fill: 'forwards' });
+    const duration = reduced() ? 0 : 260;
+    const { next } = state;
+    let reveal;
+    if (duration && next) {
+      const incoming = h('div', { class: 'study-stack-incoming', 'aria-hidden': 'true' },
+        face(next, false, null, reverse));
+      board.prepend(incoming);
+      const revealDelay = 145;
+      reveal = incoming.animate([
+        { opacity: 0, transform: 'translateY(9px) scale(0.92)', easing: 'ease-out' },
+        { opacity: 1, transform: 'translateY(3px) scale(0.98)', offset: 0.4 },
+        { opacity: 1, transform: 'translateY(-2px) scale(1.04)', offset: 0.65, easing: 'ease-out' },
+        { opacity: 1, transform: 'none' },
+      ], { delay: revealDelay, duration: duration - revealDelay, fill: 'both' });
+    }
     animation = card.animate([
       { transform: `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${offset.rotation}deg)`, opacity: 1 },
       { transform: `translate3d(${endX}px, ${offset.y}px, 0) rotate(${direction * 10}deg)`, opacity: 0 },
-    ], { duration: reduced() ? 0 : 220, easing: 'ease-in', fill: 'forwards' });
+    ], { duration, easing: 'ease-in', fill: 'forwards' });
     await animation.finished.catch(() => {});
+    reveal?.cancel();
     if (closed) return;
     state.classify(isKnown);
     busy = false;

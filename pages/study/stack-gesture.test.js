@@ -20,7 +20,7 @@ function setup(t) {
     releasePointerCapture: () => { captured = false; },
   });
   let flips = 0;
-  bindStackGesture(card, { style: {} }, { style: {}, classList: { toggle() {} } }, {
+  bindStackGesture(card, { style: {}, classList: { toggle() {} } }, {
     classify: () => assert.fail('Kéo ngắn không được phân loại'),
     flip: () => flips++, isLocked: () => false,
   });

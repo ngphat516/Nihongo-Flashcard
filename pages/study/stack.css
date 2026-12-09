@@ -65,21 +65,8 @@
   isolation: isolate;
 }
 
-.study-stack-card,
-.study-stack-preview {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-
-.study-stack-preview {
-  transform: translateY(var(--space-3)) scale(0.95);
-  align-self: stretch;
-  pointer-events: none;
-}
-
-.study-stack-preview .flashcard-face { height: 100%; box-shadow: none; }
-
 .study-stack-card {
+  min-width: 0;
   position: relative;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -88,6 +75,15 @@
   border-radius: var(--radius);
   z-index: 1;
 }
+
+.study-stack-incoming {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.study-stack-incoming .flashcard-face { height: 100%; }
 
 .study-stack-card:active { cursor: grabbing; }
 .study-stack-card .flashcard-inner { transition: transform 300ms ease; }
