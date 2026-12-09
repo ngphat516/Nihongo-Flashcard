@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-09 — Đổi hiệu ứng chuyển thẻ Ôn nhanh (S16)
+
+- **Người làm:** At.
+- **Đã xong:** sau PR #54, thẻ kế tiếp chỉ bật lên ở đoạn cuối khi thẻ đang học đã được vuốt đi. Lúc lật, còn giữ tay kéo hoặc thả dưới ngưỡng, chỉ hiện thẻ đang học. Hiệu ứng chuyển được bỏ qua khi bật giảm chuyển động.
+- **Kiểm tra:** Edge giả lập cảm ứng ở 375px đã kiểm tra lật, kéo ngắn và bật về, vuốt qua ngưỡng, thời điểm thẻ sau bật lên, mặt trước, bộ đếm, hoàn tác và giảm chuyển động. `npm test` trên Node 24 có **172 pass, 0 fail, 8 skip** (PostgreSQL).
+- **Tiếp theo:** leader review hiệu ứng đã được At duyệt trên bản demo. Còn thử thao tác trên iPhone Safari và Android thật.
+
 ## 2026-12-09 — Merge #53, review lại #54; màu Ôn nhanh (L3)
 
 - **Người làm:** Leader.

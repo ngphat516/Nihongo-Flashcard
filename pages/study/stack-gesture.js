@@ -1,6 +1,6 @@
 const transform = (x, y, rotation) => `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`;
 
-export function bindStackGesture(card, preview, badge, { classify, flip, isLocked }) {
+export function bindStackGesture(card, badge, { classify, flip, isLocked }) {
   let drag = null;
   let suppressUntil = 0;
   let frame = 0;
@@ -15,7 +15,6 @@ export function bindStackGesture(card, preview, badge, { classify, flip, isLocke
     const strength = Math.min(1, Math.abs(x) / (innerWidth * 0.3));
     offset = { x, y: y * 0.25, rotation: reduced() ? 0 : Math.max(-10, Math.min(10, x / width * 10)) };
     card.style.transform = transform(offset.x, offset.y, offset.rotation);
-    preview.style.transform = `translateY(${12 * (1 - strength)}px) scale(${0.95 + strength * 0.05})`;
     badge.textContent = x >= 0 ? 'Đã nhớ' : 'Chưa nhớ';
     badge.classList.toggle('is-known', x >= 0);
     badge.style.opacity = strength;
@@ -26,7 +25,6 @@ export function bindStackGesture(card, preview, badge, { classify, flip, isLocke
   function reset() {
     card.style.transform = '';
     card.style.removeProperty('--stack-drag-strength');
-    preview.style.transform = '';
     badge.style.opacity = 0;
   }
 
