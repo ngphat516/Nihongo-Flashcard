@@ -22,6 +22,14 @@
 - **Đã xong:** approve và merge PR #53 (S15). Review lại PR #54 (S16): đã sửa các ý 1–8.
 - **Quyết định:** Ôn nhanh dùng `--deck-peach-ink` cho Chưa nhớ và `--deck-sky-ink` cho Đã nhớ, ngoại lệ của luật "màu bộ thẻ chỉ dùng qua `cover-<màu>`". Ghi ở [design.md › Màu nào dùng ở đâu](design.md#màu-nào-dùng-ở-đâu).
 - **Tiếp theo:** At cập nhật #54 từ `main`, sửa conflict ở `docs/process.md` và `docs/tasks.md`; thử trên iPhone Safari và Android thật.
+## 2026-12-09 — Sửa review Ôn nhanh (S16, PR #54)
+
+- **Người làm:** At.
+- **Đã xong:** sửa cả 6 yêu cầu bắt buộc của Leader: hai mặt và thẻ xem trước theo `deck.direction`; dùng Chưa nhớ / Đã nhớ ở toàn bộ giao diện; dùng màu đậm đào/trời trong token sẵn có, không còn `--state-*`; nhãn Mặt trước / Mặt sau; câu phụ đúng “Ôn nhanh · Kết quả không được lưu, lịch ôn không đổi”; chặn click dư tối đa 500ms, không chặn `detail=0` của Enter/trợ năng. Dùng trực tiếp `meaning`, bỏ lớp ánh xạ `definition`, thêm Esc thoát và trả focus. S16 chuyển xuống sau S14; đồng bộ main hiện tại và giữ cả nhật ký của Leader khi xử lý conflict.
+- **Kiểm tra:** 5 test state/cử chỉ qua, gồm thời gian giả lập và Enter/trợ năng. Node 24: **166 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL). Edge: **68 kiểm tra cảm ứng + 21 kiểm tra biên cũ qua** với nhãn mới; **44 kiểm tra review qua** ở 375/1366px, gồm bộ 挨拶 chiều Việt→Nhật với `?seed`, thẻ sau xem trước, cả hai mặt/nhãn, màu riêng, Esc trả focus, Enter ngay sau kéo và click sau khi hủy quá 500ms. Ảnh `review-stack-*` và `stack-*` đã cập nhật.
+- **Cập nhật:** đồng bộ `main` sau khi #53 merge, giữ cả hai mục nhật ký và xếp các dòng S14, S15, S16 theo thứ tự trong bảng việc.
+- **Kiểm tra sau khi đồng bộ:** `npm test` trên Node 24 có **172 pass, 0 fail, 8 skip** (PostgreSQL). Edge qua lại 68 kiểm tra cảm ứng và 44 kiểm tra review, gồm kéo theo tay, bay ra, bật về, lật thẻ và Esc trả focus.
+- **Tiếp theo:** thử kéo, bay ra, bật về và lật thẻ trên iPhone Safari và Android thật, rồi ghi kết quả vào mục Kiểm tra của #54.
 
 ## 2026-12-09 — Sửa review vuốt chuyển thẻ (S15, PR #53)
 
@@ -36,6 +44,14 @@
 - **Đã xong:** review và yêu cầu sửa PR #53 (S15, vuốt chuyển thẻ) và PR #54 (S16, ôn nhanh bằng chồng thẻ). Cả hai: Enter / trình đọc màn hình bị nuốt sau khi vuốt (`suppressClick` không tự tắt). #54 thêm: không theo chiều học của bộ, chữ và màu trùng trạng thái thẻ SM-2.
 - **Quyết định:** giữ chế độ Ôn nhanh, không tính vào lịch ôn; hai nhóm gọi là Chưa nhớ / Đã nhớ. Chi tiết ở [product.md › Ôn nhanh](product.md#ôn-nhanh).
 - **Tiếp theo:** At sửa #53 rồi #54; merge #53 trước, #54 cập nhật từ `main` sau đó.
+
+## 2026-12-08 — Ôn nhanh bằng chồng thẻ độc lập (S16)
+
+- **Người làm:** At.
+- **Đã xong:** nhánh `feature/study-card-stack` từ `main`. Người dùng chốt đây là chế độ riêng, giữ SM-2. Trong màn chọn bộ có nút “Ôn nhanh · Chồng thẻ”; đọc `getDeck()` / `getCards()` rồi ánh xạ `meaning` thành `definition`. Phân loại chỉ giữ trong lượt ôn đang mở, không ghi thẻ hoặc lịch sử ôn.
+- **Tương tác:** chạm lật quanh trục Y 300ms; kéo theo tay qua requestAnimationFrame, nghiêng tối đa 10°, viền/nhãn cam Đang học bên trái và xanh Đã biết bên phải đậm theo khoảng kéo. Quá 30% chiều rộng hoặc vuốt nhanh thì bay ra; chưa đủ ngưỡng hoặc hủy thì spring về giữa. Thẻ kế phía sau phóng lên; thẻ mới luôn mặt trước. Khóa trong lúc bay/undo để một thao tác chỉ phân loại một thẻ. Có tiến độ, 2 bộ đếm, undo cả ở tổng kết, ôn lại nhóm đang học và học lại toàn bộ, nút/phím thay thế và giảm chuyển động. Dùng transform/opacity cho animation, không thêm thư viện.
+- **Kiểm tra:** 3 test state với mẫu `{ id, term, definition }` qua. Node 24, `npm ci` / `npm test`: **164 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL). Edge CDP Touch: **68 kiểm tra qua** ở 360/375/390/430px, gồm kéo live/nhãn, spring, ngưỡng/vận tốc, hủy, thẻ mới mặt trước, undo, tổng kết/lặp vòng, bấm nhanh và kiểm tra dữ liệu SM-2 không đổi. **21 kiểm tra bổ sung qua** ở 320px, PC 1366px và ngang 812×375: nội dung dài, chuỗi HTML chỉ là chữ, bàn phím, phóng chữ 200%, giảm chuyển động, bộ trống và màn SM-2 cũ. Ảnh `pages/study/screenshots/stack-*`.
+- **Tiếp theo:** Leader review S16. Chưa đo 60fps trên điện thoại thật hoặc thử Safari; trên web phần kéo chạy JS theo frame, animation transform/opacity giao cho trình duyệt. Lượt ôn nhanh chưa lưu qua tải lại trang theo phạm vi đã chốt.
 
 ## 2026-12-04 — Vuốt chuyển flashcard trên cảm ứng (S15)
 
