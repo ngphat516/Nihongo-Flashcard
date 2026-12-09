@@ -1,13 +1,13 @@
 export function bindStudySwipe(stage, moveCard, isLocked) {
   let start = null;
-  let suppressClick = false;
+  let suppressUntil = 0;
 
   stage.addEventListener('pointerdown', (event) => {
-    suppressClick = false;
+    suppressUntil = 0;
     start = null;
     if (event.pointerType !== 'touch' || isLocked()) return;
     if (!event.isPrimary) {
-      suppressClick = true;
+      suppressUntil = performance.now() + 500;
       return;
     }
     start = { x: event.clientX, y: event.clientY, id: event.pointerId };
@@ -18,7 +18,7 @@ export function bindStudySwipe(stage, moveCard, isLocked) {
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     start = null;
-    suppressClick = Math.hypot(dx, dy) > 12;
+    suppressUntil = Math.hypot(dx, dy) > 12 ? performance.now() + 500 : 0;
     if (!isLocked() && Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       moveCard(dx < 0 ? 1 : -1);
     }
@@ -26,13 +26,13 @@ export function bindStudySwipe(stage, moveCard, isLocked) {
 
   stage.addEventListener('pointercancel', () => {
     start = null;
-    suppressClick = true;
+    suppressUntil = performance.now() + 500;
   });
 
   // Trình duyệt có thể phát click sau khi thả ngón tay: không lật thẻ vừa chuyển.
   stage.addEventListener('click', (event) => {
-    if (!suppressClick) return;
-    suppressClick = false;
+    if (event.detail === 0 || performance.now() >= suppressUntil) return;
+    suppressUntil = 0;
     event.preventDefault();
     event.stopImmediatePropagation();
   }, true);

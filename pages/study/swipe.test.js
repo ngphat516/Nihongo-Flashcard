@@ -71,3 +71,29 @@ test('kéo bằng chuột không đổi thẻ; lần chạm sau vuốt vẫn l�
   s.send('click');
   assert.equal(s.flips(), 1);
 });
+
+test('click dư chỉ bị chặn trong 500ms, kể cả sau khi hủy cử chỉ', t => {
+  let now = 1000;
+  t.mock.method(performance, 'now', () => now);
+  for (const end of ['pointerup', 'pointercancel']) {
+    const s = setup();
+    s.send('pointerdown');
+    s.send(end, { clientX: 50 });
+    s.send('click', { detail: 1 });
+    assert.equal(s.flips(), 0);
+    s.send('pointerdown');
+    s.send(end, { clientX: 50 });
+    now += 501;
+    s.send('click', { detail: 1 });
+    assert.equal(s.flips(), 1);
+  }
+});
+
+test('Enter và trình đọc màn hình vẫn kích hoạt ngay sau vuốt', t => {
+  t.mock.method(performance, 'now', () => 1000);
+  const s = setup();
+  s.send('pointerdown');
+  s.send('pointerup', { clientX: 50 });
+  s.send('click', { detail: 0 });
+  assert.equal(s.flips(), 1);
+});
