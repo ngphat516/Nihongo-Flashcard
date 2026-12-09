@@ -42,6 +42,7 @@ Dùng đúng các từ này trong giao diện, code và tài liệu.
 | **Furigana** | — | Chữ kana nhỏ ghi cách đọc phía trên kanji, VD 食(た)べる |
 | **Chiều học** | — | Nhật → Việt (thấy chữ Nhật, nhớ nghĩa) hoặc Việt → Nhật |
 | **JLPT** | — | Cấp độ năng lực tiếng Nhật, N5 (dễ nhất) tới N1 |
+| **Ôn nhanh** | — | Lướt cả bộ bằng chồng thẻ, tự phân loại **Chưa nhớ** / **Đã nhớ**; kết quả không được lưu, không tính vào lịch ôn (xem [Ôn nhanh](#ôn-nhanh)). Không gọi hai nhóm này là "Đang học" / "Đã biết" để khỏi nhầm với trạng thái thẻ |
 
 ## Tính năng giai đoạn 1
 
@@ -52,7 +53,7 @@ App có 4 trang. Danh sách việc chi tiết và tiêu chí xong nằm trong [t
 | **Trang chủ** | Xem lời chào và chuỗi ngày học, thẻ tóm tắt (ôn hôm nay, chuỗi ngày, tổng thẻ, tỉ lệ nhớ), bìa các bộ cần học hôm nay, heatmap 12 tháng, biểu đồ lượt ôn 6 tháng |
 | **Album** | Xem lưới bìa các bộ; vào một bộ để xem, tìm, lọc, sửa, xóa thẻ; xem trạng thái và hạn ôn từng thẻ |
 | **Tạo thẻ** | Tạo bộ mới hoặc mở một bộ có sẵn; thêm, sửa, xóa thẻ rồi lưu một lần |
-| **Học** | Học một bộ: xem mặt trước → lật → chấm Lại/Khó/Tốt/Dễ; bộ đếm Mới/Đang học/Đến hạn; hoàn tác |
+| **Học** | Học một bộ: xem mặt trước → lật → chấm Lại/Khó/Tốt/Dễ; bộ đếm Mới/Đang học/Đến hạn; hoàn tác. Ngoài ra có chế độ [Ôn nhanh](#ôn-nhanh) mở từ màn chọn bộ |
 
 ### Thẻ tiếng Nhật
 
@@ -112,6 +113,19 @@ Các quyết định này đã chốt nhưng code chưa có. Ai làm thì cập 
 - `deck.direction` lưu `'ja-vi'` (Nhật → Việt) hoặc `'vi-ja'` (Việt → Nhật). Bộ tạo trước khi có trường này đọc ra Nhật → Việt.
 - **Trạng thái:** xong cả `core/` (`L8`), Học (`S11`), Album (`A10`), Tạo thẻ (`C10`). `DECK_DIRECTIONS` trong `core/models.js`; `createDeck` không truyền chiều thì `'ja-vi'`; `updateDeck` đổi được chiều; giá trị lạ báo `ValidationError`. Bộ cũ chưa có chiều chỉ được ghi khi bộ được lưu lại.
 
+### Ôn nhanh
+
+Leader chốt ngày 2026-12-09, khi review PR #54.
+
+- **Là gì:** chế độ lướt cả bộ bằng chồng thẻ, giống xấp thẻ giấy. Dùng khi đã học hết thẻ đến hạn mà vẫn muốn xem lại, hoặc trước khi kiểm tra.
+- **Mở ở đâu:** nút "Ôn nhanh · Chồng thẻ" dưới mỗi bộ ở màn chọn bộ của trang Học.
+- **Thẻ nào:** toàn bộ thẻ trong bộ, không theo hạn ôn hay giới hạn thẻ mới mỗi ngày.
+- **Mặt thẻ theo chiều học của bộ**, giống trang Học ([Đổi chiều học](#đổi-chiều-học)).
+- **Phân loại:** kéo hoặc bấm nút, vuốt phải là **Đã nhớ**, vuốt trái là **Chưa nhớ**; có nút và phím thay cho cử chỉ, có hoàn tác. Hết lượt thì có màn tổng kết, ôn lại riêng thẻ Chưa nhớ hoặc học lại từ đầu.
+- **Không lưu gì:** không gọi `reviewCard()`, không ghi lượt ôn, không đổi tiến độ SM-2. Heatmap, chuỗi ngày, tỉ lệ nhớ không đổi. Tải lại trang là mất kết quả phân loại. Giao diện phải ghi rõ "Kết quả không được lưu, lịch ôn không đổi".
+- **Màu:** không dùng màu trạng thái thẻ (`--state-*`) cho Chưa nhớ / Đã nhớ.
+- **Trạng thái:** đang làm (`S16`, PR #54).
+
 ### Tạo thẻ từ PDF bằng AI
 
 - Người học chọn một file PDF tài liệu tiếng Nhật, chọn khoảng trang; AI đề xuất thẻ (từ có furigana, nghĩa tiếng Việt, cách đọc, câu ví dụ).
@@ -124,7 +138,7 @@ Các quyết định này đã chốt nhưng code chưa có. Ai làm thì cập 
 
 Hỏi Leader trước khi làm các phần này.
 
-- **Giai đoạn 2:** dạng bài tập nào (trắc nghiệm, gõ cách đọc, nối cặp, điền chỗ trống), kết quả có tính vào lịch ôn SM-2 không; "ghi chú" gồm những gì.
+- **Giai đoạn 2:** dạng bài tập nào (trắc nghiệm, gõ cách đọc, nối cặp, điền chỗ trống), kết quả có tính vào lịch ôn SM-2 không; "ghi chú" gồm những gì. Riêng [Ôn nhanh](#ôn-nhanh) đã chốt: không tính vào lịch ôn.
 - **Backend:** Đã chốt: Node.js, PostgreSQL 16 chạy bằng Docker trên máy của kakushi, ra mạng qua Cloudflare Tunnel; AI tạo thẻ gọi Gemini. Thiết kế ở [backend.md](backend.md). Chế độ khách: giữ localStorage cho người chưa đăng nhập (chốt 2026-11-25). Còn chưa chốt (hạn nộp, vị trí giao diện AI): xem [backend.md › Chưa chốt](backend.md#chưa-chốt).
 
 ## Không làm
