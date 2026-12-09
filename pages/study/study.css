@@ -163,6 +163,7 @@
 
 .study-card {
   border-radius: var(--radius);
+  touch-action: pan-y pinch-zoom;
 }
 
 .study-card.is-resetting .flashcard-inner {
@@ -240,6 +241,11 @@
 
 .study-card:hover .study-card-hint {
   border-color: var(--primary);
+}
+
+.study-hint-touch { display: none; }
+@media (pointer: coarse) {
+  .study-hint-touch { display: inline; }
 }
 
 .study-rate-panel {

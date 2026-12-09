@@ -21,8 +21,16 @@
 - **Người làm:** At.
 - **Đã xong:** sửa cả 6 yêu cầu bắt buộc của Leader: hai mặt và thẻ xem trước theo `deck.direction`; dùng Chưa nhớ / Đã nhớ ở toàn bộ giao diện; dùng màu đậm đào/trời trong token sẵn có, không còn `--state-*`; nhãn Mặt trước / Mặt sau; câu phụ đúng “Ôn nhanh · Kết quả không được lưu, lịch ôn không đổi”; chặn click dư tối đa 500ms, không chặn `detail=0` của Enter/trợ năng. Dùng trực tiếp `meaning`, bỏ lớp ánh xạ `definition`, thêm Esc thoát và trả focus. S16 chuyển xuống sau S14; đồng bộ main hiện tại và giữ cả nhật ký của Leader khi xử lý conflict.
 - **Kiểm tra:** 5 test state/cử chỉ qua, gồm thời gian giả lập và Enter/trợ năng. Node 24: **166 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL). Edge: **68 kiểm tra cảm ứng + 21 kiểm tra biên cũ qua** với nhãn mới; **44 kiểm tra review qua** ở 375/1366px, gồm bộ 挨拶 chiều Việt→Nhật với `?seed`, thẻ sau xem trước, cả hai mặt/nhãn, màu riêng, Esc trả focus, Enter ngay sau kéo và click sau khi hủy quá 500ms. Ảnh `review-stack-*` và `stack-*` đã cập nhật.
-- **Còn lại:** #53 đã push bản sửa nhưng vẫn chờ Leader review/merge; sau đó #54 phải cập nhật main lần nữa và xử lý conflict tài liệu nếu có. Chưa có kết quả thử tay trên iPhone Safari/Android thật; không coi giả lập là thay thế bước này.
-- **Tiếp theo:** Leader review bản sửa #53 và #54. Không tự merge hai PR vào main.
+- **Cập nhật:** đồng bộ `main` sau khi #53 merge, giữ cả hai mục nhật ký và xếp các dòng S14, S15, S16 theo thứ tự trong bảng việc.
+- **Kiểm tra sau khi đồng bộ:** `npm test` trên Node 24 có **172 pass, 0 fail, 8 skip** (PostgreSQL). Edge qua lại 68 kiểm tra cảm ứng và 44 kiểm tra review, gồm kéo theo tay, bay ra, bật về, lật thẻ và Esc trả focus.
+- **Tiếp theo:** thử kéo, bay ra, bật về và lật thẻ trên iPhone Safari và Android thật, rồi ghi kết quả vào mục Kiểm tra của #54.
+
+## 2026-12-09 — Sửa review vuốt chuyển thẻ (S15, PR #53)
+
+- **Người làm:** At.
+- **Đã xong:** chặn click dư tối đa 500ms sau vuốt/hủy, không giữ cờ vô hạn. Click `detail=0` của Enter/trợ năng không bị chặn, kể cả trong cửa sổ này. Có test với thời gian giả lập cho hạn 500ms và Enter/trợ năng; chuyển S15 xuống sau S14 trong bảng việc. Đồng bộ quyết định Ôn nhanh mới từ main, giữ cả hai nhật ký khi giải quyết conflict.
+- **Kiểm tra:** Node 24, `npm ci`/`npm test`: **167 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL); 6 test cử chỉ qua. Edge 375px thử đúng cách tái hiện Leader: Enter ngay sau vuốt, click sau 510ms và click `detail=0` đều lật ngay.
+- **Tiếp theo:** Leader review/merge #53 trước; #54 sẽ cập nhật main sau khi #53 merge. Chưa có thiết bị iPhone/Android thật để ghi kết quả, không thay bằng kết quả giả lập.
 
 ## 2026-12-09 — Review PR #53, #54; chốt chế độ Ôn nhanh (L3)
 
@@ -38,6 +46,13 @@
 - **Tương tác:** chạm lật quanh trục Y 300ms; kéo theo tay qua requestAnimationFrame, nghiêng tối đa 10°, viền/nhãn cam Đang học bên trái và xanh Đã biết bên phải đậm theo khoảng kéo. Quá 30% chiều rộng hoặc vuốt nhanh thì bay ra; chưa đủ ngưỡng hoặc hủy thì spring về giữa. Thẻ kế phía sau phóng lên; thẻ mới luôn mặt trước. Khóa trong lúc bay/undo để một thao tác chỉ phân loại một thẻ. Có tiến độ, 2 bộ đếm, undo cả ở tổng kết, ôn lại nhóm đang học và học lại toàn bộ, nút/phím thay thế và giảm chuyển động. Dùng transform/opacity cho animation, không thêm thư viện.
 - **Kiểm tra:** 3 test state với mẫu `{ id, term, definition }` qua. Node 24, `npm ci` / `npm test`: **164 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL). Edge CDP Touch: **68 kiểm tra qua** ở 360/375/390/430px, gồm kéo live/nhãn, spring, ngưỡng/vận tốc, hủy, thẻ mới mặt trước, undo, tổng kết/lặp vòng, bấm nhanh và kiểm tra dữ liệu SM-2 không đổi. **21 kiểm tra bổ sung qua** ở 320px, PC 1366px và ngang 812×375: nội dung dài, chuỗi HTML chỉ là chữ, bàn phím, phóng chữ 200%, giảm chuyển động, bộ trống và màn SM-2 cũ. Ảnh `pages/study/screenshots/stack-*`.
 - **Tiếp theo:** Leader review S16. Chưa đo 60fps trên điện thoại thật hoặc thử Safari; trên web phần kéo chạy JS theo frame, animation transform/opacity giao cho trình duyệt. Lượt ôn nhanh chưa lưu qua tải lại trang theo phạm vi đã chốt.
+
+## 2026-12-04 — Vuốt chuyển flashcard trên cảm ứng (S15)
+
+- **Người làm:** At.
+- **Đã xong:** nhánh `feature/study-swipe` từ `main` sau PR #52. Vuốt trái/phải gọi lại `moveCard` và hiệu ứng trượt/nghiêng S8; giữ giới hạn hai đầu, khóa khi đang lưu/lỗi và giảm chuyển động. Pointer Events chỉ nhận cảm ứng, vuốt ngang đủ 48px và rõ hướng; chặn click phát sinh sau vuốt để không lật nhầm, bỏ qua nhiều ngón/hủy thao tác. `touch-action: pan-y pinch-zoom` giữ cuộn dọc và phóng bằng hai ngón. Có lời nhắc vuốt trên thiết bị cảm ứng, giữ nút/phím thay thế.
+- **Kiểm tra:** thêm 4 test trong `pages/study/swipe.test.js`, đều qua. `npm ci` và `npm test` trên Node 24.23.0: **165 pass, 0 fail, 8 skip** (test DB cần Docker/PostgreSQL, máy này chưa có). Edge qua CDP Touch: **37 kiểm tra qua** ở 360/375/390/430px, gồm vuốt hai chiều/hai đầu, chạm lật, vuốt từ mặt sau, cuộn dọc với ví dụ dài, giảm chuyển động; click/Space desktop vẫn đúng. Ảnh `pages/study/screenshots/swipe-*.jpg`.
+- **Tiếp theo:** Leader review S15. Chưa thử Safari hoặc điện thoại thật; không thay đổi luồng lưu/chấm điểm.
 
 ## 2026-11-30 — Trạng thái tải và lỗi mạng ở Trang chủ (BE8)
 
