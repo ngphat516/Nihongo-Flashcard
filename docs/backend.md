@@ -51,6 +51,7 @@ Cloudflare Edge (HTTPS, ẩn IP máy)
 Docker Compose (mạng nội bộ):
    ├── tunnel (cloudflared)     → trỏ vào http://app:3000 (chỉ bật ở profile prod)
    ├── app (Node.js)            → serve web tĩnh (danh sách cho phép) + /api/*
+   ├── migrate (chạy một lần)   → db/prepare.js: role nholau_app, migration, cấp quyền; xong thì app mới lên
    └── db (postgres:16-alpine)  → volume pgdata, không mở port ra ngoài
 ```
 

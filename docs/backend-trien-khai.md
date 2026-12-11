@@ -28,11 +28,14 @@ Chốt trước khi tách nhánh code. Nếu cần sửa bất kỳ điểm nào
 ```text
 docker-compose.yml              # kakushi (Leader review)
 Dockerfile                      # kakushi (Leader review)
+.dockerignore                   # kakushi (không đưa .env, test, ảnh review vào image)
 .env.example                    # kakushi (cả nhóm bổ sung tên biến nếu thêm)
-.gitignore                      # kakushi (thêm .env, .env.*, !.env.example)
+.env.db.example                 # kakushi (POSTGRES_PASSWORD của role quản trị, app không đọc)
+.gitignore                      # kakushi (thêm .env, .env.*, !.env.example, !.env.db.example)
 
 db/
   migrate.js                    # Daika (chạy tất cả *.sql theo thứ tự)
+  prepare.js                    # kakushi, Daika review (role nholau_app + migration + cấp quyền DML; service migrate của Docker)
   migrations/
     001_init.sql                # Daika (4 bảng: users, decks, cards, review_logs)
     002_ai_usage.sql            # kakushi (bảng ai_usage cho hạn mức AI)
@@ -127,6 +130,8 @@ CLOUDFLARE_TUNNEL_TOKEN=
 | `DEV_AUTH`, `NODE_ENV` | Daika, At, kakushi | Prod luôn `NODE_ENV=production`, `DEV_AUTH=0` |
 | `GEMINI_API_KEY`, `AI_MOCK`, `AI_DAILY_LIMIT` | kakushi | Test chạy với `AI_MOCK=1`, tuyệt đối không gọi Gemini thật |
 | `CLOUDFLARE_TUNNEL_TOKEN` | kakushi | Chỉ dùng ở profile `prod` |
+
+Container `app` đọc cả file `.env`, nên mật khẩu role quản trị PostgreSQL **không** để ở đây. Nó nằm trong `.env.db` (mẫu `.env.db.example`, chỉ một biến `POSTGRES_PASSWORD`), chỉ container `db` và `migrate` đọc. `DATABASE_URL` trong `.env` luôn là role `nholau_app`; bước `migrate` lấy tên role và mật khẩu từ chính biến này để tạo role (BE1).
 
 ### 2.5. Quy tắc migration
 
@@ -418,9 +423,10 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 2. **Viết `Dockerfile` & `docker-compose.yml`:** (BE1)
    - `Dockerfile`: base `node:24-alpine`, copy `package.json`, `package-lock.json`, chạy `npm ci --omit=dev`, copy source (`server/`, `db/`, `core/`, `pages/`, `styles/`, `dev/`, `index.html`), `CMD ["node", "server/index.js"]`.
    - `package.json` thêm `"engines": { "node": ">=24" }`; mọi người cài Node 24 ở máy (Node 20 hết hỗ trợ từ 30/4/2026, không còn bản vá bảo mật, mà server public ra internet).
-   - `docker-compose.yml` gồm 3 service:
-     - `db`: image `postgres:16-alpine`, volume `pgdata:/var/lib/postgresql/data`, **không mở `ports` ra ngoài** (chỉ giao tiếp trong mạng nội bộ Docker; nếu dev cần nối DB local thì mở qua `docker-compose.override.yml` gắn `127.0.0.1:5432:5432` và gitignore nó). Healthcheck `pg_isready`.
-     - `app`: build từ `Dockerfile`, `depends_on` `db` healthy, đọc `.env`, `ports: ["127.0.0.1:3000:3000"]`, `restart: unless-stopped`.
+   - `docker-compose.yml` gồm 4 service:
+     - `db`: image `postgres:16-alpine`, volume `pgdata:/var/lib/postgresql/data`, **không mở `ports` ra ngoài** (chỉ giao tiếp trong mạng nội bộ Docker; nếu dev cần nối DB local thì mở qua `docker-compose.override.yml` gắn `127.0.0.1:5432:5432` và gitignore nó). Healthcheck `pg_isready`. Role quản trị `nholau_admin`, mật khẩu đọc từ `.env.db`.
+     - `migrate`: cùng image với `app`, chạy `node db/prepare.js` một lần mỗi lần `up` bằng role quản trị: tạo hoặc cập nhật role `nholau_app` (mật khẩu lấy từ `DATABASE_URL` trong `.env`), `ALTER DEFAULT PRIVILEGES` để bảng tạo sau cũng có quyền, chạy migration, cấp đúng `SELECT, INSERT, UPDATE, DELETE` trên mọi bảng trừ `schema_migrations`.
+     - `app`: build từ `Dockerfile`, `depends_on` `db` healthy và `migrate` chạy xong, đọc `.env`, `ports: ["127.0.0.1:3000:3000"]`, `restart: unless-stopped`, healthcheck `GET /api/health`.
      - `tunnel`: image `cloudflare/cloudflared:latest`, lệnh `tunnel --no-autoupdate run`, đặt `profiles: ["prod"]`, `restart: unless-stopped`, truyền `TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}`.
    - Đảm bảo chạy local chỉ cần `docker compose up` (bật `app` + `db`), còn bản thật chạy `docker compose --profile prod up -d --build`.
 3. **Cloudflare Tunnel, OAuth & Backup:** (BE9)

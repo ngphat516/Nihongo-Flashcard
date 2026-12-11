@@ -16,6 +16,24 @@
 
 ---
 
+## 2026-12-12 — Docker Compose và role `nholau_app` (BE1)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `infra/docker-compose` từ `main`.
+  - `Dockerfile` (`node:24-alpine`, `npm ci --omit=dev`, chạy bằng user `node`) và `.dockerignore` (không đưa `.env`, test, ảnh review, tài liệu vào image).
+  - `docker-compose.yml` có 4 service: `db` (`postgres:16-alpine`, volume `pgdata`, không mở port, healthcheck `pg_isready`), `migrate` (chạy `db/prepare.js` bằng role quản trị rồi thoát), `app` (`127.0.0.1:3000`, đọc `.env`, chỉ lên khi `migrate` xong, healthcheck `/api/health`), `tunnel` (profile `prod`, `TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}`).
+  - `db/prepare.js`: tạo hoặc cập nhật role `nholau_app` theo `DATABASE_URL` của app, đặt `ALTER DEFAULT PRIVILEGES`, chạy migration, cấp đúng `SELECT, INSERT, UPDATE, DELETE` trên mọi bảng trừ `schema_migrations`. Từ chối role trùng role quản trị hoặc có quyền cao. Test mới `tests/db-prepare.test.js`.
+  - `.env.example` đúng danh sách ở [backend-trien-khai.md › 2.4](backend-trien-khai.md#24-biến-môi-trường-envexample). README có mục Chạy bằng Docker và `--profile prod`. `.vercelignore` thêm `.env`, `.env.*`, `backups/` vì Vercel mặc định vẫn đưa `.env` lên.
+- **Quyết định:** mật khẩu role quản trị PostgreSQL không để trong `.env` vì app đọc cả file; nó nằm ở `.env.db` (mẫu `.env.db.example`), chỉ `db` và `migrate` đọc. Đã ghi ở backend-trien-khai.md › 2.1, 2.4, 4.4. Đây là thay đổi hợp đồng chung, **cần báo cả nhóm**.
+- **Kiểm tra:**
+  - `docker compose up --build` trên Docker Desktop (Windows): `migrate` áp dụng `001_init.sql` rồi thoát, `app` healthy, `GET /api/health` trả `{ ok: true, db: true }`, trang chủ với `?seed` chạy, Console không lỗi. `up` lần hai: `migrate` báo "Database đã cập nhật".
+  - `GET /.env`, `/server/index.js`, `/db/migrations/001_init.sql`, `/db/prepare.js`, `/Dockerfile`, `/package.json`, `/pages/study/swipe.test.js` đều `404`. Container `db` không có port trên máy.
+  - Trong container `app`: `current_user` là `nholau_app`, thêm và xóa được dòng `users`; `CREATE TABLE`, `TRUNCATE`, `DROP TABLE`, đọc `schema_migrations` bị từ chối (`42501`). Biến môi trường của `app` không có `POSTGRES_PASSWORD`.
+  - Thêm tạm `002_ai_usage.sql` theo đặc tả rồi `up` lại: bảng `ai_usage` có đủ 4 quyền. Đã xóa file tạm và volume thử.
+  - `REQUIRE_TEST_POSTGRES=1 npm test`: **194 pass, 0 fail, 0 skip** trên Node 24.24 + PostgreSQL 16.15; cũng qua hết trên Node 22 với Docker.
+- **Tiếp theo:** mở PR (Leader review; Daika review `db/prepare.js` theo CODEOWNERS). BE9 (Tunnel, Cache Rule `/api/*`, origin Google OAuth, cron `pg_dump`) làm tiếp trên nền này.
+- **Vướng mắc:** chưa chạy thật `--profile prod` vì chưa có `CLOUDFLARE_TUNNEL_TOKEN` (thuộc BE9); mới kiểm tra cấu hình bằng `docker compose --profile prod config`.
+
 ## 2026-12-09 — Đổi hiệu ứng chuyển thẻ Ôn nhanh (S16)
 
 - **Người làm:** At.

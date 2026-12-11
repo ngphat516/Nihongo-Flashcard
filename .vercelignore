@@ -10,3 +10,7 @@ pages/*/screenshots/
 *.md
 package.json
 .editorconfig
+# Bí mật cho Docker trên máy (Vercel mặc định không bỏ .env).
+.env
+.env.*
+backups/
