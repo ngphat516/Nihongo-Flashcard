@@ -73,15 +73,15 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 | BE10 | Lọc `?deckId=`, `?from=&to=` | At | 2 | BE3 | Nên có | **Xong** (PR #37) |
 | BE4 | `/api/reviews`, hoàn tác, xóa bộ (transaction) | At | 2 | BE3 | Bắt buộc | **Xong** (PR #37) |
 | BE5 | `storage.js` 2 chế độ (có `expectedUpdatedAt`), nối `repo.js`, khóa `dev.js` khi đã đăng nhập | Leader | 2 | L16 | Bắt buộc | **Xong** (2026-11-26, PR #45) |
-| AI1 | Tách chữ PDF bằng pdf.js | kakushi | 2 | — | Nên có | Chưa làm |
-| AI3 | `server/ai/*`, `POST /api/ai/cards`, `AI_MOCK=1` | kakushi | 2 | BE13 | Nên có | Chưa làm |
-| AI4 | `002_ai_usage.sql`, hạn mức, 20k ký tự, `429` | kakushi | 2 | AI3, BE2 | Nên có | Chưa làm |
+| AI1 | Tách chữ PDF bằng pdf.js | kakushi | 2 | — | Nên có | **Đã làm** (2026-12-11, nhánh `ai/pdf-cards`), chờ PR |
+| AI3 | `server/ai/*`, `POST /api/ai/cards`, `AI_MOCK=1` | kakushi | 2 | BE13 | Nên có | **Đã làm** (2026-12-11, nhánh `ai/pdf-cards`), chờ PR |
+| AI4 | `002_ai_usage.sql`, hạn mức, 20k ký tự, `429` | kakushi | 2 | AI3, BE2 | Nên có | **Đã làm** (2026-12-11, nhánh `ai/pdf-cards`), chờ PR |
 | BE14 | Test 2 user trên DB thật, rà `409` / idempotency | At + Daika | 3 | BE3, BE4, BE1 | Bắt buộc | **Đang làm**: đã qua 129/129 trên PostgreSQL 16; còn chạy lại trên Docker khi có BE1 |
 | BE6 | Nút đăng nhập/đăng xuất ở 4 trang | Leader | 3 | BE5 | Bắt buộc | **Đã merge PR #50** (2026-11-28): nút, bảng tài khoản, `GET /api/auth/config`, test; đã đăng nhập/đăng xuất Google thật trên `localhost:3000` (2026-11-29). Còn thử trên domain thật (sau BE9) |
 | BE7 | Đưa dữ liệu khách lên tài khoản | Leader | 3 | BE5, BE6 | Nên có | **Đã merge PR #51** (2026-11-29): `core/guest-upload.js`, test fetch giả + API; đã thử trên `localhost:3000`. Còn bấm nút Google thật bằng Chrome |
 | BE9 | Cloudflare Tunnel, bỏ cache `/api/*`, cron `pg_dump`, thử khôi phục | kakushi | 3 | BE1 | Bắt buộc | Chưa làm |
 | BE8 | Trạng thái tải / lỗi mạng ở trang của mình | Mỗi người: Leader (Trang chủ), Daika (Album), kakushi (Tạo thẻ), At (Học) | 4 | BE5 | Bắt buộc | **Học: xong** (đã merge PR #47, 2026-11-27). **Trang chủ: đã làm** (2026-11-30, nhánh `feature/home-trang-thai-mang`). Album, Tạo thẻ: chưa làm |
-| AI2 | Giao diện xem trước AI + thêm vào bộ (vị trí chốt sau AI3, AI4) | kakushi | 4 | AI1, AI4 | Nên có | Chưa làm |
+| AI2 | Giao diện xem trước AI + thêm vào bộ (vị trí chốt sau AI3, AI4) | kakushi | 4 | AI1, AI4 | Nên có | **Đã làm** (2026-12-11, nhánh `ai/pdf-cards`): nút "Tạo từ PDF" ở trang Tạo thẻ, chờ Leader duyệt vị trí ở PR |
 | BE11 | Kiểm thử bảo mật cuối trên domain thật | Leader | 4 | BE1–BE10, BE14 | Bắt buộc | Chưa làm |
 
 **Xong khi** (việc chưa xong; số trong ngoặc là bước ở mục 4 của [backend-trien-khai.md](backend-trien-khai.md)):

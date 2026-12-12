@@ -16,6 +16,15 @@
 
 ---
 
+## 2026-12-11 — AI tạo thẻ từ PDF (AI1, AI2, AI3, AI4)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `ai/pdf-cards`. Server: `db/migrations/002_ai_usage.sql` (tự cấp quyền cho `nholau_app` nếu role đã có), `server/ai/{prompt,provider,validate}.js`, `server/routes/ai.js` (`GET /api/ai/usage`, `POST /api/ai/cards`), `server/index.js` gắn route AI và phục vụ pdf.js ở `/vendor/pdfjs/` (chỉ 2 file build và `*.bcmap`). Trang Tạo thẻ: nút "Tạo từ PDF", hộp thoại `#ai-dialog` (`ai.js`), tách chữ PDF (`pdf-text.js`), bảng xem trước dùng chung với Dán nhiều thẻ (`checked-table.js`). Thêm `.env.example`, gói `pdfjs-dist`.
+- **Quyết định:** (kakushi chọn, Leader duyệt ở PR) nút đặt ở trang Tạo thẻ cạnh "Nhập file"; tải PDF lên là tự tạo từ các trang đầu vừa 20.000 ký tự, đổi khoảng trang rồi "Tạo lại"; `deckId` của `POST /api/ai/cards` không bắt buộc để dùng được khi đang tạo bộ mới; thẻ AI thành dòng thẻ chưa lưu (sửa ở dòng thẻ, bấm Lưu mới `createCards`) như Dán nhiều thẻ, không sửa ngay trong bảng xem trước; gọi Gemini bằng REST, không thêm SDK; model `gemini-3.5-flash-lite`; Gemini lỗi thì hoàn lượt, AI trả sai định dạng thì không hoàn. Hợp đồng API và biến `GEMINI_MODEL` đã sửa ở [backend-trien-khai.md](backend-trien-khai.md), luồng ở [backend.md › AI](backend.md#ai-tạo-thẻ-từ-pdf).
+- **Kiểm tra:** `REQUIRE_TEST_POSTGRES=1 npm test` có **207 pass, 0 fail, 0 skip** (Node 22, Docker `postgres:16-alpine`); test mới không gọi Gemini thật. Edge ở 1440px và 375px trên server thật + PostgreSQL tạm: khách bấm nút thấy lời nhắc đăng nhập, không gọi API; PDF 2 trang, PDF 30 trang (tự lấy trang 1–13), sửa khoảng trang, PDF chỉ có ảnh, file không phải PDF, nhắc trùng với bộ đã lưu, Thêm rồi Lưu vào DB. Gọi Gemini thật: 22 thẻ trong khoảng 6 giây; một lần Gemini trả 503 thì báo "AI đang quá tải" và hoàn lượt. Ảnh: `pages/create/screenshots/ai-pdf-1440.jpg`, `ai-pdf-375.jpg`.
+- **Tiếp theo:** mở PR; Leader duyệt vị trí nút và cập nhật [architecture.md](architecture.md) (module `ai.js`, `pdf-text.js`, `checked-table.js` của `pages/create/`, đường `/vendor/pdfjs/`). Nếu muốn bỏ việc `ai.js` đọc thẳng key `nholau-signed-in` thì cần `repo.js` export `isSignedIn()`. BE1 (Docker) phải giữ `node_modules/pdfjs-dist` trong image (`npm ci --omit=dev` vẫn có) và cấp quyền `ai_usage` nếu tạo role sau migration.
+- **Vướng mắc:** `gemini-3.5-flash-lite` hay tự sửa chữ trong câu ví dụ (VD 明日 thành 明後日); server bỏ câu ví dụ không có trong PDF nên thẻ vẫn đúng nhưng một số thẻ không có ví dụ. Lỗi `pdf.js` đọc kanji thành bộ thủ Khang Hy (日 → ⽇) ở PDF in từ Chrome đã xử lý trong `pdf-text.js`.
+
 ## 2026-12-09 — Đổi hiệu ứng chuyển thẻ Ôn nhanh (S16)
 
 - **Người làm:** At.

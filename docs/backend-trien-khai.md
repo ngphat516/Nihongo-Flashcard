@@ -115,6 +115,7 @@ PGSSLMODE=disable
 JWT_SECRET=
 GOOGLE_CLIENT_ID=
 GEMINI_API_KEY=
+GEMINI_MODEL=
 
 AI_DAILY_LIMIT=10
 CLOUDFLARE_TUNNEL_TOKEN=
@@ -125,7 +126,7 @@ CLOUDFLARE_TUNNEL_TOKEN=
 | `DATABASE_URL`, `PGSSLMODE` | Daika, kakushi | Docker nội bộ đặt `PGSSLMODE=disable`; DB ngoài đặt `require` |
 | `JWT_SECRET`, `GOOGLE_CLIENT_ID` | Daika, Tiến Phát | `JWT_SECRET` tối thiểu 32 byte ngẫu nhiên (`openssl rand -base64 48`), khác nhau giữa local và prod |
 | `DEV_AUTH`, `NODE_ENV` | Daika, At, kakushi | Prod luôn `NODE_ENV=production`, `DEV_AUTH=0` |
-| `GEMINI_API_KEY`, `AI_MOCK`, `AI_DAILY_LIMIT` | kakushi | Test chạy với `AI_MOCK=1`, tuyệt đối không gọi Gemini thật |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_MOCK`, `AI_DAILY_LIMIT` | kakushi | Test chạy với `AI_MOCK=1`, tuyệt đối không gọi Gemini thật. `GEMINI_MODEL` để trống thì dùng `DEFAULT_MODEL` trong `server/ai/provider.js`; chỉ đặt khi Google ngừng model đó |
 | `CLOUDFLARE_TUNNEL_TOKEN` | kakushi | Chỉ dùng ở profile `prod` |
 
 ### 2.5. Quy tắc migration
@@ -158,7 +159,8 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 | **Tx** | `DELETE /api/decks/:id` | — | `204` | Xóa bộ + mọi thẻ trong bộ (`ON DELETE CASCADE`), **giữ lại `review_logs`** |
 | **Tx** | `POST /api/reviews` | `{ card, log }` | `200 { card, log }` | 1 transaction: kiểm tra `review_logs.id` trước; đã có → trả bản cũ, không cập nhật lại |
 | **Tx** | `POST /api/reviews/:id/undo` | `{ card }` (trạng thái thẻ trước lượt ôn) | `200 { card }` | 1 transaction: xóa log `:id` + khôi phục `cards`; log không còn → trả thẻ hiện tại (idempotent) |
-| **AI** | `POST /api/ai/cards` | `{ text, deckId }` | `200 { cards: [...], remaining }` | Tối đa 20k ký tự; kiểm tra `deckId` thuộc user; trừ hạn mức `ai_usage`; trả tối đa 50 thẻ |
+| **AI** | `GET /api/ai/usage` | — | `200 { limit, remaining }` | Số lượt AI còn lại hôm nay; trang Tạo thẻ hỏi khi mở hộp thoại AI |
+| **AI** | `POST /api/ai/cards` | `{ text, deckId? }` | `200 { cards: [...], remaining }` | Tối đa 20k ký tự; `deckId` không bắt buộc (đang tạo bộ mới thì chưa có), có thì phải thuộc user, không thì `404`; trừ hạn mức `ai_usage` trước khi gọi AI, Gemini lỗi hoặc `429` thì hoàn lượt; trả tối đa 50 thẻ; câu ví dụ không có trong `text` thì bỏ. Không lưu thẻ |
 
 ---
 
@@ -449,7 +451,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
      ```
 
 3. **Server AI (`server/ai/` và `server/routes/ai.js`):** (AI3; hạn mức `ai_usage`, 20k ký tự, `429`: AI4)
-   - **`server/ai/provider.js`**: chỉ nơi này được gọi SDK Gemini (`@google/genai` hoặc `@google/generative-ai`).
+   - **`server/ai/provider.js`**: chỉ nơi này được gọi Gemini. Bản đã làm gọi REST `generateContent` bằng `fetch` có sẵn của Node, không thêm SDK; key gửi trong header `x-goog-api-key`.
      - Export `generateCards(text)` để sau này đổi model/provider không phải sửa chỗ khác.
      - Dùng model Gemini loại **Flash**, bật chế độ **Structured Output / JSON Schema** ép trả mảng `[{ term, meaning, reading, example }]`.
      - Nếu `process.env.AI_MOCK === '1'` → trả ngay 3–5 thẻ mẫu tiếng Nhật hợp lệ mà không gọi mạng.
@@ -461,7 +463,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
      - Kiểm tra từng thẻ bằng `validateCard` (từ `core/models.js`) và kiểm tra cú pháp furigana bằng `parseFurigana` (từ `core/furigana.js`). Thẻ lỗi nhẹ có thể loại bỏ hoặc báo lỗi rõ nếu cả response hỏng (`502 AI_UPSTREAM_ERROR`).
    - **`POST /api/ai/cards` (`server/routes/ai.js`):**
      - Bắt buộc qua `requireAuth` (`req.user.id`).
-     - Kiểm tra `text` không rỗng và `<= 20000` ký tự; kiểm tra `deckId` là UUID hợp lệ và thuộc về `req.user.id` (`404` nếu không).
+     - Kiểm tra `text` không rỗng và `<= 20000` ký tự; có `deckId` thì kiểm tra là UUID hợp lệ và thuộc về `req.user.id` (`404` nếu không).
      - **Tuyệt đối không lưu PDF và không log nội dung `text` ra Console.**
      - Kiểm tra & tăng hạn mức ngày trong `ai_usage` (chỉ tính lượt hoặc hoàn lại lượt nếu Gemini lỗi/429 tùy chính sách nhóm chốt, nhưng phải chặn vượt `AI_DAILY_LIMIT` với `429`).
      - Nếu Gemini trả `429` (quota project trên Google AI Studio hết) → trả `429` với thông điệp `"AI đang quá tải, vui lòng thử lại sau."`, **không retry liên tục**.

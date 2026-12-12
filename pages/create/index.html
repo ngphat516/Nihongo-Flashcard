@@ -177,6 +177,10 @@
           </button>
           <span class="visually-hidden" id="import-hint">Nhận file .csv, .tsv, .txt hoặc .json</span>
           <input class="visually-hidden" id="import-file" type="file" accept=".csv,.tsv,.txt,.json" tabindex="-1" aria-hidden="true">
+          <button class="btn create-ai-open" id="open-ai" type="button" aria-haspopup="dialog">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>
+            Tạo từ PDF
+          </button>
         </div>
       </section>
 
@@ -266,6 +270,55 @@
       </div>
     </dialog>
 
+    <!-- Tạo từ PDF bằng AI (AI1, AI2): ai.js tách chữ PDF bằng pdf.js, gửi chữ lên /api/ai/cards, hiện bảng xem trước
+         chung kiểu với Dán nhiều thẻ (checked-table.js), thêm thẻ đã chọn thành dòng thẻ (chưa lưu). -->
+    <dialog class="dialog create-paste create-ai" id="ai-dialog" aria-labelledby="ai-title" aria-describedby="ai-privacy">
+      <h2 class="dialog-title" id="ai-title">Tạo thẻ từ PDF bằng AI</h2>
+      <p class="alert create-ai-privacy" id="ai-privacy">Chữ trong PDF được gửi tới Google Gemini để tạo thẻ. Không dùng tài liệu riêng tư.</p>
+      <div class="create-ai-source">
+        <button class="btn" id="ai-pick" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
+          Chọn file PDF
+        </button>
+        <span class="create-ai-file" id="ai-file-name">Chưa chọn file</span>
+        <input class="visually-hidden" id="ai-file" type="file" accept=".pdf,application/pdf" tabindex="-1" aria-hidden="true">
+      </div>
+      <fieldset class="create-ai-range" id="ai-range" hidden>
+        <legend class="field-label">Khoảng trang</legend>
+        <div class="create-ai-range-row">
+          <label class="visually-hidden" for="ai-from">Từ trang</label>
+          <input class="input create-ai-page" id="ai-from" type="number" inputmode="numeric" min="1" step="1" aria-describedby="ai-range-hint">
+          <span aria-hidden="true">–</span>
+          <label class="visually-hidden" for="ai-to">Đến trang</label>
+          <input class="input create-ai-page" id="ai-to" type="number" inputmode="numeric" min="1" step="1" aria-describedby="ai-range-hint">
+          <span class="create-ai-count" id="ai-page-count"></span>
+          <button class="btn btn-sm" id="ai-run" type="button">Tạo lại</button>
+        </div>
+        <p class="field-hint create-ai-hint" id="ai-range-hint" aria-live="polite"></p>
+      </fieldset>
+      <p class="create-ai-status" id="ai-status" role="status"></p>
+      <p class="create-paste-summary" id="ai-summary"></p>
+      <div class="create-paste-scroll" id="ai-preview" hidden>
+        <table class="create-paste-table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Thêm</span></th>
+              <th scope="col">#</th>
+              <th scope="col">Từ</th>
+              <th scope="col">Nghĩa</th>
+              <th scope="col">Cách đọc</th>
+              <th scope="col">Ví dụ</th>
+            </tr>
+          </thead>
+          <tbody id="ai-rows"></tbody>
+        </table>
+      </div>
+      <div class="dialog-actions create-ai-actions">
+        <span class="create-ai-quota" id="ai-quota"></span>
+        <button class="btn" id="ai-cancel" type="button">Hủy</button>
+        <button class="btn btn-primary" id="ai-add" type="button" disabled>Thêm thẻ</button>
+      </div>
+    </dialog>
     <!-- Xem thử cả bộ: lật lần lượt các thẻ đã gõ (chưa cần lưu), như trên trang Học. -->
     <!-- Xuất file (C7): tải bản đã lưu của bộ. -->
     <dialog class="dialog create-export" id="export-dialog" aria-labelledby="export-title" aria-describedby="export-text">
