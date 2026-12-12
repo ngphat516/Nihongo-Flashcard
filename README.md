@@ -101,7 +101,29 @@ Trên máy chạy server, `.env` đặt `NODE_ENV=production`, `DEV_AUTH=0`, `JW
 docker compose --profile prod up -d --build
 ```
 
-Profile `prod` bật thêm `tunnel` (cloudflared), chỉ lên khi `app` trả `GET /api/health` thành công. Mọi service tự chạy lại khi Docker khởi động lại. Cập nhật code: `git pull` rồi chạy lại lệnh trên.
+Profile `prod` bật thêm `tunnel` (cloudflared), chỉ lên khi `app` trả `GET /api/health` thành công, và `backup` (mục dưới). Mọi service tự chạy lại khi Docker khởi động lại. Cập nhật code: `git pull` rồi chạy lại lệnh trên.
+
+### Backup và khôi phục
+
+Service `backup` dump toàn bộ database ra `backups/nholau-<ngày>_<giờ>.sql.gz` trên máy chạy server, giữ 14 bản mới nhất. Nó xem mỗi giờ một lần, bản mới nhất cũ hơn 23 giờ thì dump, nên máy tắt qua đêm bật lại vẫn có bản trong ngày. File chứa email và toàn bộ thẻ của người dùng: `backups/` đã gitignore, không gửi file cho ai.
+
+Backup nằm cùng ổ với database thì hỏng ổ là mất cả hai. Đặt `BACKUP_DIR` trong `.env` thành thư mục đồng bộ lên mạng (VD OneDrive) rồi chạy lại lệnh `up` ở trên.
+
+- Dump ngay: `docker compose run --rm backup now`
+- Xem log: `docker compose logs backup`
+
+Khôi phục từ một file trong `backups/`:
+
+```bash
+docker compose stop app backup
+docker compose run --rm backup restore nholau-2026-12-13_030000.sql.gz
+docker compose --profile prod up -d
+```
+
+- `restore` không chạy khi còn kết nối vào database, nên phải dừng `app` trước.
+- Trước khi xóa database đang có, `restore` dump nó ra `backups/truoc-khoi-phuc-*.sql.gz` (không bị dọn tự động), rồi tạo lại database và nạp file.
+- File backup không chứa quyền của `nholau_app`. Lệnh `up` sau cùng chạy `migrate` để cấp lại.
+- Muốn xem một bản backup mà không đụng database thật: thêm `-e RESTORE_DB=nholau_thu` vào lệnh `restore` (không cần dừng app).
 
 ## Chạy migration PostgreSQL
 

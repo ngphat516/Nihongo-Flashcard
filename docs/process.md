@@ -16,6 +16,26 @@
 
 ---
 
+## 2026-12-13 — Tunnel, backup và diễn tập khôi phục (BE9)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `infra/tunnel-backup` từ `main` (đã có BE1, PR #59).
+  - Cloudflare Tunnel chạy trên máy kakushi: public hostname `nholau.tramdungcamxuc.net.vn` trỏ vào `http://app:3000`.
+  - `docker-compose.yml` thêm service `backup` (profile `prod`, `postgres:16-alpine`): mỗi giờ xem một lần, bản mới nhất cũ hơn 23 giờ thì `pg_dump --no-owner --no-privileges` nén gzip ra `backups/`, giữ 14 bản. Có lệnh `now` và `restore <file>`. `restore` từ chối khi còn kết nối, dump bản đang có ra `truoc-khoi-phuc-*` trước khi xóa, nhận `RESTORE_DB` để khôi phục ra database khác. Đổi thư mục bằng `BACKUP_DIR` (`.env.example`, [backend-trien-khai.md › 2.4](backend-trien-khai.md#24-biến-môi-trường-envexample)). Cách dùng ở [README › Backup và khôi phục](../README.md#backup-và-khôi-phục).
+  - Script viết thẳng trong `docker-compose.yml`, không thêm file `.sh`: repo bật `core.autocrlf` mà không có `.gitattributes`, nên file `.sh` checkout trên Windows ra CRLF và không chạy được trong container. Compose tự đổi CRLF của YAML thành LF.
+- **Kiểm tra:**
+  - Diễn tập trên project Docker riêng `nholau-dientap` (volume riêng, không đụng DB thật). Các bước: `migrate`, nạp 1 user, 1 bộ, 300 thẻ có kanji và furigana, 1.000 lượt ôn, 1 dòng `ai_usage`, chạy `backup now`. Sau đó `down -v` xóa hẳn volume, `up` lại DB trống, chạy `restore` rồi `migrate`. Số dòng và md5 nội dung 6 bảng (kể cả `schema_migrations`) giống hệt trước khi xóa. Role `nholau_app` đọc và ghi được, đọc `schema_migrations` bị chặn (`42501`).
+  - `restore` khi còn kết nối thì từ chối (exit 1). Với `RESTORE_DB=nholau_thu` thì chạy được dù database chính còn kết nối. Tên database sai hoặc không có file thì báo lỗi.
+  - Vòng hằng ngày: bản mới nhất từ 2 ngày trước thì dump ngay rồi dọn còn `BACKUP_KEEP` bản, giữ nguyên `truoc-khoi-phuc-*`; chạy lại khi đã có bản dưới 23 giờ thì không dump.
+  - Domain thật: `/api/health` và `/api/auth/config` gọi 2 lần đều có `Cache-Control: no-store`, `cf-cache-status: DYNAMIC`. `/.env`, `/.env.db`, `/server/ai/provider.js`, `/db/migrations/002_ai_usage.sql`, `/docker-compose.yml`, `/package.json`, `/backups/`, `/.git/config`, `/node_modules/pg/package.json` đều trả `404`.
+- **Quyết định:** kakushi chọn service Docker thay cho cron trên máy, vì máy chạy server là Windows và service tự chạy lại cùng Docker. Diễn tập xóa và khôi phục làm trên project Docker riêng, không làm trên DB thật.
+- **Tiếp theo:**
+  - Deploy lại bản thật từ nhánh này. DB thật đang trống và chạy `002_ai_usage.sql` bản cũ, thiếu cột `refunded_count` mà code trên `main` cần. Cách làm: dump an toàn, tạo lại database trống để `migrate` chạy lại 001 và 002 bản mới.
+  - kakushi thêm Cache Rule *Bypass cache* cho `/api/*` trên dashboard Cloudflare.
+  - `.env` bản thật chưa có `GOOGLE_CLIENT_ID` nên domain thật chưa đăng nhập được, kéo theo AI cũng chưa dùng được. Leader gửi client ID và thêm `https://nholau.tramdungcamxuc.net.vn` vào *Authorized JavaScript origins*. Xong thì thử BE6, BE7 trên domain thật, rồi làm BE11.
+  - Mở PR, Leader review.
+- **Vướng mắc:** bản thật chạy trên máy kakushi, máy tắt là trang sập.
+
 ## 2026-12-13 — Sửa theo review PR #59 (BE1)
 
 - **Người làm:** kakushi.
