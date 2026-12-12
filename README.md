@@ -57,19 +57,62 @@ npm test
 
 Test xác minh ID token bằng khóa RSA sinh tại chỗ. Test không cần tài khoản Google, Gemini hay `DATABASE_URL` của máy.
 
-## Chạy migration PostgreSQL
+## Chạy bằng Docker
 
-Chạy `npm run migrate` trong tiến trình riêng với `DATABASE_URL` của role migration sở hữu database. Đặt `PGSSLMODE=disable` trong mạng Docker nội bộ hoặc `require` khi nối DB từ xa. Nếu DB dùng CA riêng, cấp chứng chỉ CA cho Node qua `NODE_EXTRA_CA_CERTS`.
+Chạy web, API và PostgreSQL 16 giống bản thật. Cần Docker (Windows, Mac: Docker Desktop).
 
-Cho ứng dụng một role đăng nhập riêng, không sở hữu database/bảng và không có quyền quản trị. Trên database mới của PostgreSQL 16, sau khi chạy migration, chủ bảng cấp quyền như sau (thay `nholau_app` bằng role đã tạo):
+1. Tạo 2 file bí mật từ file mẫu. Cả hai đã có trong `.gitignore`, không commit:
 
-```sql
-GRANT USAGE ON SCHEMA public TO nholau_app;
-GRANT SELECT, INSERT, UPDATE, DELETE
-  ON public.users, public.decks, public.cards, public.review_logs TO nholau_app;
+   ```bash
+   cp .env.example .env
+   cp .env.db.example .env.db
+   ```
+
+   - `.env.db`: điền `POSTGRES_PASSWORD`, mật khẩu role quản trị `nholau_admin`. Chỉ container `db` và `migrate` đọc file này.
+   - `.env`: app đọc file này. Điền `DATABASE_URL=postgres://nholau_app:<mật-khẩu-app>@db:5432/nholau` (mật khẩu khác `POSTGRES_PASSWORD`, ít nhất 16 ký tự) và `JWT_SECRET`. Đăng nhập Google cần thêm `GOOGLE_CLIENT_ID`.
+
+   Tạo chuỗi ngẫu nhiên bằng Node. Mật khẩu dùng dạng hex để không phải mã hóa ký tự đặc biệt trong URL:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
+   ```
+
+   Lệnh đầu cho mỗi mật khẩu, lệnh sau cho `JWT_SECRET`.
+
+2. Chạy rồi mở http://localhost:3000:
+
+   ```bash
+   docker compose up --build
+   ```
+
+   Thứ tự khởi động: `db` sẵn sàng → `migrate` chạy `db/prepare.js` bằng role quản trị rồi thoát → `app` lên. `db/prepare.js` tạo hoặc cập nhật role `nholau_app` theo `DATABASE_URL` trong `.env`, chạy migration, cấp `SELECT, INSERT, UPDATE, DELETE` trên mọi bảng trừ `schema_migrations`. App chỉ nhận `DATABASE_URL` của `nholau_app`.
+
+- Dừng: `Ctrl+C` hoặc `docker compose down`. Dữ liệu nằm trong volume `nholau_pgdata`, vẫn còn sau khi dừng. `docker compose down -v` **xóa hết dữ liệu**.
+- `POSTGRES_PASSWORD` chỉ có tác dụng lần đầu tạo volume. Đổi mật khẩu app: sửa `DATABASE_URL` trong `.env` rồi `docker compose up -d`, bước `migrate` đặt mật khẩu mới cho `nholau_app`.
+- Container `db` không mở port ra máy. Cần nối bằng công cụ quản lý DB thì tạo `docker-compose.override.yml` (đã gitignore) gắn `127.0.0.1:5432:5432` cho `db`.
+- Xem log: `docker compose logs migrate app`.
+
+### Chạy bản thật (`--profile prod`)
+
+Trên máy chạy server, `.env` đặt `NODE_ENV=production`, `DEV_AUTH=0`, `JWT_SECRET` khác bản local và `CLOUDFLARE_TUNNEL_TOKEN` của Tunnel tạo trên dashboard Cloudflare (public hostname trỏ vào `http://app:3000`). Rồi chạy:
+
+```bash
+docker compose --profile prod up -d --build
 ```
 
-Container app chỉ nhận `DATABASE_URL` của role này. Bảng `schema_migrations` thuộc role migration. Khi có migration thêm bảng ứng dụng, chủ bảng cấp quyền cho bảng mới.
+Profile `prod` bật thêm `tunnel` (cloudflared), chỉ lên khi `app` trả `GET /api/health` thành công. Mọi service tự chạy lại khi Docker khởi động lại. Cập nhật code: `git pull` rồi chạy lại lệnh trên.
+
+## Chạy migration PostgreSQL
+
+Docker Compose tự chạy bước này ([Chạy bằng Docker](#chạy-bằng-docker)). Với PostgreSQL ngoài Docker, chạy `node db/prepare.js` trong tiến trình riêng với 2 biến:
+
+- `DATABASE_URL`: role migration sở hữu database.
+- `APP_DATABASE_URL`: `DATABASE_URL` của app, role riêng (VD `nholau_app`) không sở hữu bảng, không có quyền quản trị.
+
+Lệnh tạo hoặc cập nhật role app, chạy migration như `npm run migrate`, rồi cấp đúng `SELECT, INSERT, UPDATE, DELETE` trên mọi bảng trừ `schema_migrations`. Bảng do migration thêm sau (VD `ai_usage`) tự có quyền nhờ `ALTER DEFAULT PRIVILEGES`, kể cả khi chỉ chạy `npm run migrate` bằng cùng role migration.
+
+Đặt `PGSSLMODE=disable` trong mạng Docker nội bộ hoặc `require` khi nối DB từ xa. Nếu DB dùng CA riêng, cấp chứng chỉ CA cho Node qua `NODE_EXTRA_CA_CERTS`.
 
 ## Tài liệu
 
