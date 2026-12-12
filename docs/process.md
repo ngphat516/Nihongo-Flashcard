@@ -29,6 +29,14 @@
   - `docker compose up --build` (project riêng, cổng riêng, env tạm): `migrate` báo "Đã áp dụng: 001_init.sql, 002_ai_usage.sql", `app` healthy, `GET /api/health` → `{ ok: true, db: true }`, `/vendor/pdfjs/pdf.min.mjs`, `pdf.worker.min.mjs`, `cmaps/UniJIS-UCS2-H.bcmap` → `200`; `/.env`, `/db/migrations/002_ai_usage.sql`, `/server/ai/provider.js`, `/Dockerfile` → `404`. `nholau_app` có đúng `SELECT, INSERT, UPDATE, DELETE` trên `ai_usage` (có cột `refunded_count`). Đã `down -v` và xóa image thử.
 - **Tiếp theo:** Leader review lại PR #59. Sau đó BE9 (Tunnel, Cache Rule `/api/*`, `pg_dump`) và bước Docker của BE14.
 
+## 2026-12-13 — Bỏ vòng focus khi mới mở phiên học (S17)
+
+- **Người làm:** kakushi (làm thay phần trang Học, được người dùng cho phép).
+- **Đã xong:** nhánh `feature/study-focus-ring` từ `main`. `pages/study/study.js` thêm `focusStage()`: lần focus đầu vào thẻ gọi `focus({ preventScroll: true, focusVisible: false })`, các lần sau giữ như cũ. Cờ chỉ hạ khi focus đã vào thẻ, vì lúc đang tải thẻ bị `disabled` nên lần gọi trong `showFront()` không ăn, focus thật nằm ở `finally` của `run()`.
+- **Nguyên nhân:** chưa bấm chuột lần nào thì trình duyệt coi lần focus bằng JS như thao tác bàn phím, nên vẽ vòng `:focus-visible` của `styles/base.css` quanh thẻ, đè lên viền màu bộ. Bấm chuột một lần thì vòng mất.
+- **Kiểm tra:** Chrome 158 và Edge 159 headless (đo qua CDP, không thao tác gì trước): code cũ vừa mở trang `focusVisible=true`; code mới vừa mở `false`, bấm chuột nút → `false`, nhấn ← `true` (người dùng bàn phím vẫn thấy vòng). `?seed`, `?reset`, 375px không cuộn ngang, Console không lỗi. `npm test`: **211 pass, 0 fail, 0 skip** (Node 22.19). Chế độ Ôn nhanh không sửa vì chỉ mở bằng một cú bấm trong trang.
+- **Tiếp theo:** Leader review PR.
+
 ## 2026-12-13 — Sửa theo review PR #58 (AI1, AI2, AI3, AI4)
 
 - **Người làm:** kakushi.
