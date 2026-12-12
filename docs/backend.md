@@ -2,7 +2,7 @@
 
 Tài liệu này nói backend sẽ làm thế nào: tech stack, hạ tầng, database, API, AI, bảo mật. Code frontend hiện tại xem [architecture.md](architecture.md); việc cần làm xem [tasks.md › Backend và AI](tasks.md#backend-và-ai).
 
-Server và database đã có code (PR #36, #37); chưa có Docker, AI, nối frontend — xem [tasks.md](tasks.md#backend-và-ai). Lựa chọn đã chốt ghi ở [Tech stack](#tech-stack); phần còn hỏi xem [Chưa chốt](#chưa-chốt).
+Server và database đã có code (PR #36, #37), AI tạo thẻ từ PDF có code (AI1–AI4); chưa có Docker, nối frontend — xem [tasks.md](tasks.md#backend-và-ai). Lựa chọn đã chốt ghi ở [Tech stack](#tech-stack); phần còn hỏi xem [Chưa chốt](#chưa-chốt).
 
 ## Mục tiêu và nguyên tắc
 
@@ -212,15 +212,17 @@ Chưa cần bảng `idempotency_keys`, vì mọi thao tác đã có id do trình
 
 **Luồng:**
 
-1. Người dùng chọn file PDF. **pdf.js tách chữ ngay trên trình duyệt**; file PDF không gửi đi đâu.
-2. Chọn khoảng trang cần lấy.
-3. `POST /api/ai/cards { text, deckId }` (cần đăng nhập).
+1. Trang Tạo thẻ, nút "Tạo từ PDF" (`pages/create/ai.js`). Người dùng chọn file PDF (tối đa 15 MB). **pdf.js tách chữ ngay trên trình duyệt**; file PDF không gửi đi đâu. pdf.js lấy từ gói `pdfjs-dist`, server phục vụ ở `/vendor/pdfjs/` (2 file build và bảng mã CMap để đọc chữ Nhật).
+2. Đọc xong, trang tự điền khoảng trang gợi ý (các trang đầu vừa 20.000 ký tự) rồi **dừng, chưa gửi**: người dùng kiểm tra hoặc sửa khoảng trang (VD bỏ bìa, mục lục; lấy đúng trang của một bài) rồi bấm "Tạo thẻ". Mỗi lần gửi tốn một lượt, kể cả đổi khoảng trang rồi bấm "Tạo lại".
+3. `POST /api/ai/cards { text, deckId? }` (cần đăng nhập; đang tạo bộ mới thì không có `deckId`).
 4. Server gọi Gemini, ép trả JSON theo schema `[{ term, meaning, reading, example }]`.
-5. Server kiểm tra: parse JSON, `validateCard` từng thẻ, cú pháp furigana bằng `parseFurigana`, tối đa 50 thẻ.
-6. Trình duyệt hiện bảng xem trước: sửa, bỏ chọn, đánh dấu thẻ trùng với thẻ đã có (so bằng `plainFurigana`).
-7. Người dùng bấm thêm → `createCards()`.
+5. Server kiểm tra: Gemini dừng giữa chừng (`finishReason` khác `STOP`: `MAX_TOKENS` bị cắt dở, `SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`…) thì báo lỗi và hoàn lượt có giới hạn (xem Hạn mức); bỏ phần suy luận (`thought`) nếu model trả kèm. Sau đó parse JSON, `validateCard` từng thẻ, cú pháp furigana bằng `parseFurigana`, tối đa 50 thẻ, từ chỉ có kana thì để `reading` trống, câu ví dụ phải có trong chữ đã gửi (so sau khi chuẩn hóa NFC; không có thì bỏ câu, vì model hay tự sửa chữ).
+6. Trình duyệt hiện bảng xem trước (chung với Dán nhiều thẻ): bỏ chọn, đánh dấu thẻ trùng với thẻ đang có (so bằng `plainFurigana`, trùng thì bỏ chọn sẵn), nhắc kanji thiếu cách đọc.
+7. Người dùng bấm thêm → thẻ thành dòng thẻ chưa lưu, sửa được → bấm Lưu → `createCards()`.
 
-**Không bao giờ lưu thẳng kết quả AI**; luôn qua bước xem trước.
+**Không bao giờ lưu thẳng kết quả AI**; luôn qua bước xem trước và nút Lưu.
+
+**Chữ Nhật trong PDF:** nhiều PDF (in từ Chrome, Word) ghi kanji thường bằng mã bộ thủ Khang Hy (日 thành ⽇ U+2F47). `pdf-text.js` đổi khối U+2F00–U+2FD5 về kanji thường trước khi gửi.
 
 **Prompt:**
 - Furigana viết `漢字[かんじ]` cho từng từ có kanji.
@@ -229,7 +231,9 @@ Chưa cần bảng `idempotency_keys`, vì mọi thao tác đã có id do trình
 - Không tạo thẻ trùng.
 - Chỉ trả JSON.
 
-**Đổi model dễ:** mọi lời gọi AI chỉ nằm trong `server/ai/provider.js`, hàm `generateCards(text)`. `AI_MOCK=1` thì hàm trả kết quả mẫu, không gọi Gemini.
+**Đổi model dễ:** mọi lời gọi AI chỉ nằm trong `server/ai/provider.js`, hàm `generateCards(text)`. `AI_MOCK=1` thì hàm trả kết quả mẫu, không gọi Gemini. Model mặc định `gemini-3.5-flash-lite` (2026-12-11: `gemini-2.5-flash` không còn mở cho key mới; bản `gemini-3.5-flash` không bịa câu ví dụ nhưng chậm gấp khoảng 3 lần). Đổi bằng `GEMINI_MODEL` trong `.env`.
+
+**Hạn mức:** `AI_DAILY_LIMIT` lượt mỗi user mỗi ngày (giờ Việt Nam), trừ trước khi gọi AI bằng một câu `UPDATE` có điều kiện nên gửi đồng thời cũng không vượt. Gemini chưa chạy (mất kết nối, Gemini `429`, lỗi HTTP) thì luôn hoàn lượt. Gemini có thể đã chạy và tính phí (quá 60 giây, bị cắt vì chạm `maxOutputTokens` 16.384, bị chặn, trả rỗng) thì chỉ hoàn **3 lần mỗi ngày** (cột `refunded_count`, `MAX_CAPPED_REFUNDS` trong `server/routes/ai.js`), quá thì vẫn tính lượt: nội dung PDF gây ra được các lỗi này, hoàn mãi thì một PDF cố tình gây lỗi sẽ gọi Gemini không giới hạn và làm hết hạn mức chung của project. AI đã trả xong nhưng sai định dạng thì không hoàn, vì Gemini đã tính lượt; nếu hoàn, một PDF cố tình làm AI trả sai sẽ gọi được không giới hạn.
 
 **PDF chỉ có ảnh (bản scan):** bản đầu báo "chưa hỗ trợ".
 
@@ -317,4 +321,4 @@ Chưa cần bảng `idempotency_keys`, vì mọi thao tác đã có id do trình
 Hỏi Leader trước khi làm các phần này.
 
 - **Hạn nộp** của phần backend.
-- **Vị trí giao diện AI** (nút tạo thẻ từ PDF đặt ở trang nào): chốt sau khi xong AI3, AI4.
+- **Vị trí giao diện AI:** kakushi đã chọn nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" (2026-12-11, cùng lúc làm AI1–AI4). Leader duyệt hoặc đổi khi review PR.

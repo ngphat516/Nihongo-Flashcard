@@ -16,6 +16,33 @@
 
 ---
 
+## 2026-12-13 — Sửa theo review PR #58 (AI1, AI2, AI3, AI4)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `ai/pdf-cards`, theo 8 điểm Leader review ngày 2026-12-12.
+  - Chọn PDF xong **không tự gọi AI**: chỉ điền khoảng trang gợi ý, focus vào ô "Từ trang", bấm "Tạo thẻ" mới gửi `POST /api/ai/cards` (`pages/create/ai.js`). Sửa câu hướng dẫn và luồng ở [backend.md › AI](backend.md#ai-tạo-thẻ-từ-pdf), [backend-trien-khai.md](backend-trien-khai.md) 4.4 Phần B bước 4.
+  - `server/ai/provider.js`: `maxOutputTokens` 8.192 → 16.384; `finishReason` `MAX_TOKENS` ném 502 nhắc chọn ít trang hơn; mọi `finishReason` khác `STOP` (`SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`…) ném 502. Lỗi ném ở provider nên route hoàn lượt. Bỏ phần suy luận (`thought: true`) khi ghép kết quả.
+  - Từ chỉ có kana: prompt dặn để `reading` trống; `validate.js` xóa `reading` của từ không có kanji, hoặc `reading` chỉ lặp lại từ.
+  - `validate.js`: chuẩn hóa NFC chữ PDF trước khi so câu ví dụ.
+  - Hộp thoại AI là cột flex cao tối đa bằng màn hình, chỉ khung bảng co lại và cuộn; ở dưới 480px ô trang gọn lại để nút "Tạo thẻ" cùng hàng. Focus nút "Thêm" dùng `preventScroll`. Câu báo kết quả ngắn lại. Chụp lại `pages/create/screenshots/ai-pdf-375.jpg`.
+  - `server/index.js`: route `/vendor/pdfjs/` thêm `dotfiles: 'allow'` như route `/`; trước đó repo nằm trong thư mục có dấu chấm (VD `.claude/worktrees/`) thì pdf.js trả `404`.
+  - **Giới hạn hoàn lượt** (rà soát bảo mật tự động báo sau commit `b9dd090`): hoàn lượt khi bị `MAX_TOKENS` hay bị chặn thì một PDF cố tình gây lỗi gọi được Gemini không giới hạn. Lỗi mà Gemini có thể đã chạy (quá giờ, Gemini đã trả 200 mà dừng giữa chừng, bị chặn, trả rỗng) giờ có `cappedRefund`, route chỉ hoàn 3 lần mỗi ngày (`MAX_CAPPED_REFUNDS`, cột mới `refunded_count` trong `002_ai_usage.sql`, một câu `UPDATE` có điều kiện). Mất kết nối, Gemini `429`, lỗi HTTP vẫn luôn hoàn.
+  - Test mới: `MAX_TOKENS` và các lý do chặn, phần `thought`, `maxOutputTokens`, lỗi nào có `cappedRefund`; API hoàn lượt khi `MAX_TOKENS` 3 lần rồi lần thứ 4 vẫn trừ, mất kết nối sau đó vẫn hoàn; `reading` của từ kana; chữ PDF dạng NFD.
+- **Kiểm tra:**
+  - `REQUIRE_TEST_POSTGRES=1 npm test`: **211 pass, 0 fail, 0 skip** trên Node 22.19 + Docker `postgres:16-alpine`, và trên **Node 24.24** + PostgreSQL 16.15 (image tạm từ `postgres:16-alpine` chép Node 24 vào, chạy bằng `TEST_POSTGRES_BIN`).
+  - Server thật + PostgreSQL tạm, `AI_MOCK=1`, đăng nhập bằng cookie phiên tự ký, 375px: chọn PDF 30 trang → điền sẵn 1–8, không có request `/api/ai/cards`, vẫn 10/10 lượt; sửa thành 11–15, bấm "Tạo thẻ" → đúng 1 request, còn 9/10. Kết quả 40 thẻ (giả lập trong trang): hộp thoại không cuộn, chỉ bảng cuộn; tiêu đề và cảnh báo riêng tư vẫn thấy sau khi focus "Thêm 40 thẻ". 1440px: bảng cao 300px như cũ, hộp thoại không cuộn. File không phải PDF báo lỗi, không gọi API. Console không lỗi.
+- **Quyết định:** kakushi chọn giới hạn 3 lần hoàn mỗi ngày thay vì bỏ hoàn lượt, để giữ ý Leader (bị cắt thì không mất lượt) mà vẫn chặn lạm dụng. Sửa thẳng `002_ai_usage.sql` vì file chưa vào `main`; ai đã chạy bản cũ trên DB thử thì xóa DB thử rồi `npm run migrate` lại.
+- **Tiếp theo:** Leader review lại PR #58 (Daika xem `002_ai_usage.sql` nếu cần). PR #59 (BE1) merge trước thì gộp `main` và gỡ xung đột ở `.env.example` (giữ cả `GEMINI_MODEL=` và chú thích `nholau_app`), `README.md`, `docs/process.md`, `docs/tasks.md`, `docs/backend-trien-khai.md`.
+
+## 2026-12-11 — AI tạo thẻ từ PDF (AI1, AI2, AI3, AI4)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `ai/pdf-cards`. Server: `db/migrations/002_ai_usage.sql` (tự cấp quyền cho `nholau_app` nếu role đã có), `server/ai/{prompt,provider,validate}.js`, `server/routes/ai.js` (`GET /api/ai/usage`, `POST /api/ai/cards`), `server/index.js` gắn route AI và phục vụ pdf.js ở `/vendor/pdfjs/` (chỉ 2 file build và `*.bcmap`). Trang Tạo thẻ: nút "Tạo từ PDF", hộp thoại `#ai-dialog` (`ai.js`), tách chữ PDF (`pdf-text.js`), bảng xem trước dùng chung với Dán nhiều thẻ (`checked-table.js`). Thêm `.env.example`, gói `pdfjs-dist`.
+- **Quyết định:** (kakushi chọn, Leader duyệt ở PR) nút đặt ở trang Tạo thẻ cạnh "Nhập file"; tải PDF lên là tự tạo từ các trang đầu vừa 20.000 ký tự, đổi khoảng trang rồi "Tạo lại" (đã đổi theo review PR #58: không tự tạo, xem mục 2026-12-13); `deckId` của `POST /api/ai/cards` không bắt buộc để dùng được khi đang tạo bộ mới; thẻ AI thành dòng thẻ chưa lưu (sửa ở dòng thẻ, bấm Lưu mới `createCards`) như Dán nhiều thẻ, không sửa ngay trong bảng xem trước; gọi Gemini bằng REST, không thêm SDK; model `gemini-3.5-flash-lite`; Gemini lỗi thì hoàn lượt, AI trả sai định dạng thì không hoàn. Hợp đồng API và biến `GEMINI_MODEL` đã sửa ở [backend-trien-khai.md](backend-trien-khai.md), luồng ở [backend.md › AI](backend.md#ai-tạo-thẻ-từ-pdf).
+- **Kiểm tra:** `REQUIRE_TEST_POSTGRES=1 npm test` có **207 pass, 0 fail, 0 skip** (Node 22, Docker `postgres:16-alpine`); test mới không gọi Gemini thật. Edge ở 1440px và 375px trên server thật + PostgreSQL tạm: khách bấm nút thấy lời nhắc đăng nhập, không gọi API; PDF 2 trang, PDF 30 trang (tự lấy trang 1–13), sửa khoảng trang, PDF chỉ có ảnh, file không phải PDF, nhắc trùng với bộ đã lưu, Thêm rồi Lưu vào DB. Gọi Gemini thật: 22 thẻ trong khoảng 6 giây; một lần Gemini trả 503 thì báo "AI đang quá tải" và hoàn lượt. Ảnh: `pages/create/screenshots/ai-pdf-1440.jpg`, `ai-pdf-375.jpg`.
+- **Tiếp theo:** mở PR; Leader duyệt vị trí nút và cập nhật [architecture.md](architecture.md) (module `ai.js`, `pdf-text.js`, `checked-table.js` của `pages/create/`, đường `/vendor/pdfjs/`). Nếu muốn bỏ việc `ai.js` đọc thẳng key `nholau-signed-in` thì cần `repo.js` export `isSignedIn()`. BE1 (Docker) phải giữ `node_modules/pdfjs-dist` trong image (`npm ci --omit=dev` vẫn có) và cấp quyền `ai_usage` nếu tạo role sau migration.
+- **Vướng mắc:** `gemini-3.5-flash-lite` hay tự sửa chữ trong câu ví dụ (VD 明日 thành 明後日); server bỏ câu ví dụ không có trong PDF nên thẻ vẫn đúng nhưng một số thẻ không có ví dụ. Lỗi `pdf.js` đọc kanji thành bộ thủ Khang Hy (日 → ⽇) ở PDF in từ Chrome đã xử lý trong `pdf-text.js`.
+
 ## 2026-12-09 — Đổi hiệu ứng chuyển thẻ Ôn nhanh (S16)
 
 - **Người làm:** At.
