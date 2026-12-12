@@ -1,6 +1,6 @@
 /**
  * ALBUM (pages/album/) — phụ trách: Thành viên 2
- * Việc cần làm: docs/tasks.md, mục "Album" (A1–A9).
+ * Xem docs/tasks.md, mục Album và BE8.
  *
  * Trang có 2 chế độ:
  *   pages/album/             → lưới các bộ thẻ (#grid-view)
@@ -22,15 +22,44 @@ import { getDeckOverview } from '../../core/repo.js';
 import { routes } from '../../core/routes.js';
 import { $, getParam, h, startPage } from '../../core/dom.js';
 import { showDeckDetail } from './detail.js';
+import { showLoadError } from './ui.js';
 
 startPage(async () => {
   const deckId = getParam('deck');
-  if (deckId) await showDeckDetail(deckId);
-  else await showDeckGrid();
+  const view = $(deckId ? '#detail-view' : '#grid-view');
+  const content = $(deckId ? '#deck-header' : '#deck-grid');
+  const status = h('div');
+  content.before(status);
+  view.hidden = false;
+
+  async function load(retry = false) {
+    // Vùng thông báo nằm ngoài phần đang bận để trình đọc màn hình đọc được ngay.
+    if (content.getAttribute('aria-busy') === 'true') return;
+    content.setAttribute('aria-busy', 'true');
+    status.replaceChildren(h('p', { class: 'muted', role: 'status' },
+      deckId ? 'Đang tải bộ thẻ…' : 'Đang tải các bộ thẻ…'));
+    try {
+      if (deckId) await showDeckDetail(deckId);
+      else await showDeckGrid();
+    } catch (error) {
+      const button = showLoadError(status, error, () => load(true));
+      if (retry) button.focus();
+      return;
+    } finally {
+      content.removeAttribute('aria-busy');
+    }
+    status.remove();
+    if (retry) {
+      const title = $('.page-title, .empty-title', view);
+      title.tabIndex = -1;
+      title.focus();
+    }
+  }
+
+  await load();
 });
 
 async function showDeckGrid() {
-  $('#grid-view').hidden = false;
   const overview = await getDeckOverview();
 
   // A8: chưa có bộ nào. Ẩn nút ở đầu trang để màn hình chỉ có một nút chính.
