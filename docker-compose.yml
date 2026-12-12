@@ -1,5 +1,5 @@
 # Chạy local: docker compose up --build   → http://localhost:3000 (db, migrate, app)
-# Chạy thật:  docker compose --profile prod up -d --build   (thêm tunnel Cloudflare)
+# Chạy thật:  docker compose --profile prod up -d --build   (thêm tunnel Cloudflare và backup hằng ngày)
 # Cần 2 file không commit (xem README › Chạy bằng Docker):
 #   .env     app đọc, mẫu .env.example
 #   .env.db  mật khẩu role quản trị PostgreSQL, chỉ db và migrate đọc, mẫu .env.db.example
@@ -68,6 +68,74 @@ services:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
     depends_on:
       app:
+        condition: service_healthy
+    profiles: ["prod"]
+    restart: unless-stopped
+
+  # Backup (BE9): pg_dump nén gzip ra backups/ trên máy (đổi chỗ bằng BACKUP_DIR trong .env), giữ 14 bản mới nhất.
+  # Mỗi giờ xem một lần, bản mới nhất cũ hơn 23 giờ thì dump, nên máy tắt qua đêm bật lại vẫn có bản trong ngày.
+  # Lệnh tay, xem README › Backup và khôi phục:
+  #   docker compose run --rm backup now              dump ngay
+  #   docker compose run --rm backup restore <file>   khôi phục (dừng app trước)
+  backup:
+    image: postgres:16-alpine
+    env_file: .env.db
+    environment:
+      PGHOST: db
+      PGUSER: nholau_admin
+      PGDATABASE: nholau
+      TZ: Asia/Ho_Chi_Minh
+      BACKUP_KEEP: "14"
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+    # $$ là $ của shell (Compose tự thay $ đơn bằng biến môi trường).
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -eu -o pipefail
+        umask 077
+        export PGPASSWORD="$$POSTGRES_PASSWORD"
+        die() { echo "$$*" >&2; exit 1; }
+        stamp() { date +%Y-%m-%d_%H%M%S; }
+        dump() { # database, tên file
+          pg_dump --no-owner --no-privileges -d "$$1" | gzip > "/backups/$$2.tmp" || { rm -f "/backups/$$2.tmp"; return 1; }
+          mv "/backups/$$2.tmp" "/backups/$$2"
+          echo "Đã backup $$1 vào backups/$$2"
+        }
+        case "$${1:-loop}" in
+          loop)
+            while :; do
+              if [ -z "$$(find /backups -maxdepth 1 -name 'nholau-*.sql.gz' -mmin -1380)" ]; then
+                dump "$$PGDATABASE" "nholau-$$(stamp).sql.gz" || echo "Backup lỗi, thử lại sau 1 giờ." >&2
+                ls -1t /backups/nholau-*.sql.gz 2>/dev/null | tail -n +$$((BACKUP_KEEP + 1)) | xargs -r rm -f || true
+              fi
+              sleep 3600
+            done ;;
+          now) dump "$$PGDATABASE" "nholau-$$(stamp).sql.gz" ;;
+          restore)
+            # Khôi phục vào RESTORE_DB (mặc định nholau): dump bản đang có ra truoc-khoi-phuc-*, xóa, tạo lại, nạp file.
+            [ -n "$${2:-}" ] || die "Thiếu tên file. VD: docker compose run --rm backup restore nholau-2026-12-13_030000.sql.gz"
+            file="/backups/$$(basename "$$2")"
+            db="$${RESTORE_DB:-$$PGDATABASE}"
+            [ -f "$$file" ] || die "Không thấy $$file."
+            case "$$db" in ''|*[!a-z0-9_]*) die "RESTORE_DB chỉ gồm chữ thường, số, dấu gạch dưới." ;; esac
+            gzip -t "$$file" || die "File backup hỏng."
+            busy="$$(psql -d postgres -Atc "SELECT count(*) FROM pg_stat_activity WHERE datname = '$$db'")"
+            [ "$$busy" = 0 ] || die "Còn $$busy kết nối vào $$db. Dừng trước: docker compose stop app backup"
+            if [ "$$(psql -d postgres -Atc "SELECT count(*) FROM pg_database WHERE datname = '$$db'")" = 1 ]; then
+              dump "$$db" "truoc-khoi-phuc-$$db-$$(stamp).sql.gz"
+            fi
+            psql -d postgres -v ON_ERROR_STOP=1 -q -c "DROP DATABASE IF EXISTS \"$$db\"" -c "CREATE DATABASE \"$$db\""
+            gunzip -c "$$file" | psql -d "$$db" -v ON_ERROR_STOP=1 -q -o /dev/null --single-transaction
+            echo "Đã khôi phục $$db từ backups/$$(basename "$$file")."
+            [ "$$db" != "$$PGDATABASE" ] || echo "Chạy lại app (migrate cấp lại quyền): docker compose --profile prod up -d" ;;
+          *) die "Lệnh: loop | now | restore <file>" ;;
+        esac
+      - backup
+    command: ["loop"]
+    depends_on:
+      db:
         condition: service_healthy
     profiles: ["prod"]
     restart: unless-stopped

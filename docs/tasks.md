@@ -65,7 +65,7 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 | GĐ0 | Chốt chia việc 4 vai và [hợp đồng chung](backend-trien-khai.md#2-hợp-đồng-chung-shared-contract--chốt-ở-buổi-gđ0) | Cả nhóm | 0 | — | Bắt buộc | **Xong** (2026-11-25) |
 | BE12 | `001_init.sql`, `db/migrate.js`, `server/db/pool.js` | Daika | 1 | GĐ0 | Bắt buộc | **Xong** (PR #36) |
 | BE13 | Khung Express 5, file tĩnh theo danh sách cho phép, header, error handler, health, khung test 2 user | At | 1 | GĐ0 | Bắt buộc | **Xong** (PR #37) |
-| BE1 | `Dockerfile` (`node:24-alpine`), `docker-compose.yml` (`db`, migration, `app`, `tunnel` ở profile `prod`), `.env.example`, tạo role `nholau_app` + cấp quyền | kakushi | 1 | — | Bắt buộc | **Đã làm** (2026-12-12, PR #59), đã sửa theo review, chờ duyệt lại. `docker compose up` chạy `db`, `migrate` (`db/prepare.js`), `app`; mật khẩu quản trị ở `.env.db` |
+| BE1 | `Dockerfile` (`node:24-alpine`), `docker-compose.yml` (`db`, migration, `app`, `tunnel` ở profile `prod`), `.env.example`, tạo role `nholau_app` + cấp quyền | kakushi | 1 | — | Bắt buộc | **Xong** (PR #59). `docker compose up` chạy `db`, `migrate` (`db/prepare.js`), `app`; mật khẩu quản trị ở `.env.db` |
 | L17 | Bật Secret scanning + Push protection | Leader | 1 | — | Bắt buộc | **Xong** (2026-11-26) |
 | L16 | Bỏ `jlpt` | Leader | 1 | — | Bắt buộc | **Xong** (2026-11-26, PR #44) |
 | BE2 | Google OAuth, JWT cookie, `requireAuth` + `X-Dev-User`, `/api/auth/*`, `GET /api/me`, rate limit | Daika | 2 | BE12 | Bắt buộc | **Xong** phía server (PR #36). Nút đăng nhập ở trình duyệt là BE6 |
@@ -79,7 +79,7 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 | BE14 | Test 2 user trên DB thật, rà `409` / idempotency | At + Daika | 3 | BE3, BE4, BE1 | Bắt buộc | **Đang làm**: đã qua 129/129 trên PostgreSQL 16; còn chạy lại trên Docker khi có BE1 |
 | BE6 | Nút đăng nhập/đăng xuất ở 4 trang | Leader | 3 | BE5 | Bắt buộc | **Đã merge PR #50** (2026-11-28): nút, bảng tài khoản, `GET /api/auth/config`, test; đã đăng nhập/đăng xuất Google thật trên `localhost:3000` (2026-11-29). Còn thử trên domain thật (sau BE9) |
 | BE7 | Đưa dữ liệu khách lên tài khoản | Leader | 3 | BE5, BE6 | Nên có | **Đã merge PR #51** (2026-11-29): `core/guest-upload.js`, test fetch giả + API; đã thử trên `localhost:3000`. Còn bấm nút Google thật bằng Chrome |
-| BE9 | Cloudflare Tunnel, bỏ cache `/api/*`, cron `pg_dump`, thử khôi phục | kakushi | 3 | BE1 | Bắt buộc | Chưa làm |
+| BE9 | Cloudflare Tunnel, bỏ cache `/api/*`, cron `pg_dump`, thử khôi phục | kakushi | 3 | BE1 | Bắt buộc | **Đã làm** (2026-12-13, nhánh `infra/tunnel-backup`), chờ PR. Tunnel ra `https://nholau.tramdungcamxuc.net.vn`; `/api/*` không bị cache; service `backup` và đã diễn tập khôi phục. Còn Cache Rule trên dashboard Cloudflare, `GOOGLE_CLIENT_ID` trong `.env` bản thật |
 | BE8 | Trạng thái tải / lỗi mạng ở trang của mình | Mỗi người: Leader (Trang chủ), Daika (Album), kakushi (Tạo thẻ), At (Học) | 4 | BE5 | Bắt buộc | **Học: xong** (đã merge PR #47, 2026-11-27). **Trang chủ: đã làm** (2026-11-30, nhánh `feature/home-trang-thai-mang`). Album, Tạo thẻ: chưa làm |
 | AI2 | Giao diện xem trước AI + thêm vào bộ (vị trí chốt sau AI3, AI4) | kakushi | 4 | AI1, AI4 | Nên có | **Xong** (PR #58): nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" |
 | BE11 | Kiểm thử bảo mật cuối trên domain thật | Leader | 4 | BE1–BE10, BE14 | Bắt buộc | Chưa làm |

@@ -52,16 +52,17 @@ Docker Compose (mạng nội bộ):
    ├── tunnel (cloudflared)     → trỏ vào http://app:3000 (chỉ bật ở profile prod)
    ├── app (Node.js)            → serve web tĩnh (danh sách cho phép) + /api/*
    ├── migrate (chạy một lần)   → db/prepare.js: role nholau_app, migration, cấp quyền; xong thì app mới lên
-   └── db (postgres:16-alpine)  → volume pgdata, không mở port ra ngoài
+   ├── db (postgres:16-alpine)  → volume pgdata, không mở port ra ngoài
+   └── backup (pg_dump)         → mỗi ngày ra backups/ trên máy (chỉ bật ở profile prod)
 ```
 
 - **Chạy local:** `docker compose up` (chỉ bật `app` và `db`; `tunnel` nằm ở profile `prod` nên không chạy).
 - **Chạy thật (máy kakushi):** `docker compose --profile prod up -d --build`, các service đặt `restart: unless-stopped`.
 - **Serve file tĩnh theo danh sách cho phép:** chỉ `index.html`, `/pages`, `/core`, `/styles`, `/dev`. Không serve cả thư mục gốc repo (lộ `.env`, `db/`, `server/`).
-- **Cloudflare:** rule *Bypass cache* cho `/api/*`. IP thật của người dùng lấy từ header `CF-Connecting-IP` (dùng cho rate limit); không thì mọi request trùng IP của `cloudflared`.
+- **Cloudflare:** rule *Bypass cache* cho `/api/*`; app cũng gửi `Cache-Control: no-store` cho mọi `/api/*`. IP thật của người dùng lấy từ header `CF-Connecting-IP` (dùng cho rate limit); không thì mọi request trùng IP của `cloudflared`.
 - **TLS nối DB (`PGSSLMODE`):** trong mạng nội bộ Docker để `disable`; nối DB ở máy khác thì `require`. Đặt qua `.env` theo môi trường.
 - **Google OAuth:** thêm tên miền thật và `http://localhost:<port>` vào *Authorized JavaScript origins* trên Google Cloud Console.
-- **Backup:** cron `pg_dump` mỗi ngày ra máy host; thử khôi phục ít nhất một lần.
+- **Backup:** service `backup` `pg_dump` mỗi ngày ra máy host, giữ 14 bản; đã diễn tập khôi phục (2026-12-13). Lệnh ở [README › Backup và khôi phục](../README.md#backup-và-khôi-phục).
 - **Ổn định:** máy phải bật, có mạng ổn định suốt đợt nộp và chấm bài.
 
 ## Hợp đồng chung (GĐ0)

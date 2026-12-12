@@ -122,6 +122,7 @@ GEMINI_MODEL=
 
 AI_DAILY_LIMIT=10
 CLOUDFLARE_TUNNEL_TOKEN=
+BACKUP_DIR=
 ```
 
 | Biến | Ai dùng chính | Ghi chú |
@@ -131,6 +132,7 @@ CLOUDFLARE_TUNNEL_TOKEN=
 | `DEV_AUTH`, `NODE_ENV` | Daika, At, kakushi | Prod luôn `NODE_ENV=production`, `DEV_AUTH=0` |
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_MOCK`, `AI_DAILY_LIMIT` | kakushi | Test chạy với `AI_MOCK=1`, tuyệt đối không gọi Gemini thật. `GEMINI_MODEL` để trống thì dùng `DEFAULT_MODEL` trong `server/ai/provider.js`; chỉ đặt khi Google ngừng model đó |
 | `CLOUDFLARE_TUNNEL_TOKEN` | kakushi | Chỉ dùng ở profile `prod` |
+| `BACKUP_DIR` | kakushi | Chỉ dùng ở profile `prod`: thư mục backup trên máy, để trống là `./backups` |
 
 Container `app` đọc cả file `.env`, nên mật khẩu role quản trị PostgreSQL **không** để ở đây. Nó nằm trong `.env.db` (mẫu `.env.db.example`, chỉ một biến `POSTGRES_PASSWORD`), chỉ container `db` và `migrate` đọc. `DATABASE_URL` trong `.env` luôn là role `nholau_app`; bước `migrate` lấy tên role và mật khẩu từ chính biến này để tạo role (BE1).
 
@@ -436,6 +438,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
    - Tạo Cache Rule trên Cloudflare: **Bypass cache** cho mọi đường dẫn `/api/*`.
    - Phối hợp Leader thêm tên miền thật (`https://<ten-mien>`) và `http://localhost:3000` vào *Authorized JavaScript origins* trên Google Cloud Console.
    - Thiết lập cron `pg_dump` hằng ngày trên máy host ra file nén (`.sql.gz`), và **diễn tập xóa thử DB local / khôi phục lại từ file backup ít nhất 1 lần** để chắc chắn backup dùng được.
+   - **Đã làm (BE9):** thay cron trên máy bằng service `backup` (profile `prod`) trong `docker-compose.yml`, vì máy chạy server là Windows và service tự chạy lại cùng Docker. File vẫn ra thư mục `backups/` trên máy (hoặc `BACKUP_DIR`). Có lệnh `now` và `restore`; cách dùng ở [README › Backup và khôi phục](../README.md#backup-và-khôi-phục). Server đã gửi `Cache-Control: no-store` cho mọi `/api/*` nên Cloudflare không cache dù chưa có Cache Rule; Cache Rule vẫn thêm cho chắc.
 
 ##### Phần B — AI tạo thẻ từ PDF
 1. **Tách chữ PDF trên trình duyệt (`pdf.js`):** (AI1)
