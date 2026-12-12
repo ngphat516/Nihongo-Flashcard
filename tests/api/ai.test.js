@@ -97,7 +97,7 @@ test('API AI: hết lượt → 429, gửi đồng thời không vượt hạn m
   assert.equal((await request('/api/ai/cards', { user: USER_B, ...cardsBody() })).status, 429);
 });
 
-test('API AI: Gemini 429 hoặc lỗi thì hoàn lượt; trả sai định dạng thì 502 và vẫn tính lượt', { skip }, async t => {
+test('API AI: Gemini 429 hoặc lỗi thì hoàn lượt, bị cắt thì hoàn có giới hạn; sai định dạng thì 502 và vẫn tính lượt', { skip }, async t => {
   const { request } = await database(t);
   t.mock.method(console, 'error', () => {});
   process.env.AI_MOCK = '0';
@@ -112,20 +112,29 @@ test('API AI: Gemini 429 hoặc lỗi thì hoàn lượt; trả sai định dạ
   assert.equal(busy.body.error.message, 'AI đang quá tải, vui lòng thử lại sau.');
   next = () => { throw new TypeError('fetch failed'); };
   assert.equal((await request('/api/ai/cards', cardsBody())).status, 502);
-  // Bị cắt vì chạm maxOutputTokens: JSON dở, không đưa cho validate.js mà báo lỗi và hoàn lượt
+  assert.deepEqual((await request('/api/ai/usage')).body, { limit: 5, remaining: 5 });
+
+  // Bị cắt vì chạm maxOutputTokens: JSON dở, không đưa cho validate.js mà báo lỗi và hoàn lượt. Gemini có thể đã
+  // tính phí nên chỉ hoàn MAX_CAPPED_REFUNDS (3) lần mỗi ngày; lần thứ 4 vẫn trừ lượt.
   next = () => new Response(JSON.stringify({
     candidates: [{ content: { parts: [{ text: '[{"term":"約束[やくそく]","meaning":"lời' }] }, finishReason: 'MAX_TOKENS' }],
   }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-  const truncated = await request('/api/ai/cards', cardsBody());
-  assert.equal(truncated.status, 502);
-  assert.match(truncated.body.error.message, /ít trang hơn/);
-  assert.deepEqual((await request('/api/ai/usage')).body, { limit: 5, remaining: 5 });
+  for (const remaining of [5, 5, 5, 4]) {
+    const truncated = await request('/api/ai/cards', cardsBody());
+    assert.equal(truncated.status, 502);
+    assert.match(truncated.body.error.message, /ít trang hơn/);
+    assert.deepEqual((await request('/api/ai/usage')).body, { limit: 5, remaining });
+  }
+  // Hết lần hoàn có giới hạn: Gemini chưa chạy (mất kết nối) thì vẫn hoàn
+  next = () => { throw new TypeError('fetch failed'); };
+  assert.equal((await request('/api/ai/cards', cardsBody())).status, 502);
+  assert.deepEqual((await request('/api/ai/usage')).body, { limit: 5, remaining: 4 });
 
   next = () => geminiText('Xin lỗi, tôi không thể <script>alert(1)</script>');
   const broken = await request('/api/ai/cards', cardsBody());
   assert.equal(broken.status, 502);
   assert.equal(broken.body.error.code, 'AI_UPSTREAM_ERROR');
-  assert.deepEqual((await request('/api/ai/usage')).body, { limit: 5, remaining: 4 });
+  assert.deepEqual((await request('/api/ai/usage')).body, { limit: 5, remaining: 3 });
 
   next = () => geminiText(JSON.stringify([
     { term: '<script>alert(1)</script>', meaning: 'x', reading: '', example: '' },
@@ -134,7 +143,7 @@ test('API AI: Gemini 429 hoặc lỗi thì hoàn lượt; trả sai định dạ
   const ok = await request('/api/ai/cards', cardsBody());
   assert.equal(ok.status, 200);
   assert.deepEqual(ok.body.cards.map((c) => c.term), ['約束[やくそく]']);
-  assert.equal(ok.body.remaining, 3);
-  assert.equal(calls.length, 5, 'mỗi request gọi Gemini đúng một lần');
+  assert.equal(ok.body.remaining, 2);
+  assert.equal(calls.length, 9, 'mỗi request gọi Gemini đúng một lần');
   assert.ok(calls.every((body) => body.contents[0].parts[0].text.includes('<pdf_content>')));
 });

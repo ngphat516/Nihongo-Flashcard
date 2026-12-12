@@ -26,11 +26,13 @@
   - `validate.js`: chuẩn hóa NFC chữ PDF trước khi so câu ví dụ.
   - Hộp thoại AI là cột flex cao tối đa bằng màn hình, chỉ khung bảng co lại và cuộn; ở dưới 480px ô trang gọn lại để nút "Tạo thẻ" cùng hàng. Focus nút "Thêm" dùng `preventScroll`. Câu báo kết quả ngắn lại. Chụp lại `pages/create/screenshots/ai-pdf-375.jpg`.
   - `server/index.js`: route `/vendor/pdfjs/` thêm `dotfiles: 'allow'` như route `/`; trước đó repo nằm trong thư mục có dấu chấm (VD `.claude/worktrees/`) thì pdf.js trả `404`.
-  - Test mới: `MAX_TOKENS` và các lý do chặn, phần `thought`, `maxOutputTokens`; API hoàn lượt khi `MAX_TOKENS`; `reading` của từ kana; chữ PDF dạng NFD.
+  - **Giới hạn hoàn lượt** (rà soát bảo mật tự động báo sau commit `b9dd090`): hoàn lượt khi bị `MAX_TOKENS` hay bị chặn thì một PDF cố tình gây lỗi gọi được Gemini không giới hạn. Lỗi mà Gemini có thể đã chạy (quá giờ, Gemini đã trả 200 mà dừng giữa chừng, bị chặn, trả rỗng) giờ có `cappedRefund`, route chỉ hoàn 3 lần mỗi ngày (`MAX_CAPPED_REFUNDS`, cột mới `refunded_count` trong `002_ai_usage.sql`, một câu `UPDATE` có điều kiện). Mất kết nối, Gemini `429`, lỗi HTTP vẫn luôn hoàn.
+  - Test mới: `MAX_TOKENS` và các lý do chặn, phần `thought`, `maxOutputTokens`, lỗi nào có `cappedRefund`; API hoàn lượt khi `MAX_TOKENS` 3 lần rồi lần thứ 4 vẫn trừ, mất kết nối sau đó vẫn hoàn; `reading` của từ kana; chữ PDF dạng NFD.
 - **Kiểm tra:**
   - `REQUIRE_TEST_POSTGRES=1 npm test`: **211 pass, 0 fail, 0 skip** trên Node 22.19 + Docker `postgres:16-alpine`, và trên **Node 24.24** + PostgreSQL 16.15 (image tạm từ `postgres:16-alpine` chép Node 24 vào, chạy bằng `TEST_POSTGRES_BIN`).
   - Server thật + PostgreSQL tạm, `AI_MOCK=1`, đăng nhập bằng cookie phiên tự ký, 375px: chọn PDF 30 trang → điền sẵn 1–8, không có request `/api/ai/cards`, vẫn 10/10 lượt; sửa thành 11–15, bấm "Tạo thẻ" → đúng 1 request, còn 9/10. Kết quả 40 thẻ (giả lập trong trang): hộp thoại không cuộn, chỉ bảng cuộn; tiêu đề và cảnh báo riêng tư vẫn thấy sau khi focus "Thêm 40 thẻ". 1440px: bảng cao 300px như cũ, hộp thoại không cuộn. File không phải PDF báo lỗi, không gọi API. Console không lỗi.
-- **Tiếp theo:** Leader review lại PR #58. PR #59 (BE1) merge trước thì gộp `main` và gỡ xung đột ở `.env.example` (giữ cả `GEMINI_MODEL=` và chú thích `nholau_app`), `README.md`, `docs/process.md`, `docs/tasks.md`, `docs/backend-trien-khai.md`.
+- **Quyết định:** kakushi chọn giới hạn 3 lần hoàn mỗi ngày thay vì bỏ hoàn lượt, để giữ ý Leader (bị cắt thì không mất lượt) mà vẫn chặn lạm dụng. Sửa thẳng `002_ai_usage.sql` vì file chưa vào `main`; ai đã chạy bản cũ trên DB thử thì xóa DB thử rồi `npm run migrate` lại.
+- **Tiếp theo:** Leader review lại PR #58 (Daika xem `002_ai_usage.sql` nếu cần). PR #59 (BE1) merge trước thì gộp `main` và gỡ xung đột ở `.env.example` (giữ cả `GEMINI_MODEL=` và chú thích `nholau_app`), `README.md`, `docs/process.md`, `docs/tasks.md`, `docs/backend-trien-khai.md`.
 
 ## 2026-12-11 — AI tạo thẻ từ PDF (AI1, AI2, AI3, AI4)
 

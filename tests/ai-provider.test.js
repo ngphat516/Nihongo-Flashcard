@@ -23,7 +23,7 @@ async function failure(promise) {
   try {
     await promise;
   } catch (err) {
-    return { status: err.status, code: err.code, message: err.message };
+    return { status: err.status, code: err.code, message: err.message, cappedRefund: err.cappedRefund === true };
   }
   assert.fail('Phải ném lỗi');
 }
@@ -85,7 +85,7 @@ test('Gemini trả kèm phần suy luận (thought): chỉ lấy phần kết qu
   assert.equal(raw, answer);
 });
 
-test('Gemini dừng giữa chừng: MAX_TOKENS → 502 nhắc chọn ít trang; bị chặn (RECITATION…) → 502', async (t) => {
+test('Gemini dừng giữa chừng: MAX_TOKENS → 502 nhắc chọn ít trang; bị chặn (RECITATION…) → 502; đều hoàn lượt có giới hạn', async (t) => {
   useEnv(t, { AI_MOCK: '0', GEMINI_API_KEY: KEY });
   t.mock.method(console, 'error', () => {});
   // JSON bị cắt dở như khi chạm maxOutputTokens
@@ -93,11 +93,11 @@ test('Gemini dừng giữa chừng: MAX_TOKENS → 502 nhắc chọn ít trang; 
     candidates: [{ content: { parts: [{ text: '[{"term":"約束[やくそく]","meaning":"lời' }] }, finishReason }],
   });
   const truncated = await failure(generateCards('a', { fetch: cut('MAX_TOKENS') }));
-  assert.deepEqual([truncated.status, truncated.code], [502, 'AI_UPSTREAM_ERROR']);
+  assert.deepEqual([truncated.status, truncated.code, truncated.cappedRefund], [502, 'AI_UPSTREAM_ERROR', true]);
   assert.match(truncated.message, /ít trang hơn/);
   for (const reason of ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII', 'OTHER']) {
     const err = await failure(generateCards('a', { fetch: cut(reason) }));
-    assert.deepEqual([err.status, err.code], [502, 'AI_UPSTREAM_ERROR'], reason);
+    assert.deepEqual([err.status, err.code, err.cappedRefund], [502, 'AI_UPSTREAM_ERROR', true], reason);
     assert.match(err.message, /không xử lý được/, reason);
   }
 });
@@ -110,21 +110,23 @@ test('Gemini lỗi: 429 → 429, lỗi khác/mất mạng/quá giờ → 502, th
     calls++;
     return make();
   };
+  // capped: Gemini đã trả 200 hoặc quá giờ (có thể đã tính phí) → route chỉ hoàn lượt có giới hạn
   const cases = [
-    [once(() => json(429, { error: { code: 429 } })), 429, 'RATE_LIMITED', /quá tải/],
-    [once(() => json(503, { error: { code: 503 } })), 502, 'AI_UPSTREAM_ERROR', /quá tải/],
-    [once(() => json(400, { error: { code: 400 } })), 502, 'AI_UPSTREAM_ERROR', /lỗi/],
-    [once(() => new Response('<html>', { status: 200 })), 502, 'AI_UPSTREAM_ERROR', /không trả kết quả/],
-    [once(() => json(200, { promptFeedback: { blockReason: 'OTHER' } })), 502, 'AI_UPSTREAM_ERROR', /không xử lý được/],
-    [once(() => json(200, { candidates: [{ content: { parts: [] }, finishReason: 'STOP' }] })), 502, 'AI_UPSTREAM_ERROR', /không trả kết quả/],
-    [once(() => { throw new TypeError('fetch failed'); }), 502, 'AI_UPSTREAM_ERROR', /Không kết nối/],
+    [once(() => json(429, { error: { code: 429 } })), 429, 'RATE_LIMITED', /quá tải/, false],
+    [once(() => json(503, { error: { code: 503 } })), 502, 'AI_UPSTREAM_ERROR', /quá tải/, false],
+    [once(() => json(400, { error: { code: 400 } })), 502, 'AI_UPSTREAM_ERROR', /lỗi/, false],
+    [once(() => new Response('<html>', { status: 200 })), 502, 'AI_UPSTREAM_ERROR', /không trả kết quả/, true],
+    [once(() => json(200, { promptFeedback: { blockReason: 'OTHER' } })), 502, 'AI_UPSTREAM_ERROR', /không xử lý được/, true],
+    [once(() => json(200, { candidates: [{ content: { parts: [] }, finishReason: 'STOP' }] })), 502, 'AI_UPSTREAM_ERROR', /không trả kết quả/, true],
+    [once(() => { throw new TypeError('fetch failed'); }), 502, 'AI_UPSTREAM_ERROR', /Không kết nối/, false],
   ];
-  for (const [fetch, status, code, message] of cases) {
+  for (const [fetch, status, code, message, capped] of cases) {
     calls = 0;
     const err = await failure(generateCards('a', { fetch }));
     assert.equal(err.status, status);
     assert.equal(err.code, code);
     assert.match(err.message, message);
+    assert.equal(err.cappedRefund, capped, String(message));
     assert.equal(calls, 1, 'không tự gọi lại');
   }
 
@@ -139,6 +141,7 @@ test('Gemini lỗi: 429 → 429, lỗi khác/mất mạng/quá giờ → 502, th
   const timeout = await failure(generateCards('a', { fetch: slow, timeoutMs: 20 }));
   assert.equal(timeout.status, 502);
   assert.match(timeout.message, /quá lâu/);
+  assert.equal(timeout.cappedRefund, true, 'quá giờ: Gemini có thể vẫn chạy xong');
 
   useEnv(t, { GEMINI_API_KEY: '' });
   const missing = await failure(generateCards('a', { fetch: () => assert.fail('Không được gọi mạng') }));

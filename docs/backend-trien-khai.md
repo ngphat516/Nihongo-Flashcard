@@ -160,7 +160,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 | **Tx** | `POST /api/reviews` | `{ card, log }` | `200 { card, log }` | 1 transaction: kiểm tra `review_logs.id` trước; đã có → trả bản cũ, không cập nhật lại |
 | **Tx** | `POST /api/reviews/:id/undo` | `{ card }` (trạng thái thẻ trước lượt ôn) | `200 { card }` | 1 transaction: xóa log `:id` + khôi phục `cards`; log không còn → trả thẻ hiện tại (idempotent) |
 | **AI** | `GET /api/ai/usage` | — | `200 { limit, remaining }` | Số lượt AI còn lại hôm nay; trang Tạo thẻ hỏi khi mở hộp thoại AI |
-| **AI** | `POST /api/ai/cards` | `{ text, deckId? }` | `200 { cards: [...], remaining }` | Tối đa 20k ký tự; `deckId` không bắt buộc (đang tạo bộ mới thì chưa có), có thì phải thuộc user, không thì `404`; trừ hạn mức `ai_usage` trước khi gọi AI, Gemini lỗi hoặc `429` thì hoàn lượt; trả tối đa 50 thẻ; câu ví dụ không có trong `text` thì bỏ. Không lưu thẻ |
+| **AI** | `POST /api/ai/cards` | `{ text, deckId? }` | `200 { cards: [...], remaining }` | Tối đa 20k ký tự; `deckId` không bắt buộc (đang tạo bộ mới thì chưa có), có thì phải thuộc user, không thì `404`; trừ hạn mức `ai_usage` trước khi gọi AI, Gemini lỗi hoặc `429` thì hoàn lượt (Gemini dừng giữa chừng thì hoàn có giới hạn, xem backend.md › AI); trả tối đa 50 thẻ; câu ví dụ không có trong `text` thì bỏ. Không lưu thẻ |
 
 ---
 
@@ -442,13 +442,15 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
    - Tạo bảng `ai_usage`:
      ```sql
      CREATE TABLE ai_usage (
-       user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-       day_key    TEXT NOT NULL, -- YYYY-MM-DD
-       used_count INT  NOT NULL DEFAULT 0 CHECK (used_count >= 0),
-       updated_at BIGINT NOT NULL,
+       user_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+       day_key        TEXT NOT NULL, -- YYYY-MM-DD
+       used_count     INT  NOT NULL DEFAULT 0 CHECK (used_count >= 0),
+       refunded_count INT  NOT NULL DEFAULT 0 CHECK (refunded_count >= 0),
+       updated_at     BIGINT NOT NULL,
        PRIMARY KEY (user_id, day_key)
      );
      ```
+   - `refunded_count` (thêm ở review PR #58): số lượt đã hoàn trong ngày khi Gemini dừng giữa chừng, để giới hạn số lần hoàn, xem [backend.md › AI](backend.md#ai-tạo-thẻ-từ-pdf) mục Hạn mức.
 
 3. **Server AI (`server/ai/` và `server/routes/ai.js`):** (AI3; hạn mức `ai_usage`, 20k ký tự, `429`: AI4)
    - **`server/ai/provider.js`**: chỉ nơi này được gọi Gemini. Bản đã làm gọi REST `generateContent` bằng `fetch` có sẵn của Node, không thêm SDK; key gửi trong header `x-goog-api-key`.
