@@ -8,7 +8,8 @@
  * - deckId (không bắt buộc): có thì phải là bộ của user, không thì 404. Đang tạo bộ mới thì không gửi.
  * - Hạn mức AI_DAILY_LIMIT lượt mỗi user mỗi ngày (bảng ai_usage, ngày theo giờ Việt Nam). Trừ lượt trước khi
  *   gọi AI, một câu UPDATE có điều kiện nên gửi đồng thời cũng không vượt. Hết lượt → 429.
- * - AI không trả được gì (Gemini 429, lỗi, mất mạng, quá giờ) → hoàn lượt. AI đã trả nhưng sai định dạng thì
+ * - AI không trả được kết quả trọn vẹn (Gemini 429, lỗi, mất mạng, quá giờ, bị cắt vì MAX_TOKENS, bị chặn) →
+ *   provider.js ném lỗi, route hoàn lượt. AI đã trả xong nhưng sai định dạng thì
  *   không hoàn, vì Gemini đã tính lượt; nếu hoàn, một PDF cố tình làm AI trả sai sẽ gọi được không giới hạn.
  * - Kết quả không lưu vào bộ: trình duyệt hiện bảng xem trước, người dùng chọn rồi mới lưu.
  */

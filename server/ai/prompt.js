@@ -13,7 +13,7 @@ export const SYSTEM_PROMPT = `Bạn tạo thẻ từ vựng tiếng Nhật cho n
 Mỗi thẻ có 4 trường:
 - term: từ tiếng Nhật ở dạng từ điển. Mỗi cụm kanji viết cách đọc bằng hiragana trong ngoặc vuông ngay sau cụm đó, VD 約束[やくそく], 守[まも]る, 日本語[にほんご]. Từ không có kanji thì để nguyên.
 - meaning: nghĩa tiếng Việt ngắn gọn, không quá 12 từ.
-- reading: cách đọc cả từ bằng hiragana (từ ngoại lai thì katakana).
+- reading: cách đọc cả từ bằng hiragana (từ ngoại lai thì katakana). Từ chỉ có kana (không có kanji), VD ありがとう, コーヒー, thì để reading là chuỗi rỗng.
 - example: chép nguyên văn một câu ngắn trong tài liệu có chứa từ đó, không thêm, bớt hay sửa chữ nào. Sau đó thêm cách đọc cho TẤT CẢ các cụm kanji trong câu (không chỉ từ đang học), không chèn dấu cách. VD câu 田中さんは時間を守る人です。 viết thành 田中[たなか]さんは時間[じかん]を守[まも]る人[ひと]です。 Tài liệu không có câu chứa từ đó thì để chuỗi rỗng.
 
 Quy tắc:

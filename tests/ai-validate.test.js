@@ -76,6 +76,30 @@ test('parseAiCards: câu ví dụ không có trong tài liệu (AI bịa, sửa 
   assert.equal(parseAiCards(JSON.stringify([card('a', { example: 'câu bất kỳ' })]))[0].example, 'câu bất kỳ');
 });
 
+test('parseAiCards: từ chỉ có kana hoặc reading lặp lại từ thì để reading trống', () => {
+  const cards = parseAiCards(JSON.stringify([
+    card('ありがとう', { reading: 'ありがとう' }),
+    card('コーヒー', { reading: 'コーヒー' }),
+    card('テレビ', { reading: 'てれび' }),
+    card('約束[やくそく]', { reading: '約束[やくそく]' }),
+    card('ABC', { reading: 'ABC' }),
+    card('ABC2', { reading: 'エービーシー' }),
+    card('食[た]べる', { reading: 'たべる' }),
+    card('お茶[ちゃ]', { reading: 'おちゃ' }),
+  ]));
+  assert.deepEqual(cards.map((c) => c.reading), ['', '', '', '', '', 'エービーシー', 'たべる', 'おちゃ']);
+});
+
+test('parseAiCards: chữ PDF dạng tổ hợp (NFD, PDF từ macOS) vẫn giữ câu ví dụ đúng', () => {
+  const source = '友達と映画を見ます。'.normalize('NFD') + '\n' + 'がんばります。'.normalize('NFD');
+  assert.notEqual(source, source.normalize('NFC'), 'chuỗi thử phải có ký tự tổ hợp');
+  const cards = parseAiCards(JSON.stringify([
+    card('映画[えいが]', { example: '友達[ともだち]と映画[えいが]を見[み]ます。' }),
+    card('頑張[がんば]る', { example: 'がんばります。' }),
+  ]), { source });
+  assert.deepEqual(cards.map((c) => c.example), ['友達[ともだち]と映画[えいが]を見[み]ます。', 'がんばります。']);
+});
+
 test('fixFurigana: giữ cách đọc kana, bỏ ngoặc hỏng', () => {
   assert.equal(fixFurigana('約束[やくそく]を守[まも]る'), '約束[やくそく]を守[まも]る');
   assert.equal(fixFurigana('珈琲[コーヒー]'), '珈琲[コーヒー]');

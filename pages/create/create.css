@@ -476,9 +476,24 @@ textarea.create-card-input {
 }
 
 /* ---------- Tạo từ PDF bằng AI (AI1, AI2) ----------
-   Hộp thoại dùng chung khung .create-paste (rộng 840px) và bảng .create-paste-table với Dán nhiều thẻ. */
+   Hộp thoại dùng chung khung .create-paste (rộng 840px) và bảng .create-paste-table với Dán nhiều thẻ.
+   Cột dọc cao tối đa bằng màn hình: chỉ khung bảng co lại và cuộn, tiêu đề, dòng cảnh báo riêng tư và các nút luôn
+   nằm trong màn hình (không có 2 thanh cuộn lồng nhau ở 375px). Chỉ đặt flex khi [open], vì dialog đóng cần display: none. */
+.create-ai[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2 * var(--space-4));
+  max-height: calc(100dvh - 2 * var(--space-4));
+}
+.create-ai > * {
+  flex: none;
+}
+.create-ai .create-paste-scroll {
+  flex: 0 1 auto;
+  min-height: 7.5rem; /* màn quá thấp (điện thoại xoay ngang) thì cả hộp thoại cuộn, bảng vẫn thấy vài dòng */
+}
 .create-ai-privacy {
-  margin: var(--space-3) 0 var(--space-4);
+  margin: 0 0 var(--space-4); /* flex không gộp lề: cách tiêu đề bằng lề dưới của .dialog-title */
   font-size: var(--text-sm);
 }
 .create-ai-source {
@@ -507,7 +522,21 @@ textarea.create-card-input {
 }
 .create-ai-page {
   flex: none;
-  width: 4.5em; /* đủ 4 chữ số; vừa một hàng với nút Tạo lại ở 375px */
+  width: 4.5em;
+}
+/* Màn hẹp: ô trang gọn lại (vẫn đủ 4 chữ số) để 2 ô, số trang và nút Tạo thẻ vừa một hàng ở 375px,
+   dành chỗ cho bảng kết quả. Hẹp hơn nữa thì nút xuống hàng. */
+@media (max-width: 479.98px) {
+  .create-ai-range-row {
+    column-gap: var(--space-1);
+  }
+  .create-ai-page {
+    width: 3.5em;
+    padding-inline: var(--space-2);
+  }
+  .create-ai-run {
+    margin-left: auto;
+  }
 }
 .create-ai-count {
   color: var(--text-2);

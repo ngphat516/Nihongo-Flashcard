@@ -35,7 +35,10 @@ export function createApp() {
   app.use('/api', createHealthRouter(), createAuthRouter(), createAiRouter(), createReviewsRouter(), createCollectionsRouter());
   app.use('/api', (req, res, next) => next(notFound()));
   // pdf.js tách chữ PDF ở trang Tạo thẻ (AI1): chỉ 2 file build và bảng mã CMap (đọc chữ Nhật), không mở node_modules.
-  const sendVendor = (file, res, next) => res.sendFile(file, { maxAge: '7d' }, error => error && !res.headersSent && next(notFound()));
+  // Tên file đã lọc theo danh sách / regex ở dưới. dotfiles: 'allow' như route '/': repo nằm trong thư mục có dấu chấm
+  // (VD .claude/worktrees/…) thì sendFile mặc định trả 404.
+  const sendVendor = (file, res, next) => res.sendFile(file, { maxAge: '7d', dotfiles: 'allow' },
+    error => error && !res.headersSent && next(notFound()));
   app.get('/vendor/pdfjs/:name', (req, res, next) => PDFJS_FILES.includes(req.params.name)
     ? sendVendor(path.join(pdfjs, 'build', req.params.name), res, next) : next(notFound()));
   app.get('/vendor/pdfjs/cmaps/:name', (req, res, next) => /^[\w-]+\.bcmap$/.test(req.params.name)

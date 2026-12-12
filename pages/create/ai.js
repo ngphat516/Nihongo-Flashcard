@@ -4,8 +4,9 @@
  * Luồng:
  *   1. Mở hộp thoại → GET /api/ai/usage: đã đăng nhập chưa, hôm nay còn mấy lượt.
  *   2. Chọn PDF → pdf-text.js tách chữ ngay trên trình duyệt (file không gửi đi đâu).
- *   3. Tải lên là tự tạo: lấy các trang đầu vừa MAX_AI_TEXT ký tự và gọi POST /api/ai/cards luôn.
- *      Muốn trang khác thì sửa khoảng trang rồi bấm "Tạo lại" (tốn thêm một lượt).
+ *   3. Đọc xong thì điền sẵn khoảng trang gợi ý (các trang đầu vừa MAX_AI_TEXT ký tự) và DỪNG, chưa gọi AI: mỗi lần
+ *      gọi tốn một lượt, nên người dùng kiểm tra / sửa khoảng trang rồi bấm "Tạo thẻ" mới gửi POST /api/ai/cards.
+ *      Đổi khoảng trang rồi bấm "Tạo lại" thì tốn thêm một lượt.
  *   4. Bảng xem trước (checked-table.js): bỏ chọn, nhắc trùng với thẻ đang có (trùng thì bỏ chọn sẵn), nhắc thiếu
  *      cách đọc. "Thêm N thẻ" → thành dòng thẻ chưa lưu, sửa được; bấm Lưu mới ghi qua repo.js (createCards).
  * Kết quả AI không bao giờ được lưu thẳng.
@@ -192,7 +193,7 @@ export function createAiDialog({ getExistingTerms, getDeckId, onAdd }) {
       quota = usage;
       setBusy(false, usage.remaining === 0
         ? 'Hôm nay bạn đã dùng hết lượt tạo thẻ bằng AI. Ngày mai thử lại nhé.'
-        : 'Chọn file PDF có chữ (không phải ảnh scan). AI sẽ tự tạo thẻ từ các trang đầu.');
+        : 'Chọn file PDF có chữ (không phải ảnh scan), kiểm tra khoảng trang rồi bấm Tạo thẻ.');
       (usage.remaining === 0 ? $('#ai-cancel') : pickButton).focus();
     } catch (err) {
       if (mine !== turn) return;
@@ -245,12 +246,12 @@ export function createAiDialog({ getExistingTerms, getDeckId, onAdd }) {
     fromInput.value = String(range.from);
     toInput.value = String(range.to);
     busy = false;
-    if (range.tooLong) {
-      setStatus(`Riêng trang ${range.from} đã quá ${number(MAX_AI_TEXT)} ký tự. Chọn trang khác rồi bấm Tạo thẻ.`, true);
-      render();
-      return;
-    }
-    generate();
+    // Không tự gọi AI: mỗi lần gọi tốn một lượt, để người dùng xem khoảng trang gợi ý trước (VD bỏ bìa, mục lục).
+    setStatus(range.tooLong
+      ? `Riêng trang ${range.from} đã quá ${number(MAX_AI_TEXT)} ký tự. Chọn trang khác rồi bấm Tạo thẻ.`
+      : `Đã đọc ${pages.length} trang. Kiểm tra khoảng trang rồi bấm Tạo thẻ (mỗi lần tạo dùng 1 lượt).`, range.tooLong);
+    render();
+    fromInput.focus();
   }
 
   async function generate() {
@@ -283,10 +284,11 @@ export function createAiDialog({ getExistingTerms, getDeckId, onAdd }) {
       renderCheckedRows($('#ai-rows'), items, updateSummary);
       busy = false;
       setStatus(items.length
-        ? `AI đã tạo ${items.length} thẻ từ trang ${range.from}–${range.to}. Bỏ chọn thẻ không cần; thêm xong vẫn sửa được trước khi Lưu.`
+        ? `Đã tạo ${items.length} thẻ từ trang ${range.from}–${range.to}. Bỏ chọn thẻ không cần, thêm rồi vẫn sửa được.`
         : 'AI không tìm thấy từ vựng tiếng Nhật trong các trang này. Thử khoảng trang khác.');
       render();
-      (items.length ? addButton : runButton).focus();
+      // preventScroll: focus vào nút ở đáy không kéo hộp thoại xuống làm khuất tiêu đề và dòng cảnh báo riêng tư.
+      (items.length ? addButton : runButton).focus({ preventScroll: true });
     } catch (err) {
       if (err?.name === 'AbortError' || mine !== turn) return;
       busy = false;

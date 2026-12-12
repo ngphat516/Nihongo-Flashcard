@@ -8,9 +8,12 @@
  *   AI trả thẻ mà không thẻ nào dùng được → 502. Mảng rỗng (tài liệu không có từ vựng) → [].
  * - Furigana sửa theo cú pháp của core/furigana.js: [cách đọc] không phải kana, hay ngoặc không gắn
  *   với kanji, thì bỏ phần ngoặc đó để thẻ không hiện chữ thừa.
+ * - Từ chỉ có kana (VD ありがとう, コーヒー), hoặc `reading` chỉ lặp lại từ → để `reading` trống, theo product.md
+ *   › Thẻ tiếng Nhật; không thì mặt sau hiện hai dòng giống hệt nhau.
  * - Trùng từ (so bằng plainFurigana, không phân biệt hoa thường) → giữ thẻ đầu.
  * - Có `source` (chữ PDF đã gửi AI): câu ví dụ phải chép từ tài liệu. Bỏ furigana, khoảng trắng và dấu câu cuối
- *   mà không tìm thấy trong `source` thì xóa câu ví dụ (AI tự bịa hoặc tự sửa chữ), vẫn giữ thẻ.
+ *   mà không tìm thấy trong `source` thì xóa câu ví dụ (AI tự bịa hoặc tự sửa chữ), vẫn giữ thẻ. `source` được chuẩn
+ *   hóa NFC như câu ví dụ (PDF xuất từ macOS có thể ghi が thành か + dấu ゛ tổ hợp).
  */
 import { CARD_FIELDS, cleanText, validateCard } from '../../core/models.js';
 import { parseFurigana, plainFurigana } from '../../core/furigana.js';
@@ -18,6 +21,7 @@ import { HttpError } from '../errors.js';
 import { MAX_CARDS } from './prompt.js';
 
 const KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}ー・]+$/u;
+const KANJI = /[\p{Script=Han}々]/u;
 const HTML_TAG = /<\/?[a-z!][^>]*>/i;
 /** Đọc tối đa chừng này phần tử, tránh tốn CPU nếu AI trả mảng rất dài. */
 const MAX_ITEMS_READ = MAX_CARDS * 4;
@@ -53,6 +57,8 @@ function cleanCard(item) {
   }
   card.term = fixFurigana(card.term);
   card.example = fixFurigana(card.example);
+  const word = plainFurigana(card.term);
+  if (card.reading === card.term || (!KANJI.test(word) && (KANA.test(word) || card.reading === word))) card.reading = '';
   try {
     validateCard({ ...card, deckId: 'ai-preview' });
   } catch {
@@ -67,7 +73,7 @@ function cleanCard(item) {
  * @returns {{ term: string, meaning: string, reading: string, example: string }[]}
  */
 export function parseAiCards(raw, { source } = {}) {
-  const sourceText = source === undefined ? null : String(source).replace(/\s+/g, '');
+  const sourceText = source === undefined ? null : String(source).normalize('NFC').replace(/\s+/g, '');
   let data = raw;
   if (typeof raw === 'string') {
     try {

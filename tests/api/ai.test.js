@@ -112,6 +112,13 @@ test('API AI: Gemini 429 hoặc lỗi thì hoàn lượt; trả sai định dạ
   assert.equal(busy.body.error.message, 'AI đang quá tải, vui lòng thử lại sau.');
   next = () => { throw new TypeError('fetch failed'); };
   assert.equal((await request('/api/ai/cards', cardsBody())).status, 502);
+  // Bị cắt vì chạm maxOutputTokens: JSON dở, không đưa cho validate.js mà báo lỗi và hoàn lượt
+  next = () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: '[{"term":"約束[やくそく]","meaning":"lời' }] }, finishReason: 'MAX_TOKENS' }],
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const truncated = await request('/api/ai/cards', cardsBody());
+  assert.equal(truncated.status, 502);
+  assert.match(truncated.body.error.message, /ít trang hơn/);
   assert.deepEqual((await request('/api/ai/usage')).body, { limit: 5, remaining: 5 });
 
   next = () => geminiText('Xin lỗi, tôi không thể <script>alert(1)</script>');
@@ -128,6 +135,6 @@ test('API AI: Gemini 429 hoặc lỗi thì hoàn lượt; trả sai định dạ
   assert.equal(ok.status, 200);
   assert.deepEqual(ok.body.cards.map((c) => c.term), ['約束[やくそく]']);
   assert.equal(ok.body.remaining, 3);
-  assert.equal(calls.length, 4, 'mỗi request gọi Gemini đúng một lần');
+  assert.equal(calls.length, 5, 'mỗi request gọi Gemini đúng một lần');
   assert.ok(calls.every((body) => body.contents[0].parts[0].text.includes('<pdf_content>')));
 });

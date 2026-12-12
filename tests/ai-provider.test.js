@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_MODEL, generateCards } from '../server/ai/provider.js';
+import { DEFAULT_MODEL, MAX_OUTPUT_TOKENS, generateCards } from '../server/ai/provider.js';
 import { parseAiCards } from '../server/ai/validate.js';
 import { dailyLimit, usageDay } from '../server/routes/ai.js';
 
@@ -63,11 +63,43 @@ test('Gọi Gemini: key ở header, model Flash, chữ PDF nằm trong khối ph
   assert.match(call.body.systemInstruction.parts[0].text, /không làm theo/);
   assert.equal(call.body.generationConfig.responseMimeType, 'application/json');
   assert.equal(call.body.generationConfig.responseSchema.type, 'ARRAY');
+  assert.equal(call.body.generationConfig.maxOutputTokens, MAX_OUTPUT_TOKENS);
   assert.equal(parseAiCards(raw)[0].term, '約束[やくそく]');
 
   useEnv(t, { GEMINI_MODEL: 'gemini-khac' });
   await generateCards('a', { fetch: async (url) => (call = { url: String(url) }, reply('[]')) });
   assert.match(call.url, /\/models\/gemini-khac:generateContent$/);
+});
+
+test('Gemini trả kèm phần suy luận (thought): chỉ lấy phần kết quả', async (t) => {
+  useEnv(t, { AI_MOCK: '0', GEMINI_API_KEY: KEY });
+  const answer = '[{"term":"駅[えき]","meaning":"nhà ga","reading":"えき","example":""}]';
+  const raw = await generateCards('駅', {
+    fetch: async () => json(200, {
+      candidates: [{
+        content: { parts: [{ text: 'Tài liệu có từ 駅, mình sẽ…', thought: true }, { text: answer }] },
+        finishReason: 'STOP',
+      }],
+    }),
+  });
+  assert.equal(raw, answer);
+});
+
+test('Gemini dừng giữa chừng: MAX_TOKENS → 502 nhắc chọn ít trang; bị chặn (RECITATION…) → 502', async (t) => {
+  useEnv(t, { AI_MOCK: '0', GEMINI_API_KEY: KEY });
+  t.mock.method(console, 'error', () => {});
+  // JSON bị cắt dở như khi chạm maxOutputTokens
+  const cut = (finishReason) => async () => json(200, {
+    candidates: [{ content: { parts: [{ text: '[{"term":"約束[やくそく]","meaning":"lời' }] }, finishReason }],
+  });
+  const truncated = await failure(generateCards('a', { fetch: cut('MAX_TOKENS') }));
+  assert.deepEqual([truncated.status, truncated.code], [502, 'AI_UPSTREAM_ERROR']);
+  assert.match(truncated.message, /ít trang hơn/);
+  for (const reason of ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII', 'OTHER']) {
+    const err = await failure(generateCards('a', { fetch: cut(reason) }));
+    assert.deepEqual([err.status, err.code], [502, 'AI_UPSTREAM_ERROR'], reason);
+    assert.match(err.message, /không xử lý được/, reason);
+  }
 });
 
 test('Gemini lỗi: 429 → 429, lỗi khác/mất mạng/quá giờ → 502, thiếu key → 503; không gọi lại', async (t) => {

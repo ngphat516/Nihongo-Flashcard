@@ -213,10 +213,10 @@ Chưa cần bảng `idempotency_keys`, vì mọi thao tác đã có id do trình
 **Luồng:**
 
 1. Trang Tạo thẻ, nút "Tạo từ PDF" (`pages/create/ai.js`). Người dùng chọn file PDF (tối đa 15 MB). **pdf.js tách chữ ngay trên trình duyệt**; file PDF không gửi đi đâu. pdf.js lấy từ gói `pdfjs-dist`, server phục vụ ở `/vendor/pdfjs/` (2 file build và bảng mã CMap để đọc chữ Nhật).
-2. Tải lên là tự tạo: trang tự lấy các trang đầu vừa 20.000 ký tự và gửi luôn. Muốn trang khác thì sửa khoảng trang rồi bấm "Tạo lại" (tốn thêm một lượt).
+2. Đọc xong, trang tự điền khoảng trang gợi ý (các trang đầu vừa 20.000 ký tự) rồi **dừng, chưa gửi**: người dùng kiểm tra hoặc sửa khoảng trang (VD bỏ bìa, mục lục; lấy đúng trang của một bài) rồi bấm "Tạo thẻ". Mỗi lần gửi tốn một lượt, kể cả đổi khoảng trang rồi bấm "Tạo lại".
 3. `POST /api/ai/cards { text, deckId? }` (cần đăng nhập; đang tạo bộ mới thì không có `deckId`).
 4. Server gọi Gemini, ép trả JSON theo schema `[{ term, meaning, reading, example }]`.
-5. Server kiểm tra: parse JSON, `validateCard` từng thẻ, cú pháp furigana bằng `parseFurigana`, tối đa 50 thẻ, câu ví dụ phải có trong chữ đã gửi (không thì bỏ câu, vì model hay tự sửa chữ).
+5. Server kiểm tra: Gemini dừng giữa chừng (`finishReason` khác `STOP`: `MAX_TOKENS` bị cắt dở, `SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`…) thì báo lỗi và hoàn lượt; bỏ phần suy luận (`thought`) nếu model trả kèm. Sau đó parse JSON, `validateCard` từng thẻ, cú pháp furigana bằng `parseFurigana`, tối đa 50 thẻ, từ chỉ có kana thì để `reading` trống, câu ví dụ phải có trong chữ đã gửi (so sau khi chuẩn hóa NFC; không có thì bỏ câu, vì model hay tự sửa chữ).
 6. Trình duyệt hiện bảng xem trước (chung với Dán nhiều thẻ): bỏ chọn, đánh dấu thẻ trùng với thẻ đang có (so bằng `plainFurigana`, trùng thì bỏ chọn sẵn), nhắc kanji thiếu cách đọc.
 7. Người dùng bấm thêm → thẻ thành dòng thẻ chưa lưu, sửa được → bấm Lưu → `createCards()`.
 
@@ -233,7 +233,7 @@ Chưa cần bảng `idempotency_keys`, vì mọi thao tác đã có id do trình
 
 **Đổi model dễ:** mọi lời gọi AI chỉ nằm trong `server/ai/provider.js`, hàm `generateCards(text)`. `AI_MOCK=1` thì hàm trả kết quả mẫu, không gọi Gemini. Model mặc định `gemini-3.5-flash-lite` (2026-12-11: `gemini-2.5-flash` không còn mở cho key mới; bản `gemini-3.5-flash` không bịa câu ví dụ nhưng chậm gấp khoảng 3 lần). Đổi bằng `GEMINI_MODEL` trong `.env`.
 
-**Hạn mức:** `AI_DAILY_LIMIT` lượt mỗi user mỗi ngày (giờ Việt Nam), trừ trước khi gọi AI bằng một câu `UPDATE` có điều kiện nên gửi đồng thời cũng không vượt. Gemini `429`, lỗi, mất mạng, quá 60 giây thì hoàn lượt. AI đã trả nhưng sai định dạng thì không hoàn, vì Gemini đã tính lượt; nếu hoàn, một PDF cố tình làm AI trả sai sẽ gọi được không giới hạn.
+**Hạn mức:** `AI_DAILY_LIMIT` lượt mỗi user mỗi ngày (giờ Việt Nam), trừ trước khi gọi AI bằng một câu `UPDATE` có điều kiện nên gửi đồng thời cũng không vượt. Gemini `429`, lỗi, mất mạng, quá 60 giây, bị cắt vì chạm `maxOutputTokens` (16.384) hay bị chặn thì hoàn lượt. AI đã trả xong nhưng sai định dạng thì không hoàn, vì Gemini đã tính lượt; nếu hoàn, một PDF cố tình làm AI trả sai sẽ gọi được không giới hạn.
 
 **PDF chỉ có ảnh (bản scan):** bản đầu báo "chưa hỗ trợ".
 

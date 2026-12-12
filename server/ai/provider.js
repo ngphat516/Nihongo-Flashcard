@@ -7,6 +7,8 @@
  *
  * Lỗi ném HttpError: Gemini 429 → 429 RATE_LIMITED; Gemini lỗi, mạng, quá giờ → 502 AI_UPSTREAM_ERROR;
  * thiếu GEMINI_API_KEY → 503. Không tự gọi lại: route trả lỗi ngay để người dùng tự thử lại.
+ * Kết quả không xong bình thường (finishReason khác STOP: MAX_TOKENS bị cắt cụt, SAFETY, RECITATION, BLOCKLIST,
+ * PROHIBITED_CONTENT…) cũng ném 502 ở đây, để route hoàn lượt thay vì trả JSON dở cho validate.js.
  */
 import { HttpError } from '../errors.js';
 import { CARDS_SCHEMA, SYSTEM_PROMPT, buildUserPrompt } from './prompt.js';
@@ -15,6 +17,8 @@ import { CARDS_SCHEMA, SYSTEM_PROMPT, buildUserPrompt } from './prompt.js';
 export const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const TIMEOUT_MS = 60_000;
+/** 50 thẻ có furigana cả câu ví dụ có thể gần 8.192 token; để dư gấp đôi, chạm trần vẫn bị bắt bằng MAX_TOKENS. */
+export const MAX_OUTPUT_TOKENS = 16_384;
 
 const MOCK_CARDS = Object.freeze([
   { term: '約束[やくそく]', meaning: 'lời hứa, cuộc hẹn', reading: 'やくそく', example: '友達[ともだち]と約束[やくそく]をしました。' },
@@ -50,7 +54,7 @@ export async function generateCards(text, { fetch = globalThis.fetch, timeoutMs 
         contents: [{ role: 'user', parts: [{ text: buildUserPrompt(text) }] }],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 8192,
+          maxOutputTokens: MAX_OUTPUT_TOKENS,
           responseMimeType: 'application/json',
           responseSchema: CARDS_SCHEMA,
         },
@@ -74,10 +78,17 @@ export async function generateCards(text, { fetch = globalThis.fetch, timeoutMs 
 
   const data = await res.json().catch(() => null);
   const candidate = data?.candidates?.[0];
-  if (data?.promptFeedback?.blockReason || candidate?.finishReason === 'SAFETY') {
+  const finishReason = candidate?.finishReason;
+  if (finishReason === 'MAX_TOKENS') {
+    console.error('Gemini dừng vì chạm maxOutputTokens.');
+    throw upstream('Đoạn tài liệu có quá nhiều từ nên AI trả về bị cắt dở. Hãy chọn ít trang hơn.');
+  }
+  if (data?.promptFeedback?.blockReason || (finishReason && finishReason !== 'STOP')) {
+    console.error('Gemini không trả hết kết quả:', data?.promptFeedback?.blockReason ?? finishReason);
     throw upstream('AI không xử lý được đoạn tài liệu này. Hãy thử khoảng trang khác.');
   }
-  const output = (candidate?.content?.parts ?? []).map((part) => part?.text ?? '').join('');
+  // Model có "suy nghĩ" có thể trả kèm phần suy luận (thought: true): chỉ ghép phần kết quả.
+  const output = (candidate?.content?.parts ?? []).filter((part) => !part?.thought).map((part) => part?.text ?? '').join('');
   if (!output.trim()) throw upstream('AI không trả kết quả, vui lòng thử lại.');
   return output;
 }

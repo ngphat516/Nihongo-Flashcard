@@ -469,13 +469,14 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
      - Nếu Gemini trả `429` (quota project trên Google AI Studio hết) → trả `429` với thông điệp `"AI đang quá tải, vui lòng thử lại sau."`, **không retry liên tục**.
 
 4. **Giao diện xem trước AI & đưa vào bộ:** (AI2; trạng thái mạng trang Tạo thẻ: BE8)
-   - **Không bao giờ lưu thẳng kết quả AI.** Luôn mở bảng xem trước cho phép:
-     - Sửa lại `term`, `meaning`, `reading`, `example` từng dòng.
+   - Nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" (Leader duyệt ở PR #58). Chọn PDF xong chỉ điền sẵn khoảng trang gợi ý; người dùng kiểm tra rồi bấm "Tạo thẻ" mới gọi `POST /api/ai/cards` (mỗi lần gọi tốn một lượt).
+   - **Không bao giờ lưu thẳng kết quả AI.** Luôn mở bảng xem trước (dùng chung với Dán nhiều thẻ) cho phép:
      - Bỏ chọn những thẻ không muốn thêm.
-     - Đánh dấu thẻ có khả năng trùng với thẻ đang có trong bộ bằng `plainFurigana(card.term)` (không phân biệt hoa thường).
+     - Đánh dấu thẻ có khả năng trùng với thẻ đang có bằng `plainFurigana(card.term)` (không phân biệt hoa thường); thẻ trùng bỏ chọn sẵn.
    - Bắt buộc hiển thị rõ dòng thông báo riêng tư trên UI: *"Chữ trong PDF được gửi tới Google Gemini để tạo thẻ. Không dùng tài liệu riêng tư."* (và ghi chú app dành cho người từ 18 tuổi trở lên trong `README.md` theo điều khoản Gemini API).
    - Dựng toàn bộ bảng xem trước bằng `h()` (`core/dom.js`) — **không dùng `innerHTML`**.
-   - Bấm "Thêm vào bộ" → gọi `createCards(deckId, selectedCards)` qua `core/repo.js`. Chạy mượt ở `1440px` và `375px`, không cuộn ngang.
+   - Bấm "Thêm N thẻ" → thẻ đã chọn thành dòng thẻ chưa lưu trong danh sách thẻ, sửa `term`, `meaning`, `reading`, `example` ở đó (không sửa trong bảng xem trước); bấm Lưu mới gọi `createCards()` qua `core/repo.js`, như Dán nhiều thẻ và Nhập file. Đang tạo bộ mới thì không gửi `deckId`.
+   - Chạy mượt ở `1440px` và `375px`, không cuộn ngang; hộp thoại nằm gọn trong màn hình, chỉ khung bảng cuộn.
    - Ngoài ra, cập nhật trạng thái đang tải / báo lỗi mạng / khóa nút Lưu ở trang Tạo thẻ (`pages/create/`, phần BE8 của kakushi).
 
 #### Bẫy cần tránh & Checklist nghiệm thu (kakushi)
