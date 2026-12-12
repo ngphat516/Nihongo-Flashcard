@@ -17,25 +17,27 @@ test('schema, quyền DB, migration và transaction trên PostgreSQL 16', { skip
   process.env.DATABASE_URL = db.migrationUrl;
   process.env.PGSSLMODE = 'disable';
 
-  await t.test('hai lệnh migrate đồng thời trên DB trống chỉ áp dụng 001 một lần', async () => {
+  await t.test('hai lệnh migrate đồng thời trên DB trống chỉ áp dụng mỗi file một lần', async () => {
     const outputs = await Promise.all([db.migrate(), db.migrate()]);
-    assert.equal(outputs.filter(({ stdout }) => stdout.includes('001_init.sql')).length, 1);
-    const { rows } = await query('SELECT filename, applied_at FROM schema_migrations');
-    assert.deepEqual(rows.map(r => r.filename), ['001_init.sql']);
+    for (const file of ['001_init.sql', '002_ai_usage.sql']) {
+      assert.equal(outputs.filter(({ stdout }) => stdout.includes(file)).length, 1, file);
+    }
+    const { rows } = await query('SELECT filename, applied_at FROM schema_migrations ORDER BY filename');
+    assert.deepEqual(rows.map(r => r.filename), ['001_init.sql', '002_ai_usage.sql']);
     assert.ok(Number(rows[0].applied_at) <= Date.now() && Number(rows[0].applied_at) > 0);
     assert.deepEqual(await migrate(), []);
   });
 
   await t.test('đúng bảng, cột, năm index truy vấn và mốc thời gian BIGINT', async () => {
     const { rows: tables } = await query("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename");
-    assert.deepEqual(tables.map(r => r.tablename), ['cards', 'decks', 'review_logs', 'schema_migrations', 'users']);
+    assert.deepEqual(tables.map(r => r.tablename), ['ai_usage', 'cards', 'decks', 'review_logs', 'schema_migrations', 'users']);
     assert.equal((await query("SELECT 1 FROM pg_extension WHERE extname = 'pgcrypto'")).rowCount, 1);
     const { rows: cols } = await query("SELECT table_name, column_name, data_type FROM information_schema.columns WHERE table_schema = 'public'");
     assert.deepEqual(cols.filter(r => r.table_name === 'users').map(r => r.column_name).sort(),
       ['avatar_url', 'created_at', 'email', 'google_sub', 'id', 'name', 'token_version']);
     assert.ok(!cols.some(r => r.column_name === 'jlpt'));
     const millis = cols.filter(r => ['applied_at', 'created_at', 'updated_at', 'last_review', 'due', 'reviewed_at'].includes(r.column_name));
-    assert.equal(millis.length, 9);
+    assert.equal(millis.length, 10);
     assert.ok(millis.every(r => r.data_type === 'bigint'));
     const { rows: indexes } = await query("SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'public' AND indexname LIKE '%_idx'");
     assert.deepEqual(Object.fromEntries(indexes.map(r => [r.indexname, r.indexdef.slice(r.indexdef.lastIndexOf('('))])), {
@@ -55,7 +57,7 @@ test('schema, quyền DB, migration và transaction trên PostgreSQL 16', { skip
       const state = await query("SELECT to_regclass('test_first') AS first, to_regclass('test_second') AS second");
       assert.deepEqual(state.rows[0], { first: 'test_first', second: null });
       const ledger = await query('SELECT filename FROM schema_migrations ORDER BY filename');
-      assert.deepEqual(ledger.rows.map(r => r.filename), ['001_init.sql', first]);
+      assert.deepEqual(ledger.rows.map(r => r.filename), ['001_init.sql', '002_ai_usage.sql', first]);
       await writeFile(join(directory, second), 'CREATE TABLE test_second (n INT REFERENCES test_first(n));');
       assert.deepEqual(await migrate(directory), [second]);
       assert.deepEqual(await migrate(directory), []);
@@ -69,7 +71,8 @@ test('schema, quyền DB, migration và transaction trên PostgreSQL 16', { skip
   process.env.DATABASE_URL = db.appUrl;
   await t.test('role app có quyền DML, bị từ chối DDL và ghi lịch sử migration', async () => {
     assert.equal((await query('SELECT current_user')).rows[0].current_user, 'nholau_app');
-    for (const table of ['users', 'decks', 'cards', 'review_logs']) {
+    // ai_usage: quyền do chính 002_ai_usage.sql cấp (role đã có trước khi chạy migration)
+    for (const table of ['users', 'decks', 'cards', 'review_logs', 'ai_usage']) {
       for (const privilege of ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) {
         const result = await query('SELECT has_table_privilege(current_user, $1, $2) AS allowed', [table, privilege]);
         assert.equal(result.rows[0].allowed, privilege !== 'TRUNCATE');

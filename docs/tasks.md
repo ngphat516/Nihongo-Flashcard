@@ -73,15 +73,15 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 | BE10 | Lọc `?deckId=`, `?from=&to=` | At | 2 | BE3 | Nên có | **Xong** (PR #37) |
 | BE4 | `/api/reviews`, hoàn tác, xóa bộ (transaction) | At | 2 | BE3 | Bắt buộc | **Xong** (PR #37) |
 | BE5 | `storage.js` 2 chế độ (có `expectedUpdatedAt`), nối `repo.js`, khóa `dev.js` khi đã đăng nhập | Leader | 2 | L16 | Bắt buộc | **Xong** (2026-11-26, PR #45) |
-| AI1 | Tách chữ PDF bằng pdf.js | kakushi | 2 | — | Nên có | Chưa làm |
-| AI3 | `server/ai/*`, `POST /api/ai/cards`, `AI_MOCK=1` | kakushi | 2 | BE13 | Nên có | Chưa làm |
-| AI4 | `002_ai_usage.sql`, hạn mức, 20k ký tự, `429` | kakushi | 2 | AI3, BE2 | Nên có | Chưa làm |
+| AI1 | Tách chữ PDF bằng pdf.js | kakushi | 2 | — | Nên có | **Đã làm** (2026-12-11, PR #58), đã sửa theo review, chờ duyệt lại |
+| AI3 | `server/ai/*`, `POST /api/ai/cards`, `AI_MOCK=1` | kakushi | 2 | BE13 | Nên có | **Đã làm** (2026-12-11, PR #58), đã sửa theo review, chờ duyệt lại |
+| AI4 | `002_ai_usage.sql`, hạn mức, 20k ký tự, `429` | kakushi | 2 | AI3, BE2 | Nên có | **Đã làm** (2026-12-11, PR #58), đã sửa theo review, chờ duyệt lại |
 | BE14 | Test 2 user trên DB thật, rà `409` / idempotency | At + Daika | 3 | BE3, BE4, BE1 | Bắt buộc | **Đang làm**: đã qua 129/129 trên PostgreSQL 16; còn chạy lại trên Docker khi có BE1 |
 | BE6 | Nút đăng nhập/đăng xuất ở 4 trang | Leader | 3 | BE5 | Bắt buộc | **Đã merge PR #50** (2026-11-28): nút, bảng tài khoản, `GET /api/auth/config`, test; đã đăng nhập/đăng xuất Google thật trên `localhost:3000` (2026-11-29). Còn thử trên domain thật (sau BE9) |
 | BE7 | Đưa dữ liệu khách lên tài khoản | Leader | 3 | BE5, BE6 | Nên có | **Đã merge PR #51** (2026-11-29): `core/guest-upload.js`, test fetch giả + API; đã thử trên `localhost:3000`. Còn bấm nút Google thật bằng Chrome |
 | BE9 | Cloudflare Tunnel, bỏ cache `/api/*`, cron `pg_dump`, thử khôi phục | kakushi | 3 | BE1 | Bắt buộc | Chưa làm |
 | BE8 | Trạng thái tải / lỗi mạng ở trang của mình | Mỗi người: Leader (Trang chủ), Daika (Album), kakushi (Tạo thẻ), At (Học) | 4 | BE5 | Bắt buộc | **Học: xong** (đã merge PR #47, 2026-11-27). **Trang chủ: đã làm** (2026-11-30, nhánh `feature/home-trang-thai-mang`). Album, Tạo thẻ: chưa làm |
-| AI2 | Giao diện xem trước AI + thêm vào bộ (vị trí chốt sau AI3, AI4) | kakushi | 4 | AI1, AI4 | Nên có | Chưa làm |
+| AI2 | Giao diện xem trước AI + thêm vào bộ (vị trí chốt sau AI3, AI4) | kakushi | 4 | AI1, AI4 | Nên có | **Đã làm** (2026-12-11, PR #58): nút "Tạo từ PDF" ở trang Tạo thẻ, Leader đã duyệt vị trí; đã sửa theo review, chờ duyệt lại |
 | BE11 | Kiểm thử bảo mật cuối trên domain thật | Leader | 4 | BE1–BE10, BE14 | Bắt buộc | Chưa làm |
 
 **Xong khi** (việc chưa xong; số trong ngoặc là bước ở mục 4 của [backend-trien-khai.md](backend-trien-khai.md)):
@@ -286,7 +286,7 @@ Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại
 </details>
 
 <details>
-<summary><b>Học: `pages/study/` (At)</b> — S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S14, S15, S16</summary>
+<summary><b>Học: `pages/study/` (At)</b> — S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S14, S15, S16, S17</summary>
 
 | Mã | Việc cần làm | Mô tả / tiêu chí xong | Hàm core | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
@@ -302,6 +302,7 @@ Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại
 | S14 | Bố cục mobile, độ dễ đọc và màu bộ | Theo đề xuất người dùng duyệt ngày 2026-11-28: thu gọn phần đầu và bộ đếm, 4 nút chấm ≥48px, chữ Nhật/Việt và ví dụ dễ đọc, nhận diện bộ bằng 6 màu sẵn có, mặt thẻ trắng. Câu dài hoặc chữ phóng to được cuộn để đọc đủ; giữ thao tác, sidebar desktop và màu đánh giá | `deck.color`, `renderFurigana()` | Theo yêu cầu | Xong, chờ review (`feature/study-mobile-design`) |
 | S15 | Vuốt thẻ trên cảm ứng | Vuốt trái sang thẻ tiếp, vuốt phải về thẻ trước, dừng ở hai đầu; dùng hiệu ứng chuyển thẻ S8. Chạm vẫn lật, vuốt dọc vẫn cuộn; không chấm điểm bằng vuốt, không thao tác khi đang lưu/lỗi. Giữ nút và bàn phím làm cách thay thế | — | Theo yêu cầu 2026-12-04 | Xong, đã merge PR #53 |
 | S16 | Ôn nhanh bằng chồng thẻ | Chế độ riêng do người dùng chốt: mở từ danh sách bộ, kéo theo tay/rotate ≤10°, vuốt phải Đã nhớ, trái Chưa nhớ, ngưỡng 30% màn hình hoặc vận tốc nhanh; spring khi chưa đủ ngưỡng, lật quanh trục Y 300ms theo chiều học của bộ. Thẻ kế tiếp bật lên ở mặt trước trong đoạn cuối hiệu ứng bay ra; thẻ sau ẩn lúc lật, kéo và bật về. Có tiến độ, 2 bộ đếm, undo, tổng kết, ôn lại nhóm chưa nhớ/học lại từ đầu. Có nút/phím thay cử chỉ, Esc thoát và trả focus; không ghi hoặc đổi lịch SM-2 | `getDeck()`, `getCards()` | Theo yêu cầu | Đã merge #54; chờ review hiệu ứng mới và thử iPhone/Android thật |
+| S17 | Vòng focus khi mới mở phiên học | Mới mở trang Học, chưa bấm chuột lần nào: thẻ được focus bằng JS nên trình duyệt vẽ vòng `:focus-visible` (`--primary`) quanh thẻ, đè lên viền màu bộ; bấm chuột một lần thì vòng mất. Lần focus đầu gọi `focus({ focusVisible: false })`, các lần sau để trình duyệt tự quyết. **Xong khi:** vừa mở trang không có vòng; bấm chuột không có vòng; nhấn ← / → thì vòng hiện cho người dùng bàn phím | — | Theo yêu cầu 2026-12-13 | Xong, chờ review (`feature/study-focus-ring`) |
 | S10 | Thẻ tiếng Nhật khi học | Cần L6. **Mặt trước:** từ có furigana. **Mặt sau:** nghĩa, kèm cách đọc và câu ví dụ có furigana nếu có. Trường trống thì không hiện. Câu ví dụ dài thì xuống dòng trong thẻ, không đẩy 4 nút chấm điểm ra khỏi màn hình ở bề rộng 375px. **Hoàn tác** dùng thẳng thẻ do `await undo()` trả về, bỏ biến `restoredCard` (B3 đã sửa). **Bìa** dùng `deck.color` thay cho hằng `COVER_COLORS`. **Xong khi:** học hết một lượt với `?seed`; phím Space, 1–4, ← →, Z vẫn chạy như cũ | `renderFurigana()`, `reviewCard()`, `undo()` | Bắt buộc | Xong |
 | S11 | Đổi chiều học | Đảo mặt thẻ theo `deck.direction` ([product.md › Đổi chiều học](product.md#đổi-chiều-học)): `'ja-vi'` (Nhật → Việt, mặc định) mặt trước là từ có furigana, mặt sau là nghĩa kèm cách đọc và ví dụ; `'vi-ja'` (Việt → Nhật) mặt trước là nghĩa, mặt sau là từ có furigana kèm cách đọc và ví dụ. **Nút đổi chiều** trên trang Học (màn chọn bộ hoặc thanh trên phiên học): bấm thì lưu bằng `updateDeck(id, { direction })` và đổi ngay thẻ đang hiện. **Lịch ôn dùng chung:** chấm điểm vẫn gọi `reviewCard()` như cũ. **Xong khi:** với `?seed`, bộ 挨拶 (`'vi-ja'`) hiện nghĩa ở mặt trước; đổi chiều xong tải lại vẫn giữ; Space, 1–4, ← →, Z và hoàn tác đúng ở cả 2 chiều; ví dụ dài ở 375px không đẩy 4 nút chấm ra khỏi màn hình | `getDeck()`, `updateDeck()`, `renderFurigana()` | Nên có | Xong |
 

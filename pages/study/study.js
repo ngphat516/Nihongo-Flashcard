@@ -68,7 +68,17 @@ async function startSession(deckId) {
   let wakeTimer;
   let navigationAnimation;
   let direction = 'ja-vi';
+  let firstFocus = true;
   const directionButton = $('#study-direction');
+
+  // Lúc mới mở trang, người dùng chưa bấm chuột lần nào nên trình duyệt coi lần focus đầu bằng JS
+  // như thao tác bàn phím và vẽ vòng :focus-visible quanh thẻ. Chỉ tắt vòng ở lần này;
+  // các lần sau trình duyệt tự quyết: dùng bàn phím thì có vòng, dùng chuột thì không.
+  // Thẻ đang disabled (đang tải) thì focus() không ăn, nên chỉ hạ cờ khi focus đã vào thẻ.
+  function focusStage() {
+    stage.focus(firstFocus ? { preventScroll: true, focusVisible: false } : { preventScroll: true });
+    if (document.activeElement === stage) firstFocus = false;
+  }
 
   function updateControls() {
     const locked = busy || blocked;
@@ -108,7 +118,7 @@ async function startSession(deckId) {
     renderRatingButtons(ratings, card, answer);
     done.hidden = true;
     session.hidden = false;
-    stage.focus({ preventScroll: true });
+    focusStage();
   }
 
   function flipCard() {
@@ -235,7 +245,7 @@ async function startSession(deckId) {
       busy = false;
       updateUndo();
       updateControls();
-      if (!blocked && current) stage.focus({ preventScroll: true });
+      if (!blocked && current) focusStage();
     }
   }
 
