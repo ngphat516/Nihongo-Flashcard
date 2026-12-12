@@ -114,6 +114,21 @@ Lệnh tạo hoặc cập nhật role app, chạy migration như `npm run migrat
 
 Đặt `PGSSLMODE=disable` trong mạng Docker nội bộ hoặc `require` khi nối DB từ xa. Nếu DB dùng CA riêng, cấp chứng chỉ CA cho Node qua `NODE_EXTRA_CA_CERTS`.
 
+## Thử AI tạo thẻ từ PDF
+
+Nút "Tạo từ PDF" ở trang Tạo thẻ cần đăng nhập và chạy qua server Node (bản tĩnh như Live Server hay Vercel không có `/api`). Chép `.env.example` thành `.env` (đã gitignore), điền `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, rồi:
+
+- `GEMINI_API_KEY`: key lấy ở Google AI Studio. Không commit, không dán vào issue/PR.
+- `AI_MOCK=1`: trả thẻ mẫu, không gọi Gemini (dùng khi chưa có key). `npm test` luôn chạy như vậy.
+- `AI_DAILY_LIMIT`: số lượt mỗi người mỗi ngày (mặc định 10).
+
+```bash
+npm run migrate
+node --env-file=.env server/index.js
+```
+
+Chữ trong PDF được gửi tới Google Gemini; gói Free của Gemini có thể dùng dữ liệu này để cải thiện sản phẩm, nên đừng dùng tài liệu riêng tư.
+
 ## Tài liệu
 
 | File | Nội dung |

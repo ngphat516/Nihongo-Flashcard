@@ -17,6 +17,8 @@
  * Xuất / nhập file (C7, file-io.js): Xuất file tải bản đã lưu (.csv hoặc .json). Nhập file đọc file rồi
  * mở chung hộp thoại với Dán nhiều thẻ (ẩn ô dán); bộ mới chưa có tên thì lấy tên, màu... từ file JSON.
  *
+ * Tạo từ PDF bằng AI (AI1, AI2, ai.js): hộp thoại #ai-dialog; thẻ đã chọn thành dòng thẻ chưa lưu như Dán nhiều thẻ.
+ * Bảng xem trước của Dán nhiều thẻ, Nhập file và AI dùng chung checked-table.js.
  * Thẻ tiếng Nhật (C9): createCards / updateCard nhận { term, meaning, reading, example }.
  * Màu bìa (C8): chọn màu từ DECK_COLORS qua .color-picker; tạo bộ mới chọn sẵn màu kế tiếp.
  * Chiều học (C10): radio name="direction" (DECK_DIRECTIONS), mặc định Nhật → Việt; xem trước đổi theo ngay.
@@ -35,7 +37,6 @@ import {
 import { DECK_COLORS, DECK_DIRECTIONS, cleanText, LIMITS } from '../../core/models.js';
 import { routes } from '../../core/routes.js';
 import { $, getParam, h, startPage } from '../../core/dom.js';
-import { renderFurigana } from '../../core/furigana.js';
 import {
   autosize,
   autosizeRow,
@@ -48,8 +49,10 @@ import {
 import { confirmDialog, setError, showFailure, toast } from './feedback.js';
 import { createPreview } from './preview.js';
 import { parsePaste } from './paste.js';
+import { renderCheckedRows, summarizeRows } from './checked-table.js';
 import { MAX_FILE_BYTES, cardsToCsv, cardsToJson, exportFileName, readCardFile } from './file-io.js';
 import { addReadingBrackets } from './reading.js';
+import { createAiDialog } from './ai.js';
 
 const DEFAULT_NEW_PER_DAY = 20;
 const BLANK_ROWS_FOR_NEW_DECK = 3;
@@ -74,6 +77,14 @@ const { rows } = cards;
 const preview = createPreview($('#preview'));
 const reviewDialog = $('#review-dialog');
 const review = createPreview(reviewDialog);
+const aiDialog = createAiDialog({
+  getExistingTerms: () => rows.filter(hasContent).map((row) => fieldsOf(row).term),
+  getDeckId: () => deck?.id ?? null,
+  onAdd: (picked) => {
+    addCardsToRows(picked);
+    toast(`Đã thêm ${picked.length} thẻ do AI tạo. Kiểm tra lại rồi bấm Lưu để lưu vào bộ.`);
+  },
+});
 
 let decks = [];
 /** Bộ đang sửa; null khi đang tạo bộ mới. */
@@ -317,6 +328,7 @@ function bindEvents() {
     importInput.click();
   });
   importInput.addEventListener('change', () => importFile(importInput.files[0]));
+  $('#open-ai').addEventListener('click', () => aiDialog.open());
   $('#open-export').addEventListener('click', openExport);
   $('#export-csv').addEventListener('click', () => exportAs('csv'));
   $('#export-json').addEventListener('click', () => exportAs('json'));
@@ -503,45 +515,14 @@ function updatePaste() {
 }
 
 function renderPaste() {
-  $('#paste-rows').replaceChildren(...pasted.map((item) => {
-    const { card, error, duplicate, noReading } = item;
-    const message = error || duplicate;
-    return h('tr', { class: error ? 'is-error' : item.selected ? '' : 'is-off' },
-      h('td', {}, h('input', {
-        type: 'checkbox',
-        checked: item.selected,
-        disabled: Boolean(error),
-        'aria-label': `Thêm dòng ${item.line}`,
-        onchange: (event) => {
-          item.selected = event.target.checked;
-          renderPaste();
-        },
-      })),
-      h('td', { class: 'create-paste-line' }, item.line),
-      h('td', {},
-        card.term ? renderFurigana(card.term) : null,
-        message && h('span', { class: error ? 'create-paste-error' : 'create-paste-note' }, message),
-        noReading.length > 0 && h('span', { class: 'create-paste-note' },
-          'Chưa có cách đọc: ', h('span', { lang: 'ja' }, noReading.join('、')))),
-      h('td', {}, card.meaning),
-      h('td', { lang: 'ja' }, card.reading),
-      h('td', {}, card.example ? renderFurigana(card.example) : null),
-    );
-  }));
-
-  const picked = pasted.filter((item) => item.selected).length;
-  const errors = pasted.filter((item) => item.error).length;
-  const duplicates = pasted.filter((item) => item.duplicate).length;
-  const noReading = pasted.filter((item) => item.noReading.length).length;
-  $('#paste-summary').textContent = pasted.length
-    ? [
-        `${pasted.length} dòng, sẽ thêm ${picked} thẻ`,
-        errors && `${errors} dòng lỗi không thêm được`,
-        duplicates && `${duplicates} dòng trùng từ`,
-        noReading && `${noReading} dòng có kanji chưa có cách đọc`,
-      ].filter(Boolean).join(' · ')
-    : '';
+  renderCheckedRows($('#paste-rows'), pasted, updatePasteSummary);
   $('#paste-preview').hidden = !pasted.length;
+  updatePasteSummary();
+}
+
+function updatePasteSummary() {
+  const { picked, summary } = summarizeRows(pasted);
+  $('#paste-summary').textContent = summary;
   pasteAdd.textContent = picked ? `Thêm ${picked} thẻ` : 'Thêm thẻ';
   pasteAdd.disabled = !picked;
 }
@@ -629,6 +610,19 @@ function downloadText(fileName, text, type) {
 function addPasted() {
   const picked = pasted.filter((item) => item.selected).map((item) => item.card);
   if (!picked.length) return;
+  const withDeck = Boolean(importedDeck && willUseImportedDeck());
+  if (withDeck) applyImportedDeck(importedDeck);
+  importedDeck = null;
+  pasteDialog.close();
+  addCardsToRows(picked);
+  toast(`Đã thêm ${picked.length} thẻ${withDeck ? ' và thông tin bộ' : ''}. Bấm Lưu để lưu vào bộ.`);
+}
+
+/**
+ * Thêm thẻ thành dòng thẻ chưa lưu (dán, nhập file, AI): điền vào dòng trống trước, hết thì thêm dòng.
+ * @param {{ term: string, meaning: string, reading: string, example: string }[]} picked
+ */
+function addCardsToRows(picked) {
   const blanks = rows.filter((row) => !row.id && !hasContent(row));
   const added = picked.map((card) => {
     const row = blanks.shift() ?? cards.add();
@@ -637,14 +631,9 @@ function addPasted() {
     return row;
   });
   if (hasContent(rows.at(-1))) cards.add();
-  const withDeck = Boolean(importedDeck && willUseImportedDeck());
-  if (withDeck) applyImportedDeck(importedDeck);
-  importedDeck = null;
-  pasteDialog.close();
   activeRow = added[0];
   refresh();
   added[0].el.scrollIntoView({ block: 'center' });
-  toast(`Đã thêm ${added.length} thẻ${withDeck ? ' và thông tin bộ' : ''}. Bấm Lưu để lưu vào bộ.`);
 }
 
 // ------------------------------ Lưu ------------------------------

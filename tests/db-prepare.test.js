@@ -59,19 +59,21 @@ test('db/prepare.js tạo role app chỉ có quyền DML, kể cả bảng tạo
   }
 
   await t.test('tạo role không có quyền quản trị, chạy migration, cấp đúng 4 quyền', async () => {
-    assert.deepEqual(await prepareDatabase(db.appUrl), ['001_init.sql']);
+    assert.deepEqual(await prepareDatabase(db.appUrl), ['001_init.sql', '002_ai_usage.sql']);
     const { rows: [role] } = await query(`SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls
       FROM pg_roles WHERE rolname = 'nholau_app'`);
     assert.deepEqual(role, { rolcanlogin: true, rolsuper: false, rolcreatedb: false, rolcreaterole: false,
       rolreplication: false, rolbypassrls: false });
-    for (const table of ['users', 'decks', 'cards', 'review_logs']) assert.deepEqual(await privileges(table), DML, table);
+    for (const table of ['users', 'decks', 'cards', 'review_logs', 'ai_usage']) {
+      assert.deepEqual(await privileges(table), DML, table);
+    }
     assert.deepEqual(await privileges('schema_migrations'), []);
   });
 
-  await t.test('bảng của migration chạy sau (VD 002_ai_usage) tự có quyền DML', async () => {
-    await writeFile(join(directory, '002_later.sql'), 'CREATE TABLE later_usage (n INT PRIMARY KEY);');
+  await t.test('bảng của migration chạy sau (không tự GRANT) tự có quyền DML', async () => {
+    await writeFile(join(directory, '003_later.sql'), 'CREATE TABLE later_usage (n INT PRIMARY KEY);');
     // Chạy thẳng migrate như npm run migrate, không qua prepareDatabase: quyền đến từ ALTER DEFAULT PRIVILEGES.
-    assert.deepEqual(await migrate(directory), ['002_later.sql']);
+    assert.deepEqual(await migrate(directory), ['003_later.sql']);
     assert.deepEqual(await privileges('later_usage'), DML);
   });
 

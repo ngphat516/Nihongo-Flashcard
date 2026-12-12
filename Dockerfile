@@ -5,7 +5,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# --omit=optional: bỏ gói native không dùng (@napi-rs/canvas của pdfjs-dist; server chỉ gửi file build và cmaps
+# của pdf.js cho trình duyệt) và pg-cloudflare (chỉ dùng trên Cloudflare Workers).
+RUN npm ci --omit=dev --omit=optional && npm cache clean --force
 
 # Chỉ chép code cần chạy; .dockerignore bỏ test, ảnh review, tài liệu và mọi file .env.
 COPY server ./server
