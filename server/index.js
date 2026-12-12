@@ -5,9 +5,12 @@ import { createAuthRouter } from './routes/auth.js';
 import { createHealthRouter } from './routes/health.js';
 import { createCollectionsRouter } from './routes/collections.js';
 import { createReviewsRouter } from './routes/reviews.js';
+import { createAiRouter } from './routes/ai.js';
 import { HttpError, notFound } from './errors.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const pdfjs = path.join(root, 'node_modules', 'pdfjs-dist');
+const PDFJS_FILES = ['pdf.min.mjs', 'pdf.worker.min.mjs'];
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
@@ -29,8 +32,17 @@ export function createApp() {
     }
     next();
   }, express.json({ limit: '2mb' }));
-  app.use('/api', createHealthRouter(), createAuthRouter(), createReviewsRouter(), createCollectionsRouter());
+  app.use('/api', createHealthRouter(), createAuthRouter(), createAiRouter(), createReviewsRouter(), createCollectionsRouter());
   app.use('/api', (req, res, next) => next(notFound()));
+  // pdf.js tách chữ PDF ở trang Tạo thẻ (AI1): chỉ 2 file build và bảng mã CMap (đọc chữ Nhật), không mở node_modules.
+  // Tên file đã lọc theo danh sách / regex ở dưới. dotfiles: 'allow' như route '/': repo nằm trong thư mục có dấu chấm
+  // (VD .claude/worktrees/…) thì sendFile mặc định trả 404.
+  const sendVendor = (file, res, next) => res.sendFile(file, { maxAge: '7d', dotfiles: 'allow' },
+    error => error && !res.headersSent && next(notFound()));
+  app.get('/vendor/pdfjs/:name', (req, res, next) => PDFJS_FILES.includes(req.params.name)
+    ? sendVendor(path.join(pdfjs, 'build', req.params.name), res, next) : next(notFound()));
+  app.get('/vendor/pdfjs/cmaps/:name', (req, res, next) => /^[\w-]+\.bcmap$/.test(req.params.name)
+    ? sendVendor(path.join(pdfjs, 'cmaps', req.params.name), res, next) : next(notFound()));
   // Chỉ tài nguyên giao diện được phục vụ; tài liệu, test, ảnh review và mã server không công khai.
   app.use((req, res, next) => {
     if (!['GET', 'HEAD'].includes(req.method)) return next();

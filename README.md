@@ -66,10 +66,25 @@ Cho ứng dụng một role đăng nhập riêng, không sở hữu database/b�
 ```sql
 GRANT USAGE ON SCHEMA public TO nholau_app;
 GRANT SELECT, INSERT, UPDATE, DELETE
-  ON public.users, public.decks, public.cards, public.review_logs TO nholau_app;
+  ON public.users, public.decks, public.cards, public.review_logs, public.ai_usage TO nholau_app;
 ```
 
-Container app chỉ nhận `DATABASE_URL` của role này. Bảng `schema_migrations` thuộc role migration. Khi có migration thêm bảng ứng dụng, chủ bảng cấp quyền cho bảng mới.
+Container app chỉ nhận `DATABASE_URL` của role này. Bảng `schema_migrations` thuộc role migration. Khi có migration thêm bảng ứng dụng, chủ bảng cấp quyền cho bảng mới. Riêng `002_ai_usage.sql` tự cấp quyền nếu role `nholau_app` đã có lúc chạy migration.
+
+## Thử AI tạo thẻ từ PDF
+
+Nút "Tạo từ PDF" ở trang Tạo thẻ cần đăng nhập và chạy qua server Node (bản tĩnh như Live Server hay Vercel không có `/api`). Chép `.env.example` thành `.env` (đã gitignore), điền `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, rồi:
+
+- `GEMINI_API_KEY`: key lấy ở Google AI Studio. Không commit, không dán vào issue/PR.
+- `AI_MOCK=1`: trả thẻ mẫu, không gọi Gemini (dùng khi chưa có key). `npm test` luôn chạy như vậy.
+- `AI_DAILY_LIMIT`: số lượt mỗi người mỗi ngày (mặc định 10).
+
+```bash
+npm run migrate
+node --env-file=.env server/index.js
+```
+
+Chữ trong PDF được gửi tới Google Gemini; gói Free của Gemini có thể dùng dữ liệu này để cải thiện sản phẩm, nên đừng dùng tài liệu riêng tư.
 
 ## Tài liệu
 

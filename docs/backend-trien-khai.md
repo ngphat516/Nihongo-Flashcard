@@ -115,6 +115,7 @@ PGSSLMODE=disable
 JWT_SECRET=
 GOOGLE_CLIENT_ID=
 GEMINI_API_KEY=
+GEMINI_MODEL=
 
 AI_DAILY_LIMIT=10
 CLOUDFLARE_TUNNEL_TOKEN=
@@ -125,7 +126,7 @@ CLOUDFLARE_TUNNEL_TOKEN=
 | `DATABASE_URL`, `PGSSLMODE` | Daika, kakushi | Docker nội bộ đặt `PGSSLMODE=disable`; DB ngoài đặt `require` |
 | `JWT_SECRET`, `GOOGLE_CLIENT_ID` | Daika, Tiến Phát | `JWT_SECRET` tối thiểu 32 byte ngẫu nhiên (`openssl rand -base64 48`), khác nhau giữa local và prod |
 | `DEV_AUTH`, `NODE_ENV` | Daika, At, kakushi | Prod luôn `NODE_ENV=production`, `DEV_AUTH=0` |
-| `GEMINI_API_KEY`, `AI_MOCK`, `AI_DAILY_LIMIT` | kakushi | Test chạy với `AI_MOCK=1`, tuyệt đối không gọi Gemini thật |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_MOCK`, `AI_DAILY_LIMIT` | kakushi | Test chạy với `AI_MOCK=1`, tuyệt đối không gọi Gemini thật. `GEMINI_MODEL` để trống thì dùng `DEFAULT_MODEL` trong `server/ai/provider.js`; chỉ đặt khi Google ngừng model đó |
 | `CLOUDFLARE_TUNNEL_TOKEN` | kakushi | Chỉ dùng ở profile `prod` |
 
 ### 2.5. Quy tắc migration
@@ -158,7 +159,8 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 | **Tx** | `DELETE /api/decks/:id` | — | `204` | Xóa bộ + mọi thẻ trong bộ (`ON DELETE CASCADE`), **giữ lại `review_logs`** |
 | **Tx** | `POST /api/reviews` | `{ card, log }` | `200 { card, log }` | 1 transaction: kiểm tra `review_logs.id` trước; đã có → trả bản cũ, không cập nhật lại |
 | **Tx** | `POST /api/reviews/:id/undo` | `{ card }` (trạng thái thẻ trước lượt ôn) | `200 { card }` | 1 transaction: xóa log `:id` + khôi phục `cards`; log không còn → trả thẻ hiện tại (idempotent) |
-| **AI** | `POST /api/ai/cards` | `{ text, deckId }` | `200 { cards: [...], remaining }` | Tối đa 20k ký tự; kiểm tra `deckId` thuộc user; trừ hạn mức `ai_usage`; trả tối đa 50 thẻ |
+| **AI** | `GET /api/ai/usage` | — | `200 { limit, remaining }` | Số lượt AI còn lại hôm nay; trang Tạo thẻ hỏi khi mở hộp thoại AI |
+| **AI** | `POST /api/ai/cards` | `{ text, deckId? }` | `200 { cards: [...], remaining }` | Tối đa 20k ký tự; `deckId` không bắt buộc (đang tạo bộ mới thì chưa có), có thì phải thuộc user, không thì `404`; trừ hạn mức `ai_usage` trước khi gọi AI, Gemini lỗi hoặc `429` thì hoàn lượt (Gemini dừng giữa chừng thì hoàn có giới hạn, xem backend.md › AI); trả tối đa 50 thẻ; câu ví dụ không có trong `text` thì bỏ. Không lưu thẻ |
 
 ---
 
@@ -440,16 +442,18 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
    - Tạo bảng `ai_usage`:
      ```sql
      CREATE TABLE ai_usage (
-       user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-       day_key    TEXT NOT NULL, -- YYYY-MM-DD
-       used_count INT  NOT NULL DEFAULT 0 CHECK (used_count >= 0),
-       updated_at BIGINT NOT NULL,
+       user_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+       day_key        TEXT NOT NULL, -- YYYY-MM-DD
+       used_count     INT  NOT NULL DEFAULT 0 CHECK (used_count >= 0),
+       refunded_count INT  NOT NULL DEFAULT 0 CHECK (refunded_count >= 0),
+       updated_at     BIGINT NOT NULL,
        PRIMARY KEY (user_id, day_key)
      );
      ```
+   - `refunded_count` (thêm ở review PR #58): số lượt đã hoàn trong ngày khi Gemini dừng giữa chừng, để giới hạn số lần hoàn, xem [backend.md › AI](backend.md#ai-tạo-thẻ-từ-pdf) mục Hạn mức.
 
 3. **Server AI (`server/ai/` và `server/routes/ai.js`):** (AI3; hạn mức `ai_usage`, 20k ký tự, `429`: AI4)
-   - **`server/ai/provider.js`**: chỉ nơi này được gọi SDK Gemini (`@google/genai` hoặc `@google/generative-ai`).
+   - **`server/ai/provider.js`**: chỉ nơi này được gọi Gemini. Bản đã làm gọi REST `generateContent` bằng `fetch` có sẵn của Node, không thêm SDK; key gửi trong header `x-goog-api-key`.
      - Export `generateCards(text)` để sau này đổi model/provider không phải sửa chỗ khác.
      - Dùng model Gemini loại **Flash**, bật chế độ **Structured Output / JSON Schema** ép trả mảng `[{ term, meaning, reading, example }]`.
      - Nếu `process.env.AI_MOCK === '1'` → trả ngay 3–5 thẻ mẫu tiếng Nhật hợp lệ mà không gọi mạng.
@@ -461,19 +465,20 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
      - Kiểm tra từng thẻ bằng `validateCard` (từ `core/models.js`) và kiểm tra cú pháp furigana bằng `parseFurigana` (từ `core/furigana.js`). Thẻ lỗi nhẹ có thể loại bỏ hoặc báo lỗi rõ nếu cả response hỏng (`502 AI_UPSTREAM_ERROR`).
    - **`POST /api/ai/cards` (`server/routes/ai.js`):**
      - Bắt buộc qua `requireAuth` (`req.user.id`).
-     - Kiểm tra `text` không rỗng và `<= 20000` ký tự; kiểm tra `deckId` là UUID hợp lệ và thuộc về `req.user.id` (`404` nếu không).
+     - Kiểm tra `text` không rỗng và `<= 20000` ký tự; có `deckId` thì kiểm tra là UUID hợp lệ và thuộc về `req.user.id` (`404` nếu không).
      - **Tuyệt đối không lưu PDF và không log nội dung `text` ra Console.**
      - Kiểm tra & tăng hạn mức ngày trong `ai_usage` (chỉ tính lượt hoặc hoàn lại lượt nếu Gemini lỗi/429 tùy chính sách nhóm chốt, nhưng phải chặn vượt `AI_DAILY_LIMIT` với `429`).
      - Nếu Gemini trả `429` (quota project trên Google AI Studio hết) → trả `429` với thông điệp `"AI đang quá tải, vui lòng thử lại sau."`, **không retry liên tục**.
 
 4. **Giao diện xem trước AI & đưa vào bộ:** (AI2; trạng thái mạng trang Tạo thẻ: BE8)
-   - **Không bao giờ lưu thẳng kết quả AI.** Luôn mở bảng xem trước cho phép:
-     - Sửa lại `term`, `meaning`, `reading`, `example` từng dòng.
+   - Nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" (Leader duyệt ở PR #58). Chọn PDF xong chỉ điền sẵn khoảng trang gợi ý; người dùng kiểm tra rồi bấm "Tạo thẻ" mới gọi `POST /api/ai/cards` (mỗi lần gọi tốn một lượt).
+   - **Không bao giờ lưu thẳng kết quả AI.** Luôn mở bảng xem trước (dùng chung với Dán nhiều thẻ) cho phép:
      - Bỏ chọn những thẻ không muốn thêm.
-     - Đánh dấu thẻ có khả năng trùng với thẻ đang có trong bộ bằng `plainFurigana(card.term)` (không phân biệt hoa thường).
+     - Đánh dấu thẻ có khả năng trùng với thẻ đang có bằng `plainFurigana(card.term)` (không phân biệt hoa thường); thẻ trùng bỏ chọn sẵn.
    - Bắt buộc hiển thị rõ dòng thông báo riêng tư trên UI: *"Chữ trong PDF được gửi tới Google Gemini để tạo thẻ. Không dùng tài liệu riêng tư."* (và ghi chú app dành cho người từ 18 tuổi trở lên trong `README.md` theo điều khoản Gemini API).
    - Dựng toàn bộ bảng xem trước bằng `h()` (`core/dom.js`) — **không dùng `innerHTML`**.
-   - Bấm "Thêm vào bộ" → gọi `createCards(deckId, selectedCards)` qua `core/repo.js`. Chạy mượt ở `1440px` và `375px`, không cuộn ngang.
+   - Bấm "Thêm N thẻ" → thẻ đã chọn thành dòng thẻ chưa lưu trong danh sách thẻ, sửa `term`, `meaning`, `reading`, `example` ở đó (không sửa trong bảng xem trước); bấm Lưu mới gọi `createCards()` qua `core/repo.js`, như Dán nhiều thẻ và Nhập file. Đang tạo bộ mới thì không gửi `deckId`.
+   - Chạy mượt ở `1440px` và `375px`, không cuộn ngang; hộp thoại nằm gọn trong màn hình, chỉ khung bảng cuộn.
    - Ngoài ra, cập nhật trạng thái đang tải / báo lỗi mạng / khóa nút Lưu ở trang Tạo thẻ (`pages/create/`, phần BE8 của kakushi).
 
 #### Bẫy cần tránh & Checklist nghiệm thu (kakushi)

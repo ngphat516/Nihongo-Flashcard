@@ -199,13 +199,15 @@ textarea.create-card-input {
   color: var(--text);
 }
 .create-paste-open,
-.create-import-open {
+.create-import-open,
+.create-ai-open {
   flex: 1 1 140px;
   white-space: nowrap; /* cột danh sách hẹp (1024–1200px) làm nút bị bẻ thành 2 dòng */
 }
 @media (min-width: 640px) {
   .create-paste-open,
-  .create-import-open {
+  .create-import-open,
+  .create-ai-open {
     flex-grow: 0;
   }
 }
@@ -425,6 +427,7 @@ textarea.create-card-input {
 }
 .create-paste-table {
   width: 100%;
+  min-width: 36rem; /* màn hẹp: cuộn ngang trong khung thay vì bóp cột, mỗi chữ một dòng */
   border-collapse: collapse;
   font-size: var(--text-sm);
 }
@@ -470,6 +473,108 @@ textarea.create-card-input {
 }
 .create-paste-note {
   color: var(--text-2);
+}
+
+/* ---------- Tạo từ PDF bằng AI (AI1, AI2) ----------
+   Hộp thoại dùng chung khung .create-paste (rộng 840px) và bảng .create-paste-table với Dán nhiều thẻ.
+   Cột dọc cao tối đa bằng màn hình: chỉ khung bảng co lại và cuộn, tiêu đề, dòng cảnh báo riêng tư và các nút luôn
+   nằm trong màn hình (không có 2 thanh cuộn lồng nhau ở 375px). Chỉ đặt flex khi [open], vì dialog đóng cần display: none. */
+.create-ai[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2 * var(--space-4));
+  max-height: calc(100dvh - 2 * var(--space-4));
+}
+.create-ai > * {
+  flex: none;
+}
+.create-ai .create-paste-scroll {
+  flex: 0 1 auto;
+  min-height: 7.5rem; /* màn quá thấp (điện thoại xoay ngang) thì cả hộp thoại cuộn, bảng vẫn thấy vài dòng */
+}
+.create-ai-privacy {
+  margin: 0 0 var(--space-4); /* flex không gộp lề: cách tiêu đề bằng lề dưới của .dialog-title */
+  font-size: var(--text-sm);
+}
+.create-ai-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.create-ai-file {
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.create-ai-range {
+  min-width: 0;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border: 0;
+}
+.create-ai-range-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.create-ai-page {
+  flex: none;
+  width: 4.5em;
+}
+/* Màn hẹp: ô trang gọn lại (vẫn đủ 4 chữ số) để 2 ô, số trang và nút Tạo thẻ vừa một hàng ở 375px,
+   dành chỗ cho bảng kết quả. Hẹp hơn nữa thì nút xuống hàng. */
+@media (max-width: 479.98px) {
+  .create-ai-range-row {
+    column-gap: var(--space-1);
+  }
+  .create-ai-page {
+    width: 3.5em;
+    padding-inline: var(--space-2);
+  }
+  .create-ai-run {
+    margin-left: auto;
+  }
+}
+.create-ai-count {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.create-ai-hint.is-error,
+.create-ai-status.is-error {
+  color: var(--danger);
+}
+.create-ai-status {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+}
+.create-ai-status:empty {
+  display: none;
+}
+.create-ai-status.is-busy::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: var(--space-2);
+  vertical-align: -0.15em;
+  border: 2px solid var(--border);
+  border-top-color: var(--text-2);
+  border-radius: var(--radius-full);
+  animation: create-ai-spin 0.8s linear infinite;
+}
+@keyframes create-ai-spin {
+  to { transform: rotate(360deg); }
+}
+.create-ai-actions {
+  align-items: center;
+}
+.create-ai-quota {
+  margin-right: auto;
+  color: var(--text-2);
+  font-size: var(--text-sm);
 }
 
 /* ---------- Xuất file (C7) ---------- */
