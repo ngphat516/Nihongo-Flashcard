@@ -1,0 +1,16 @@
+# Chỉ gửi cho Docker những gì Dockerfile cần. Bí mật và dữ liệu trên máy không vào image.
+.git
+.env
+.env.*
+backups/
+node_modules/
+docs/
+tests/
+.claude/
+.github/
+.vscode/
+**/*.test.js
+pages/*/screenshots/
+**/*.md
+Dockerfile
+docker-compose*.yml

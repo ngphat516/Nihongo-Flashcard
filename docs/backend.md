@@ -2,7 +2,7 @@
 
 Tài liệu này nói backend sẽ làm thế nào: tech stack, hạ tầng, database, API, AI, bảo mật. Code frontend hiện tại xem [architecture.md](architecture.md); việc cần làm xem [tasks.md › Backend và AI](tasks.md#backend-và-ai).
 
-Server và database đã có code (PR #36, #37), AI tạo thẻ từ PDF có code (AI1–AI4); chưa có Docker, nối frontend — xem [tasks.md](tasks.md#backend-và-ai). Lựa chọn đã chốt ghi ở [Tech stack](#tech-stack); phần còn hỏi xem [Chưa chốt](#chưa-chốt).
+Server và database đã có code (PR #36, #37), frontend đã nối API (BE5–BE7), AI tạo thẻ từ PDF đã merge (PR #58), Docker Compose có ở BE1 (PR #59). Còn Cloudflare Tunnel và backup (BE9), kiểm thử bảo mật cuối (BE11) — xem [tasks.md](tasks.md#backend-và-ai). Lựa chọn đã chốt ghi ở [Tech stack](#tech-stack); phần còn hỏi xem [Chưa chốt](#chưa-chốt).
 
 ## Mục tiêu và nguyên tắc
 
@@ -51,6 +51,7 @@ Cloudflare Edge (HTTPS, ẩn IP máy)
 Docker Compose (mạng nội bộ):
    ├── tunnel (cloudflared)     → trỏ vào http://app:3000 (chỉ bật ở profile prod)
    ├── app (Node.js)            → serve web tĩnh (danh sách cho phép) + /api/*
+   ├── migrate (chạy một lần)   → db/prepare.js: role nholau_app, migration, cấp quyền; xong thì app mới lên
    └── db (postgres:16-alpine)  → volume pgdata, không mở port ra ngoài
 ```
 

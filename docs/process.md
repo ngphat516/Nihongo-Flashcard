@@ -16,6 +16,19 @@
 
 ---
 
+## 2026-12-13 — Sửa theo review PR #59 (BE1)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `infra/docker-compose`, theo 4 điểm Leader review ngày 2026-12-12 (Leader đã duyệt tách mật khẩu quản trị sang `.env.db`).
+  - Gộp `main` sau khi PR #58 merge, gỡ xung đột: `.env.example` giữ chú thích `NODE_ENV=production` / `nholau_app` và `GEMINI_MODEL=`; `README.md` giữ "Chạy bằng Docker", "Chạy migration PostgreSQL" (`db/prepare.js`, bỏ khối `GRANT` viết tay) và "Thử AI tạo thẻ từ PDF"; `process.md` giữ đủ nhật ký, mới nhất ở trên.
+  - `tests/db-prepare.test.js`: `prepareDatabase` áp dụng `001_init.sql`, `002_ai_usage.sql`; kiểm quyền DML cả `ai_usage`; migration thử đổi tên `003_later.sql`.
+  - `Dockerfile`: `npm ci --omit=dev --omit=optional`, image không còn `@napi-rs/canvas` (gói native của `pdfjs-dist`) và `pg-cloudflare`.
+  - `backend.md`: sửa câu trạng thái đầu file. `tasks.md`: AI1–AI4 **Xong** (PR #58), BE1 ghi PR #59.
+- **Kiểm tra:**
+  - `REQUIRE_TEST_POSTGRES=1 npm test`: **218 pass, 0 fail, 0 skip** trên Node 22.19 + Docker `postgres:16-alpine` và trên Node 24.24 + PostgreSQL 16.15.
+  - `docker compose up --build` (project riêng, cổng riêng, env tạm): `migrate` báo "Đã áp dụng: 001_init.sql, 002_ai_usage.sql", `app` healthy, `GET /api/health` → `{ ok: true, db: true }`, `/vendor/pdfjs/pdf.min.mjs`, `pdf.worker.min.mjs`, `cmaps/UniJIS-UCS2-H.bcmap` → `200`; `/.env`, `/db/migrations/002_ai_usage.sql`, `/server/ai/provider.js`, `/Dockerfile` → `404`. `nholau_app` có đúng `SELECT, INSERT, UPDATE, DELETE` trên `ai_usage` (có cột `refunded_count`). Đã `down -v` và xóa image thử.
+- **Tiếp theo:** Leader review lại PR #59. Sau đó BE9 (Tunnel, Cache Rule `/api/*`, `pg_dump`) và bước Docker của BE14.
+
 ## 2026-12-13 — Bỏ vòng focus khi mới mở phiên học (S17)
 
 - **Người làm:** kakushi (làm thay phần trang Học, được người dùng cho phép).
@@ -41,6 +54,24 @@
   - Server thật + PostgreSQL tạm, `AI_MOCK=1`, đăng nhập bằng cookie phiên tự ký, 375px: chọn PDF 30 trang → điền sẵn 1–8, không có request `/api/ai/cards`, vẫn 10/10 lượt; sửa thành 11–15, bấm "Tạo thẻ" → đúng 1 request, còn 9/10. Kết quả 40 thẻ (giả lập trong trang): hộp thoại không cuộn, chỉ bảng cuộn; tiêu đề và cảnh báo riêng tư vẫn thấy sau khi focus "Thêm 40 thẻ". 1440px: bảng cao 300px như cũ, hộp thoại không cuộn. File không phải PDF báo lỗi, không gọi API. Console không lỗi.
 - **Quyết định:** kakushi chọn giới hạn 3 lần hoàn mỗi ngày thay vì bỏ hoàn lượt, để giữ ý Leader (bị cắt thì không mất lượt) mà vẫn chặn lạm dụng. Sửa thẳng `002_ai_usage.sql` vì file chưa vào `main`; ai đã chạy bản cũ trên DB thử thì xóa DB thử rồi `npm run migrate` lại.
 - **Tiếp theo:** Leader review lại PR #58 (Daika xem `002_ai_usage.sql` nếu cần). PR #59 (BE1) merge trước thì gộp `main` và gỡ xung đột ở `.env.example` (giữ cả `GEMINI_MODEL=` và chú thích `nholau_app`), `README.md`, `docs/process.md`, `docs/tasks.md`, `docs/backend-trien-khai.md`.
+
+## 2026-12-12 — Docker Compose và role `nholau_app` (BE1)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `infra/docker-compose` từ `main`.
+  - `Dockerfile` (`node:24-alpine`, `npm ci --omit=dev`, chạy bằng user `node`) và `.dockerignore` (không đưa `.env`, test, ảnh review, tài liệu vào image).
+  - `docker-compose.yml` có 4 service: `db` (`postgres:16-alpine`, volume `pgdata`, không mở port, healthcheck `pg_isready`), `migrate` (chạy `db/prepare.js` bằng role quản trị rồi thoát), `app` (`127.0.0.1:3000`, đọc `.env`, chỉ lên khi `migrate` xong, healthcheck `/api/health`), `tunnel` (profile `prod`, `TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}`).
+  - `db/prepare.js`: tạo hoặc cập nhật role `nholau_app` theo `DATABASE_URL` của app, đặt `ALTER DEFAULT PRIVILEGES`, chạy migration, cấp đúng `SELECT, INSERT, UPDATE, DELETE` trên mọi bảng trừ `schema_migrations`. Từ chối role trùng role quản trị hoặc có quyền cao. Test mới `tests/db-prepare.test.js`.
+  - `.env.example` đúng danh sách ở [backend-trien-khai.md › 2.4](backend-trien-khai.md#24-biến-môi-trường-envexample). README có mục Chạy bằng Docker và `--profile prod`. `.vercelignore` thêm `.env`, `.env.*`, `backups/` vì Vercel mặc định vẫn đưa `.env` lên.
+- **Quyết định:** mật khẩu role quản trị PostgreSQL không để trong `.env` vì app đọc cả file; nó nằm ở `.env.db` (mẫu `.env.db.example`), chỉ `db` và `migrate` đọc. Đã ghi ở backend-trien-khai.md › 2.1, 2.4, 4.4. Đây là thay đổi hợp đồng chung, **cần báo cả nhóm**.
+- **Kiểm tra:**
+  - `docker compose up --build` trên Docker Desktop (Windows): `migrate` áp dụng `001_init.sql` rồi thoát, `app` healthy, `GET /api/health` trả `{ ok: true, db: true }`, trang chủ với `?seed` chạy, Console không lỗi. `up` lần hai: `migrate` báo "Database đã cập nhật".
+  - `GET /.env`, `/server/index.js`, `/db/migrations/001_init.sql`, `/db/prepare.js`, `/Dockerfile`, `/package.json`, `/pages/study/swipe.test.js` đều `404`. Container `db` không có port trên máy.
+  - Trong container `app`: `current_user` là `nholau_app`, thêm và xóa được dòng `users`; `CREATE TABLE`, `TRUNCATE`, `DROP TABLE`, đọc `schema_migrations` bị từ chối (`42501`). Biến môi trường của `app` không có `POSTGRES_PASSWORD`.
+  - Thêm tạm `002_ai_usage.sql` theo đặc tả rồi `up` lại: bảng `ai_usage` có đủ 4 quyền. Đã xóa file tạm và volume thử.
+  - `REQUIRE_TEST_POSTGRES=1 npm test`: **194 pass, 0 fail, 0 skip** trên Node 24.24 + PostgreSQL 16.15; cũng qua hết trên Node 22 với Docker.
+- **Tiếp theo:** mở PR (Leader review; Daika review `db/prepare.js` theo CODEOWNERS). BE9 (Tunnel, Cache Rule `/api/*`, origin Google OAuth, cron `pg_dump`) làm tiếp trên nền này.
+- **Vướng mắc:** chưa chạy thật `--profile prod` vì chưa có `CLOUDFLARE_TUNNEL_TOKEN` (thuộc BE9); mới kiểm tra cấu hình bằng `docker compose --profile prod config`.
 
 ## 2026-12-11 — AI tạo thẻ từ PDF (AI1, AI2, AI3, AI4)
 

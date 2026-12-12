@@ -1,0 +1,76 @@
+# Chạy local: docker compose up --build   → http://localhost:3000 (db, migrate, app)
+# Chạy thật:  docker compose --profile prod up -d --build   (thêm tunnel Cloudflare)
+# Cần 2 file không commit (xem README › Chạy bằng Docker):
+#   .env     app đọc, mẫu .env.example
+#   .env.db  mật khẩu role quản trị PostgreSQL, chỉ db và migrate đọc, mẫu .env.db.example
+name: nholau
+
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: .env.db
+    environment:
+      POSTGRES_USER: nholau_admin
+      POSTGRES_DB: nholau
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Không mở ports: chỉ migrate và app trong mạng nội bộ Docker nối được.
+    healthcheck:
+      # -h 127.0.0.1: lúc khởi tạo, server tạm chỉ nghe socket nên chưa tính là sẵn sàng.
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "nholau_admin", "-d", "nholau"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  # Chạy một lần mỗi lần up, bằng role quản trị: tạo hoặc cập nhật role nholau_app,
+  # chạy migration, cấp SELECT, INSERT, UPDATE, DELETE. App chỉ lên khi bước này xong.
+  migrate:
+    build: .
+    command: ["node", "db/prepare.js"]
+    env_file: .env.db
+    environment:
+      POSTGRES_USER: nholau_admin
+      APP_DATABASE_URL: ${DATABASE_URL:?Thiếu DATABASE_URL trong .env, xem .env.example}
+      PGSSLMODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      PORT: "3000" # ports và tunnel đều trỏ cổng 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
+    restart: unless-stopped
+
+  # Public hostname của Tunnel (đặt trên dashboard Cloudflare) trỏ vào http://app:3000.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      app:
+        condition: service_healthy
+    profiles: ["prod"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
