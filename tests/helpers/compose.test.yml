@@ -1,0 +1,11 @@
+# Chỉ chạy db. Giữ image, tài khoản quản trị, tên DB và healthcheck của BE1.
+services:
+  db:
+    restart: "no"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu mật khẩu test}
+    ports:
+      - "127.0.0.1::5432"
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
