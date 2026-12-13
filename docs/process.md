@@ -16,6 +16,19 @@
 
 ---
 
+## 2026-12-13 — Kiểm thử hai tài khoản trên Docker Compose và xử lý bản sửa đến sau khi xóa (BE14)
+
+- **Người làm:** Daika (Banana).
+- **Đã xong:** PR #66, nhánh `test/be14-compose` từ `main` sau PR #65. Bổ sung kiểm thử phân quyền theo từng route, hủy cả lô khi trùng ID của tài khoản khác, sửa đồng thời, gửi lại lượt ôn và hoàn tác. Sửa `putItem` theo mục 4.2 của [kế hoạch backend](backend-trien-khai.md).
+- **Quyết định:** Khi có `expectedUpdatedAt`, bản ghi đã xóa trả `404`, bản còn nhưng khác phiên bản trả `409`. Giữ cách tạo và cập nhật khi không gửi phiên bản. [Chế độ test Compose](../README.md#chạy-test) kế thừa riêng service `db` của BE1, mỗi bộ test dùng project và dữ liệu tạm riêng.
+- **Kiểm tra:**
+  - Node.js 24.22.1, PostgreSQL 16.16, Docker Compose 2.40.3. Cả chế độ Compose và Docker mặc định đều **233 qua, 0 lỗi, 0 bỏ qua** với `REQUIRE_TEST_POSTGRES=1`.
+  - Trước khi sửa, lưu bản cũ tạo lại cả thẻ và bộ đã xóa với mã `200`. Sau khi sửa, cả hai trả `404` và đọc lại vẫn không có dữ liệu. Trên bản sao tạm, bỏ kiểm tra phiên bản và từ chối lượt ôn trùng làm 3 test tương ứng thất bại.
+  - Chạy thêm `db → migrate → app` cục bộ với 2 phiên JWT thử, role `nholau_app`, tắt auth giả. 10 lần sửa đồng thời cho bộ và 10 lần cho thẻ đều có một `200` và một `409`. Gửi hai lần cùng `log.id` chỉ có một dòng trong DB và `reps` tăng một lần. Hoàn tác hai lần trả thẻ về tiến độ ban đầu.
+  - Chromium 1440px và 375px, khách mở `?seed` rồi `?reset` thấy 3 bộ rồi 0 bộ, không tràn ngang.
+- **Tiếp theo:** At và Leader review. Leader kiểm thử trên domain thật ở BE11.
+- **Vướng mắc:** Mạng Cloud chặn Google Fonts. Khi chạy thêm cả ứng dụng, dùng cache npm theo lockfile, quyền đọc file như bản Git và bỏ proxy HTTP cho app trong thư mục thử do lỗi chứng chỉ npm và proxy chặn healthcheck nội bộ. Không đổi cấu hình triển khai.
+
 ## 2026-12-13 — Tách `create.js` thành module (C11)
 
 - **Người làm:** kakushi.
