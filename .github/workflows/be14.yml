@@ -1,0 +1,36 @@
+name: BE14 · PostgreSQL với Docker Compose
+
+on:
+  push:
+    branches: [test/be14-docker]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Chuẩn bị Node và PostgreSQL 16
+        run: |
+          node --version
+          npm ci --no-audit --no-fund
+          docker compose version
+          docker pull postgres:16-alpine
+          docker run --rm postgres:16-alpine postgres --version
+      - name: Kiểm tra đầy đủ với service db của BE1
+        env:
+          REQUIRE_TEST_POSTGRES: '1'
+          TEST_POSTGRES_COMPOSE: '1'
+        run: |
+          npm test | tee "$RUNNER_TEMP/be14.log"
+          grep -E '(ℹ|#) skipped 0$' "$RUNNER_TEMP/be14.log"
+          test -z "$(docker ps -aq --filter name=nholau-test-)"
+        shell: bash
