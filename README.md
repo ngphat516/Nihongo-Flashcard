@@ -47,6 +47,14 @@ docker pull postgres:16-alpine
 REQUIRE_TEST_POSTGRES=1 npm test
 ```
 
+Để nghiệm thu BE14, sau khi tải image, chạy bộ test với service `db` của [Docker Compose BE1](docker-compose.yml):
+
+```bash
+TEST_POSTGRES_COMPOSE=1 REQUIRE_TEST_POSTGRES=1 npm test
+```
+
+Chế độ này cần Docker Compose có hỗ trợ `!override` (từ 2.24.4), ưu tiên hơn `TEST_POSTGRES_BIN`. Mỗi bộ test tự tạo và dọn một project riêng. [Cấu hình test](tests/helpers/compose.yml) chỉ kế thừa `db`, dùng `tmpfs` và cổng ngẫu nhiên trên `127.0.0.1`. Không cần tạo `.env`, `.env.db` hay khởi động app trước. Test không dùng volume `nholau_pgdata`.
+
 Nếu máy có bộ chương trình PostgreSQL 16 nhưng không có Docker, đặt `TEST_POSTGRES_BIN` trỏ tới thư mục chứa `initdb`, `pg_ctl`, `postgres` (kèm `lib`, `share` và extension `pgcrypto` của bản phân phối). Test tạo cluster tạm riêng, không dùng database đã có. Ví dụ PowerShell:
 
 ```powershell

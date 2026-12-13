@@ -1,0 +1,17 @@
+# Chỉ lấy db của BE1. Không đọc .env.db, không gắn volume pgdata của ứng dụng.
+services:
+  db:
+    extends:
+      file: ../../docker-compose.yml
+      service: db
+    env_file: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1::5432"
+    healthcheck:
+      start_interval: 1s
+    restart: "no"
