@@ -438,7 +438,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
    - Tạo Cache Rule trên Cloudflare: **Bypass cache** cho mọi đường dẫn `/api/*`.
    - Phối hợp Leader thêm tên miền thật (`https://<ten-mien>`) và `http://localhost:3000` vào *Authorized JavaScript origins* trên Google Cloud Console.
    - Thiết lập cron `pg_dump` hằng ngày trên máy host ra file nén (`.sql.gz`), và **diễn tập xóa thử DB local / khôi phục lại từ file backup ít nhất 1 lần** để chắc chắn backup dùng được.
-   - **Đã làm (BE9):** thay cron trên máy bằng service `backup` (profile `prod`) trong `docker-compose.yml`, vì máy chạy server là Windows và service tự chạy lại cùng Docker. File vẫn ra thư mục `backups/` trên máy (hoặc `BACKUP_DIR`). Có lệnh `now` và `restore`; cách dùng ở [README › Backup và khôi phục](../README.md#backup-và-khôi-phục). Server đã gửi `Cache-Control: no-store` cho mọi `/api/*` nên Cloudflare không cache dù chưa có Cache Rule; Cache Rule vẫn thêm cho chắc.
+   - **Đã làm (BE9):** thay cron trên máy bằng service `backup` (profile `prod`) trong `docker-compose.yml`, vì máy chạy server là Windows và service tự chạy lại cùng Docker. File vẫn ra thư mục `backups/` trên máy (hoặc `BACKUP_DIR`). Có lệnh `now` và `restore`; cách dùng ở [README › Backup và khôi phục](../README.md#backup-và-khôi-phục). Server đã gửi `Cache-Control: no-store` cho mọi `/api/*` nên Cloudflare không cache dù không có Cache Rule; Cache Rule *Bypass cache* cho `/api/*` cũng đã bật thêm cho chắc.
 
 ##### Phần B — AI tạo thẻ từ PDF
 1. **Tách chữ PDF trên trình duyệt (`pdf.js`):** (AI1)

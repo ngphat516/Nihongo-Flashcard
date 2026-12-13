@@ -16,6 +16,18 @@
 
 ---
 
+## 2026-12-13 — Xác nhận Cache Rule `/api/*` và client ID trên bản thật (BE9)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `docs/be9-cache-rule` từ `main`, chỉ sửa tài liệu. `tasks.md`: BE9 **Xong** (PR #61); gộp hai dòng BE8 bị lặp sau khi merge PR #62 và #63 thành một dòng (Album, Tạo thẻ đều Xong).
+- **Kiểm tra:**
+  - Dashboard Cloudflare, zone `tramdungcamxuc.net.vn` › Caching › Cache Rules: rule "Nhớ Lâu: không cache /api/*" đang bật, điều kiện `http.host eq "nholau.tramdungcamxuc.net.vn"` và đường dẫn bắt đầu bằng `/api/`, hành động *Bypass cache*.
+  - Domain thật: `/api/health` và `/api/kiemtra-cache.js` gọi 2 lần đều có `Cache-Control: no-store`, `cf-cache-status: DYNAMIC`. File `.js` không có thật nằm ngoài `/api` thì `MISS` rồi `HIT`, tức file tĩnh vẫn được cache như thường.
+  - `/api/auth/config` trả `googleClientId`: `.env` bản thật đã có `GOOGLE_CLIENT_ID` (điền sau khi mở PR #61, chỉ khởi động lại `app`).
+- **Tiếp theo:**
+  - Bấm đăng nhập Google thật trên domain để chắc `https://nholau.tramdungcamxuc.net.vn` đã có trong *Authorized JavaScript origins*, rồi thử BE6, BE7 trên domain thật và làm BE11.
+  - Chưa kiểm tra việc deploy lại bản thật cho DB có cột `refunded_count` (mục BE9 bên dưới).
+
 ## 2026-12-13 — Trạng thái tải và lỗi mạng ở Album (BE8)
 
 - **Người làm:** Daika (Banana).
@@ -23,6 +35,7 @@
 - **Quyết định:** khi phiên hết hạn, dữ liệu xung đột, bản ghi đã mất hoặc chưa rõ kết quả xóa / học lại, yêu cầu tải lại trang trước khi ghi tiếp. Sau khi lưu thành công, dùng `countDue` và `newCardsLeft` với thẻ và lịch sử ôn đã tải để cập nhật số đếm ngay trên trang.
 - **Kiểm tra:** `REQUIRE_TEST_POSTGRES=1 npm test` trên Node 24.22.1 và PostgreSQL 16.16 trong Docker đạt 218/218, không bỏ qua. Chromium 1440px và 375px với Express và DB tạm đã thử mạng chậm, mất mạng, mất phản hồi sau khi ghi, 401/404/409/503, Ctrl+Enter và Esc liên tiếp. Chế độ khách chạy được với `?seed` và `?reset` ở cả 1440px, 375px và 320px. Ảnh trong `pages/album/screenshots/be8-*`.
 - **Tiếp theo:** Leader review phần Album. Nếu `/api/me` lỗi ngay lần mở đầu, Album thử lại được nhưng bảng tài khoản chung vẫn báo “Chưa kiểm tra được đăng nhập” đến khi tải lại trang. Leader xem thêm ở `core/account.js`.
+
 ## 2026-12-13 — Trạng thái tải và lỗi mạng ở trang Tạo thẻ (BE8)
 
 - **Người làm:** kakushi.
