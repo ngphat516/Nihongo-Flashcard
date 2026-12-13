@@ -11,9 +11,15 @@ test('API: static allowlist, header và auth thật ở production', async t => 
     assert.equal((await request(path)).status, 404, path);
   }
   for (const user of [USER_A, USER_B]) {
-    for (const path of ['/api/decks', '/api/cards', '/api/reviewLogs', '/api/me/data', '/api/reviews']) {
-      const response = await request(path, { user, method: path === '/api/reviews' ? 'POST' : 'GET' });
-      assert.equal(response.status, 401, path);
+    for (const [method, path] of [
+      ['GET', '/api/me'], ['GET', '/api/decks'], ['GET', '/api/cards'], ['GET', '/api/reviewLogs'],
+      ['GET', '/api/cards/' + user], ['PUT', '/api/cards/' + user], ['DELETE', '/api/cards/' + user],
+      ['POST', '/api/cards/batch'], ['POST', '/api/cards/delete'], ['DELETE', '/api/me/data'],
+      ['POST', '/api/reviews'], ['POST', '/api/reviews/' + user + '/undo'],
+    ]) {
+      const response = await request(path, { user, method });
+      assert.equal(response.status, 401, method + ' ' + path);
+      assert.equal(response.body.error.code, 'UNAUTHORIZED');
     }
   }
   assert.equal((await request('/')).status, 200);
@@ -23,7 +29,7 @@ test('API: static allowlist, header và auth thật ở production', async t => 
   assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(page.headers.get('x-frame-options'), 'DENY');
   assert.equal(page.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
-  assert.equal((await request('/api/me')).status, 401);
+  assert.equal((await request('/api/me', { user: null })).status, 401);
   process.env.NODE_ENV = 'development';
   assert.equal((await request('/')).headers.get('referrer-policy'), 'no-referrer-when-downgrade');
   assert.equal(page.headers.get('access-control-allow-origin'), null);
