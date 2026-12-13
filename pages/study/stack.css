@@ -96,7 +96,6 @@
   min-height: clamp(18rem, 45svh, 32rem);
   width: 100%;
   background: var(--surface);
-  border-top: var(--space-1) solid var(--cover-ink);
   padding: var(--space-5);
 }
 
