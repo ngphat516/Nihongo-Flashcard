@@ -75,7 +75,7 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 | AI1 | Tách chữ PDF bằng pdf.js | kakushi | 2 | — | Nên có | **Xong** (PR #58) |
 | AI3 | `server/ai/*`, `POST /api/ai/cards`, `AI_MOCK=1` | kakushi | 2 | BE13 | Nên có | **Xong** (PR #58) |
 | AI4 | `002_ai_usage.sql`, hạn mức, 20k ký tự, `429` | kakushi | 2 | AI3, BE2 | Nên có | **Xong** (PR #58) |
-| BE14 | Test 2 user trên DB thật, rà `409` / idempotency | At + Daika | 3 | BE3, BE4, BE1 | Bắt buộc | **Xong** — [231/231 test trên Docker Compose của BE1](https://github.com/ngphat516/Nihongo-Flashcard/actions/runs/49073661472), PostgreSQL 16.16, không bỏ qua test nào. |
+| BE14 | Test 2 user trên DB thật, rà `409` / idempotency | At + Daika | 3 | BE3, BE4, BE1 | Bắt buộc | **Xong** (PR #67) — [231/231 test trên Docker Compose của BE1](https://github.com/ngphat516/Nihongo-Flashcard/actions/runs/49073661472), PostgreSQL 16.16, không bỏ qua test nào. |
 | BE6 | Nút đăng nhập/đăng xuất ở 4 trang | Leader | 3 | BE5 | Bắt buộc | **Đã merge PR #50** (2026-11-28): nút, bảng tài khoản, `GET /api/auth/config`, test; đã đăng nhập/đăng xuất Google thật trên `localhost:3000` (2026-11-29). Còn thử trên domain thật (sau BE9) |
 | BE7 | Đưa dữ liệu khách lên tài khoản | Leader | 3 | BE5, BE6 | Nên có | **Đã merge PR #51** (2026-11-29): `core/guest-upload.js`, test fetch giả + API; đã thử trên `localhost:3000`. Còn bấm nút Google thật bằng Chrome |
 | BE9 | Cloudflare Tunnel, bỏ cache `/api/*`, cron `pg_dump`, thử khôi phục | kakushi | 3 | BE1 | Bắt buộc | **Xong** (PR #61, 2026-12-13). Tunnel ra `https://nholau.tramdungcamxuc.net.vn`; `/api/*` không bị cache (server gửi `no-store`, Cache Rule *Bypass cache* đã bật); service `backup` và đã diễn tập khôi phục; `.env` bản thật đã có `GOOGLE_CLIENT_ID` |
