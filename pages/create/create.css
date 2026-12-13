@@ -635,6 +635,29 @@ textarea.create-card-input {
   color: var(--text);
   font-weight: 600;
 }
+/* Lần lưu gần nhất lỗi (BE8): "Chưa lưu · Mất kết nối" thay cho số thẻ */
+.create-status.is-error {
+  color: var(--danger);
+}
+
+/* Trạng thái mở trang (BE8): "Đang tải bộ thẻ…", hoặc lỗi kèm nút Thử lại như Trang chủ */
+.create-load {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.create-load p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+/* Đang tải lúc mở trang: form chưa dùng được (inert), làm mờ để không tưởng là đã sẵn sàng */
+.create-editor[inert] {
+  opacity: 0.6;
+}
 .create-savebar .btn-primary {
   min-width: 96px;
 }
