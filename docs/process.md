@@ -19,7 +19,7 @@
 ## 2026-12-13 — Kiểm thử hai tài khoản trên Docker Compose và xử lý bản sửa đến sau khi xóa (BE14)
 
 - **Người làm:** Daika (Banana).
-- **Đã xong:** Nhánh `test/be14-compose` từ `main` sau PR #65. Bổ sung kiểm thử phân quyền theo từng route, hủy cả lô khi trùng ID của tài khoản khác, sửa đồng thời, gửi lại lượt ôn và hoàn tác. Sửa `putItem` theo mục 4.2 của [kế hoạch backend](backend-trien-khai.md).
+- **Đã xong:** PR #66, nhánh `test/be14-compose` từ `main` sau PR #65. Bổ sung kiểm thử phân quyền theo từng route, hủy cả lô khi trùng ID của tài khoản khác, sửa đồng thời, gửi lại lượt ôn và hoàn tác. Sửa `putItem` theo mục 4.2 của [kế hoạch backend](backend-trien-khai.md).
 - **Quyết định:** Khi có `expectedUpdatedAt`, bản ghi đã xóa trả `404`, bản còn nhưng khác phiên bản trả `409`. Giữ cách tạo và cập nhật khi không gửi phiên bản. [Chế độ test Compose](../README.md#chạy-test) kế thừa riêng service `db` của BE1, mỗi bộ test dùng project và dữ liệu tạm riêng.
 - **Kiểm tra:**
   - Node.js 24.22.1, PostgreSQL 16.16, Docker Compose 2.40.3. Cả chế độ Compose và Docker mặc định đều **233 qua, 0 lỗi, 0 bỏ qua** với `REQUIRE_TEST_POSTGRES=1`.
