@@ -20,9 +20,10 @@
 
 - **Người làm** — At.
 - **Đã làm** — Nhánh `test/be14-docker`. Kiểm tra hai máy cùng sửa một thẻ, một lần ghi thành công và một lần nhận `409`. Đọc lại thẻ để xác nhận đúng nội dung đã lưu. Hai yêu cầu chấm cùng `log.id` và cùng phiên bản trả về cùng kết quả, chỉ có một log và `reps` tăng một lần. Kiểm tra thẻ và lịch sử của A còn nguyên sau khi B thử chấm hoặc hoàn tác.
-- **Kiểm tra** — Node 24.23.0, PostgreSQL 16.16 cục bộ, `REQUIRE_TEST_POSTGRES=1 npm test` qua 228/228, không bỏ qua test nào. Chạy lại riêng collections, reviews và security qua 6/6. Đã kiểm tra cấu hình ghép bằng Docker Compose 2.39.4.
-- **Tiếp theo** — Trên máy có Docker Compose hỗ trợ `!override`, tải `docker pull postgres:16-alpine`, bỏ biến `TEST_POSTGRES_BIN` rồi chạy `TEST_POSTGRES_COMPOSE=1 REQUIRE_TEST_POSTGRES=1 npm test`. Mỗi lần khởi tạo dùng service `db` của BE1 trong project tạm riêng, cổng ngẫu nhiên trên loopback và dữ liệu trong RAM.
-- **Vướng mắc** — Máy chưa có Docker Engine nên chưa xác nhận kết quả chạy trong container.
+- **Kiểm tra** — [GitHub Actions tại `6e81c26`](https://github.com/ngphat516/Nihongo-Flashcard/actions/runs/49073661472) dùng Node 24.22.3, Docker Compose 5.1.3 và PostgreSQL 16.16. Qua 231/231 test, không bỏ qua test nào, không còn container test sau khi chạy. Đã gỡ workflow tạm của nhánh.
+- **Windows** — Một lượt chạy gặp `EBUSY` khi dọn `postgres.log` sau khi dừng PostgreSQL. Cho phép thử lại tối đa 5 lần lúc dọn thư mục tạm. Chạy lại trên Node 24.23.0 và PostgreSQL 16.16 cục bộ qua 231/231.
+- **Chạy lại** — Trên máy có Docker Compose hỗ trợ `!override`, chạy `docker pull postgres:16-alpine`, bỏ biến `TEST_POSTGRES_BIN` rồi chạy `TEST_POSTGRES_COMPOSE=1 REQUIRE_TEST_POSTGRES=1 npm test`. Mỗi lần khởi tạo dùng service `db` của BE1 trong project tạm riêng, cổng ngẫu nhiên trên loopback và dữ liệu trong RAM.
+- **Tiếp theo** — Leader duyệt BE14. Kiểm thử trên domain thật thuộc BE11.
 
 ## 2026-12-13 — Tách `create.js` thành module (C11)
 
