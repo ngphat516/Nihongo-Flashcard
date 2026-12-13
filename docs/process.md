@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-13 — Bỏ vạch màu trên thẻ Học và Ôn nhanh (S14, S16)
+
+- **Người làm** — At.
+- **Đã xong** — Nhánh `fix/study-white-card` bỏ viền trên theo màu bộ ở cả hai mặt thẻ. Giữ nền trắng và viền mảnh dùng chung, chấm màu cạnh tên bộ và phản hồi màu khi vuốt.
+- **Kiểm tra** — 11/11 test trang Học. Trên Edge ở 1366px và 375px giả lập cảm ứng, cả hai chế độ đều lật được, hai mặt có nền trắng và viền trên 1px cùng màu với viền bên. Không cuộn ngang.
+- **Tiếp theo** — Leader duyệt và triển khai.
+
 ## 2026-12-13 — Tách `create.js` thành module (C11)
 
 - **Người làm:** kakushi.
