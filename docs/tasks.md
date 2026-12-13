@@ -23,27 +23,26 @@ GĐ0 (1 buổi cả nhóm)
   └─ Chốt Hợp đồng chung (mục 2), chọn Express, chốt 3 điểm còn mở (chế độ khách, hạn nộp, vị trí nút AI) · GĐ0 ✓
 
 GĐ1 (chạy song song 4 người, không ai chờ ai)
-  ├─ kakushi : Hạ tầng Docker Compose + Dockerfile + .env.example + .gitignore (BE1 phần khung) · BE1
+  ├─ kakushi : Hạ tầng Docker Compose + Dockerfile + .env.example + .gitignore (BE1 phần khung) · BE1 ✓
   ├─ Daika   : db/migrations/001_init.sql + db/migrate.js + server/db/pool.js · BE12 ✓
   ├─ At      : server/index.js (Express + allowlist + error handler + GET /api/health) + bộ khung test 2 user · BE13 ✓
-  └─ Tiến Phát: L16 (bỏ jlpt trong core/) + bật GitHub Secret scanning & Push protection · L16, L17 ✓
-  └─ Tiến Phát: L16 (bỏ jlpt trong core/) + bật GitHub Secret scanning & Push protection · L16 ✓, L17
+  └─ Tiến Phát: L16 (bỏ jlpt trong core/) + bật GitHub Secret scanning & Push protection · L16 ✓, L17 ✓
 
 GĐ2 (Server lõi chạy song song bằng auth giả X-Dev-User)
   ├─ Daika   : Google OAuth + JWT cookie + requireAuth (thay X-Dev-User khi prod) + POST /api/auth/* & GET /api/me · BE2 ✓
   ├─ At      : CRUD /api/:c + batch/delete + filter (?deckId, ?from, ?to) + /api/reviews & undo + test 2 user · BE3 ✓ BE10 ✓ BE4 ✓
   ├─ kakushi : server/ai/* + 002_ai_usage.sql + POST /api/ai/cards (test với AI_MOCK=1) + tách chữ pdf.js · AI3 ✓, AI4 ✓, AI1 ✓
-  └─ Tiến Phát: core/storage.js 2 chế độ + nối core/repo.js + khóa dev.js khi đã đăng nhập · BE5
+  └─ Tiến Phát: core/storage.js 2 chế độ + nối core/repo.js + khóa dev.js khi đã đăng nhập · BE5 ✓
 
 GĐ3 (Ghép nối & Deploy thử nghiệm)
-  ├─ Tiến Phát: Nút đăng nhập/xuất ở 4 trang HTML + CSS + luồng đưa dữ liệu khách lên tài khoản · BE6, BE7
-  ├─ kakushi : Deploy Cloudflare Tunnel + bypass cache /api/* + cron pg_dump & test restore · BE9
+  ├─ Tiến Phát: Nút đăng nhập/xuất ở 4 trang HTML + CSS + luồng đưa dữ liệu khách lên tài khoản · BE6 ✓, BE7 ✓
+  ├─ kakushi : Deploy Cloudflare Tunnel + bypass cache /api/* + cron pg_dump & test restore · BE9 ✓
   └─ At + Daika: Hoàn tất test tích hợp 2 user trên DB thật + rà soát lỗi 409 / idempotency · BE14 ✓
 
 GĐ4 (Hoàn thiện UI & Kiểm thử bảo mật cuối)
-  ├─ Cả 4 người: Trạng thái loading / lỗi mạng / khóa nút Lưu ở từng trang (Tiến Phát: Home, Daika: Album, kakushi: Create, At: Study) · BE8
+  ├─ Cả 4 người: Trạng thái loading / lỗi mạng / khóa nút Lưu ở từng trang (Tiến Phát: Home, Daika: Album, kakushi: Create, At: Study) · BE8 ✓
   ├─ kakushi : Giao diện xem trước AI + thêm vào bộ (sau khi chốt vị trí UI với Leader) · AI2 ✓
-  └─ Tiến Phát: Chạy toàn bộ checklist Bảo mật (docs/backend.md) trên domain thật qua Cloudflare Tunnel · BE11
+  └─ Tiến Phát: Chạy toàn bộ checklist Bảo mật (docs/backend.md) trên domain thật qua Cloudflare Tunnel · BE11 ✓
 ```
 
 **4 vai** ([backend-trien-khai.md › 1](backend-trien-khai.md#1-tổng-quan-phân-công-4-vai)):
@@ -75,13 +74,13 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 | AI1 | Tách chữ PDF bằng pdf.js | kakushi | 2 | — | Nên có | **Xong** (PR #58) |
 | AI3 | `server/ai/*`, `POST /api/ai/cards`, `AI_MOCK=1` | kakushi | 2 | BE13 | Nên có | **Xong** (PR #58) |
 | AI4 | `002_ai_usage.sql`, hạn mức, 20k ký tự, `429` | kakushi | 2 | AI3, BE2 | Nên có | **Xong** (PR #58) |
-| BE14 | Test 2 user trên DB thật, rà `409` / idempotency | At + Daika | 3 | BE3, BE4, BE1 | Bắt buộc | **Xong** (PR #66, 2026-12-13). 233/233 test trên PostgreSQL 16 của Docker Compose BE1 |
-| BE6 | Nút đăng nhập/đăng xuất ở 4 trang | Leader | 3 | BE5 | Bắt buộc | **Đã merge PR #50** (2026-11-28): nút, bảng tài khoản, `GET /api/auth/config`, test; đã đăng nhập/đăng xuất Google thật trên `localhost:3000` (2026-11-29). Còn thử trên domain thật (sau BE9) |
-| BE7 | Đưa dữ liệu khách lên tài khoản | Leader | 3 | BE5, BE6 | Nên có | **Đã merge PR #51** (2026-11-29): `core/guest-upload.js`, test fetch giả + API; đã thử trên `localhost:3000`. Còn bấm nút Google thật bằng Chrome |
+| BE14 | Test 2 user trên DB thật, rà `409` / idempotency | At + Daika | 3 | BE3, BE4, BE1 | Bắt buộc | **Xong** (PR #66, 2026-12-13; kiểm chứng GitHub Actions & fix `EBUSY` Windows từ PR #67 của At). 233/233 test trên PostgreSQL 16 của Docker Compose BE1 |
+| BE6 | Nút đăng nhập/đăng xuất ở 4 trang | Leader | 3 | BE5 | Bắt buộc | **Xong** (PR #50). Đã đăng nhập/đăng xuất Google thật trên `localhost:3000` (2026-11-29) và domain thật ở 1440px, 375px (2026-12-13) |
+| BE7 | Đưa dữ liệu khách lên tài khoản | Leader | 3 | BE5, BE6 | Nên có | **Xong** (PR #51). Đã thử bằng nút Google thật trên domain thật (2026-12-13): bấm "Không" giữ dữ liệu trên máy, "Đưa lên" đủ 3 bộ / 42 thẻ / 268 lượt ôn rồi xóa khỏi máy |
 | BE9 | Cloudflare Tunnel, bỏ cache `/api/*`, cron `pg_dump`, thử khôi phục | kakushi | 3 | BE1 | Bắt buộc | **Xong** (PR #61, 2026-12-13). Tunnel ra `https://nholau.tramdungcamxuc.net.vn`; `/api/*` không bị cache (server gửi `no-store`, Cache Rule *Bypass cache* đã bật); service `backup` và đã diễn tập khôi phục; `.env` bản thật đã có `GOOGLE_CLIENT_ID` |
-| BE8 | Trạng thái tải / lỗi mạng ở trang của mình | Mỗi người: Leader (Trang chủ), Daika (Album), kakushi (Tạo thẻ), At (Học) | 4 | BE5 | Bắt buộc | **Học: xong** (đã merge PR #47, 2026-11-27). **Trang chủ: đã làm** (2026-11-30, nhánh `feature/home-trang-thai-mang`). **Album: Xong** (PR #63, 2026-12-13). **Tạo thẻ: Xong** (PR #62, 2026-12-13) |
+| BE8 | Trạng thái tải / lỗi mạng ở trang của mình | Mỗi người: Leader (Trang chủ), Daika (Album), kakushi (Tạo thẻ), At (Học) | 4 | BE5 | Bắt buộc | **Xong 4/4 trang:** Học (PR #47), Trang chủ (PR #52), Tạo thẻ (PR #62), Album (PR #63) |
 | AI2 | Giao diện xem trước AI + thêm vào bộ (vị trí chốt sau AI3, AI4) | kakushi | 4 | AI1, AI4 | Nên có | **Xong** (PR #58): nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" |
-| BE11 | Kiểm thử bảo mật cuối trên domain thật | Leader | 4 | BE1–BE10, BE14 | Bắt buộc | Chưa làm |
+| BE11 | Kiểm thử bảo mật cuối trên domain thật | Leader | 4 | BE1–BE10, BE14 | Bắt buộc | **Xong** (2026-12-13): 32/32 kiểm tra bảo mật trực tiếp trên `https://nholau.tramdungcamxuc.net.vn` qua hết, `npm audit` 0 lỗ hổng, báo cáo ở [process.md](process.md) |
 
 **Xong khi** (việc chưa xong; số trong ngoặc là bước ở mục 4 của [backend-trien-khai.md](backend-trien-khai.md)):
 

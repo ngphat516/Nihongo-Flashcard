@@ -42,7 +42,8 @@ export async function startLocalDatabase() {
       await admin?.end();
     } finally {
       if (started) await control(['-D', data, '-m', 'immediate', '-w', 'stop']);
-      await rm(directory, { recursive: true, force: true });
+      // Windows có thể còn khóa postgres.log trong chốc lát sau khi pg_ctl đã dừng.
+      await rm(directory, { recursive: true, force: true, maxRetries: 5 });
     }
   }
   try {
