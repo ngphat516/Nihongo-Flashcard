@@ -16,12 +16,30 @@
 
 ---
 
+## 2026-12-13 — Kiểm thử bảo mật cuối trên domain thật (BE11) và đồng bộ tài liệu
+
+- **Người làm:** Leader (Tiến Phát).
+- **Đã xong:** nhánh `chore/be11-bao-mat` từ `main` sau PR #66:
+  - Chạy toàn bộ checklist [backend.md › Bảo mật](backend.md#bảo-mật) trên domain thật `https://nholau.tramdungcamxuc.net.vn`.
+  - Ghép dòng sửa lỗi `EBUSY` khi dọn DB tạm trên Windows (`maxRetries: 5` trong `tests/helpers/postgres-local.js`, từ PR #67 của At).
+  - Cập nhật [architecture.md](architecture.md) bổ sung các module mới của `pages/create/` (`deck-form.js`, `preview-panel.js`, `paste-dialog.js`, `export-dialog.js`, `save.js`, `network.js`, `ai.js`, `pdf-text.js`, `checked-table.js`).
+  - Đồng bộ [tasks.md](tasks.md): đánh dấu hoàn tất toàn bộ đợt Backend & AI (`BE6`, `BE7`, `BE8`, `BE11`, `BE14`).
+- **Kiểm tra (BE11 — 32/32 pass trên `https://nholau.tramdungcamxuc.net.vn`):**
+  - **Allowlist & bí mật:** 4 trang HTML và `/vendor/pdfjs/pdf.min.mjs` trả `200`; các đường dẫn nội bộ `/.env`, `/.env.db`, `/.env.example`, `/server/index.js`, `/server/ai/provider.js`, `/db/migrations/001_init.sql`, `/package.json`, `/.git/HEAD`, `/docker-compose.yml` đều trả `404`. Không có file `.env` nào trong git.
+  - **Header & CORS:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, không trả `Access-Control-Allow-Origin` kể cả khi gửi `Origin: https://evil.example`.
+  - **Cache `/api/*`:** `GET /api/health` (`{"ok":true,"db":true}`) và `GET /api/auth/config` (`googleClientId`) đều trả `Cache-Control: no-store` và `cf-cache-status: DYNAMIC`.
+  - **Xác thực & chống bypass ở production:** gửi kèm `X-Dev-User` tới 8 route (`/api/me`, `/api/decks`, `/api/cards`, `/api/reviewLogs`, `POST /api/reviews`, `DELETE /api/me/data`, `/api/ai/usage`, `POST /api/ai/cards`) đều bị từ chối `401 UNAUTHORIZED` và không lộ stack trace hay SQL. JWT giả `alg: none` bị từ chối `401`.
+  - **Kiểm soát request:** body `Content-Type: text/plain` tới `/api/auth/google` trả `415`; body > 2 MB trả `413`.
+  - **XSS & thư viện:** không có lệnh gọi `innerHTML` trong `core/` và `pages/`; `npm audit` báo **0 lỗ hổng**; `npm test` xanh (0 fail).
+- **Tiếp theo:** Merge PR chốt BE11. Toàn bộ kế hoạch Backend & AI đã hoàn thành.
+
 ## 2026-12-13 — Bỏ vạch màu trên thẻ Học và Ôn nhanh (S14, S16)
 
 - **Người làm** — At.
 - **Đã xong** — Nhánh `fix/study-white-card` bỏ viền trên theo màu bộ ở cả hai mặt thẻ. Giữ nền trắng và viền mảnh dùng chung, chấm màu cạnh tên bộ và phản hồi màu khi vuốt.
 - **Kiểm tra** — 11/11 test trang Học. Trên Edge ở 1366px và 375px giả lập cảm ứng, cả hai chế độ đều lật được, hai mặt có nền trắng và viền trên 1px cùng màu với viền bên. Không cuộn ngang.
 - **Tiếp theo** — Leader duyệt và triển khai.
+
 ## 2026-12-13 — Kiểm thử hai tài khoản trên Docker Compose và xử lý bản sửa đến sau khi xóa (BE14)
 
 - **Người làm:** Daika (Banana).

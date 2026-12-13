@@ -22,7 +22,7 @@ index.html              Trang chủ (để ở gốc để mở / là vào)
 pages/
   home/                 home.js (+ analytics.js, charts.js), home.css, analytics.test.js: code của Trang chủ
   album/                index.html, album.js (+ detail.js, ui.js), album.css
-  create/               index.html, create.js (+ card-rows.js, feedback.js), create.css
+  create/               index.html, create.js (+ deck-form.js, card-rows.js, preview-panel.js, paste-dialog.js, export-dialog.js, ai.js, save.js, network.js, feedback.js, …), create.css
   study/                index.html, study.js, study.css
 core/                   phần lõi dùng chung
   repo.js               ★ API dữ liệu cho các trang
@@ -118,6 +118,15 @@ Các module khác trong `pages/create/` (hàm thuần có test ở `tests/<tên>
 - `paste.js` (`C5`): tách văn bản dán vào thành thẻ, mỗi dòng một thẻ, cột `term | meaning | reading | example` tách bằng Tab hoặc `|`; `checkRows()` kiểm tra lỗi / trùng / thiếu cách đọc. Test: `tests/paste.test.js`.
 - `file-io.js` (`C7`): xuất / nhập file bộ thẻ. Xuất `.csv` (cột `term,meaning,reading,example`, có BOM) hoặc `.json` (`{ app: 'nho-lau', version: 1, deck, cards }`); nhập `.json`, `.csv`, `.tsv`, `.txt`, đi qua `checkRows()` để dùng chung bảng xem trước với dán nhiều thẻ. Test: `tests/file-io.test.js`.
 - `reading.js`: tìm cụm kanji chưa có `[cách đọc]` để nhắc người nhập. Test: `tests/reading.test.js`.
+- `checked-table.js`: bảng xem trước có checkbox dùng chung cho Dán nhiều thẻ (`C5`), Nhập file (`C7`) và Tạo từ PDF (`AI2`).
+- `pdf-text.js` (`AI1`) & `ai.js` (`AI2`): tách chữ Nhật từ PDF ngay trên trình duyệt bằng `pdf.js` (chuyển mã bộ thủ Khang Hy về kanji thường) và hộp thoại `#ai-dialog`.
+- `network.js` (`BE8`): khung tải/lỗi lúc mở trang (`createLoadState`), khóa nút/ô chọn khi chờ mạng (`lockControl`), chữ lỗi thanh Lưu (`saveProblem`) và đối chiếu sau lỗi mạng (`findCreatedDeck`, `matchSavedRows`). Test: `tests/network.test.js`.
+- Các module tách từ `create.js` (`C11`, theo mẫu `create…()` giống `ai.js`):
+  - `deck-form.js`: ô chọn bộ, tiêu đề và link của bộ, `?deck=`, các ô tên / số thẻ mới / mô tả, màu bìa (`C8`), chiều học (`C10`), kiểm tra tên và số thẻ mới. Test: `tests/deck-form.test.js`.
+  - `preview-panel.js`: khung xem trước và hộp thoại "Xem thử cả bộ" (`C4`).
+  - `paste-dialog.js`: Dán nhiều thẻ (`C5`) và Nhập file (`C7`).
+  - `export-dialog.js`: Xuất file (`C7`).
+  - `save.js`: kiểm tra, lưu (`C2`, `C3`) và đối chiếu sau lỗi mạng (`BE8`).
 
 ## Dữ liệu
 
