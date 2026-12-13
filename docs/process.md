@@ -16,6 +16,29 @@
 
 ---
 
+## 2026-12-13 — Tách `create.js` thành module (C11)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `feature/create-tach-file` từ `main` (sau PR #64), chỉ sửa `pages/create/`, thêm `tests/deck-form.test.js`.
+  - `create.js` từ 880 dòng còn 331 dòng: mở trang, mở bộ, nối các phần với nhau và gắn sự kiện của form. Chú thích đầu file liệt kê module nào lo phần nào.
+  - 5 module mới. Mỗi module là một hàm `create…()` giống `ai.js`: nhận callback, tự gắn sự kiện bên trong phần của mình; nút mở hộp thoại vẫn gắn ở `create.js`.
+    - `deck-form.js`: ô chọn bộ, tiêu đề và link của bộ, `?deck=`, các ô tên / số thẻ mới / mô tả, màu bìa (C8), chiều học (C10), kiểm tra tên và số thẻ mới. `nextDeckColor()` được export để test.
+    - `preview-panel.js`: khung xem trước và hộp thoại "Xem thử cả bộ" (C4).
+    - `paste-dialog.js`: Dán nhiều thẻ (C5) và Nhập file (C7).
+    - `export-dialog.js`: Xuất file (C7).
+    - `save.js`: kiểm tra, lưu (C2, C3) và đối chiếu sau lỗi mạng (BE8).
+  - Biến dùng chung (`decks`, `deck`, `removedIds`, `opening`) gom vào object `state` trong `create.js`; `save.js` đọc và ghi cùng object đó.
+  - Code chuyển nguyên văn, chỉ đổi tên biến (VD `deck` thành `state.deck`). Không sửa HTML, CSS.
+- **Kiểm tra:**
+  - `npm test`: **230 pass, 0 fail, 0 skip** (Node 22.19, có PostgreSQL), thêm 3 test cho `nextDeckColor`.
+  - Chạy cùng một kịch bản tự động trong trình duyệt trên bản `main` và bản mới, chế độ khách từ `?reset`, 52 bước: gõ đủ 4 ô, Tab thêm dòng, nhắc trùng, xem trước ‹ ›, lật thẻ, đổi chiều học và màu, "Thêm cách đọc", Xem thử cả bộ (nút, phím, "Sửa thẻ này"), lưu khi thiếu nghĩa, tạo bộ, sửa và xóa thẻ có hỏi xác nhận, Dán nhiều thẻ, Nhập file JSON (vào bộ có sẵn, và vào bộ mới chưa có tên), Xuất CSV và JSON, đổi bộ khi chưa lưu, tên trống và số thẻ mới sai, mở AI, `beforeunload`. Mỗi bước so chữ trên trang, giá trị mọi ô, nút bị khóa, hộp thoại đang mở, focus, toast, file tải về, URL, và cuối cùng là dữ liệu đã lưu: **không lệch bước nào**, cả khi trang có và không có focus. Sửa cố ý một chữ ở bản mới thì kịch bản báo lệch 38 bước. `?seed` (mở lần lượt 3 bộ, sửa thẻ vẫn giữ tiến độ, Xem thử) và khung lỗi lúc mở trang (localStorage hỏng, "Thử lại", có mạng lại thì tự tải) cũng giống hệt.
+  - Đã đăng nhập: server Node chạy code nhánh này, PostgreSQL 16 tạm trong Docker, phiên thử tạo bằng `signSession`. Kịch bản 52 bước khớp kết quả của chế độ khách, trừ 2 bước ở hộp thoại AI (đã đăng nhập thì hiện số lượt còn lại). Thử lại các trường hợp của BE8: mất phản hồi lúc tạo bộ thì lần lưu sau nhận đúng bộ đó (server 1 bộ, không trùng thẻ); mất phản hồi lúc thêm thẻ thì lần sau chỉ `GET /api/cards`; mất mạng lúc sửa thẻ; sự kiện `online` nhắc bấm Lưu; mạng chậm 1,5 giây thì bấm Lưu nhiều lần vẫn chỉ 1 lượt.
+  - 1440px và 375px ở cả hai chế độ: không cuộn ngang, Console không lỗi.
+- **Tiếp theo:**
+  - Leader review PR.
+  - Leader sửa [architecture.md](architecture.md): dòng `create/` trong cây thư mục và mục "Module nội bộ đáng chú ý ở `pages/create/`" thêm `deck-form.js`, `preview-panel.js`, `paste-dialog.js`, `export-dialog.js`, `save.js` (và `network.js` từ BE8).
+  - Lỗi nhỏ có từ trước, C11 giữ nguyên vì không được đổi hành vi: khi đã đăng nhập, bấm "Xuất file" rồi chuyển ô chọn bộ sang "+ Bộ mới" trong lúc trang còn đang đọc thẻ thì hộp Xuất file không mở, Console báo lỗi. Muốn sửa thì khóa cả ô chọn bộ trong lúc đọc thẻ để xuất.
+
 ## 2026-12-13 — Xác nhận Cache Rule `/api/*` và client ID trên bản thật (BE9)
 
 - **Người làm:** kakushi.
