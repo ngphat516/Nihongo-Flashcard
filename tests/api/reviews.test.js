@@ -13,15 +13,21 @@ test('API reviews: 2 user, đồng thời, idempotency, rollback và undo', { sk
   const review = log(before);
   const after = { ...before, state: 'review', interval: 4, ease: 2.5, reps: 1, due: 999999,
     lastReview: review.reviewedAt, updatedAt: review.reviewedAt };
-  const body = { card: after, log: review };
+  const body = { card: after, log: review, expectedUpdatedAt: before.updatedAt };
   assert.equal((await request('/api/reviews', { user: USER_B, method: 'POST', body })).status, 404);
+  assert.deepEqual((await request('/api/cards/' + before.id)).body.item, before);
+  assert.deepEqual((await request('/api/reviewLogs')).body.items, []);
   const replies = await Promise.all([1, 2].map(() => request('/api/reviews', { method: 'POST', body })));
   for (const response of replies) assert.equal(response.status, 200);
-  assert.equal((await request('/api/reviewLogs')).body.items.length, 1);
-  assert.equal((await request('/api/cards/' + before.id)).body.item.reps, 1);
+  assert.deepEqual(replies[0].body, replies[1].body);
+  assert.deepEqual((await request('/api/reviewLogs')).body.items, [review]);
+  const saved = (await request('/api/cards/' + before.id)).body.item;
+  assert.equal(saved.reps, 1);
   assert.equal((await request('/api/reviews/' + review.id + '/undo', {
     user: USER_B, method: 'POST', body: { card: before },
   })).status, 404);
+  assert.deepEqual((await request('/api/cards/' + before.id)).body.item, saved);
+  assert.deepEqual((await request('/api/reviewLogs')).body.items, [review]);
   const badRestore = { ...before, id: randomUUID() };
   assert.equal((await request('/api/reviews/' + review.id + '/undo', {
     method: 'POST', body: { card: badRestore },

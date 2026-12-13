@@ -5,6 +5,26 @@ import { postgresUnavailable } from '../helpers/postgres.js';
 import { database, deck, card, log, USER_B } from './helpers.js';
 const skip = await postgresUnavailable();
 
+test('API cards: hai máy sửa cùng phiên bản, chỉ một bản được lưu', { skip }, async t => {
+  const { request } = await database(t);
+  const d = deck(), c = card(d.id);
+  const url = '/api/cards/' + c.id;
+  assert.equal((await request('/api/decks/' + d.id, { method: 'PUT', body: d })).status, 200);
+  const created = await request(url, { method: 'PUT', body: c });
+  assert.equal(created.status, 200);
+  const original = created.body.item;
+  const meanings = ['lời hẹn', 'lời cam kết'];
+  const replies = await Promise.all(meanings.map(meaning => request(url, {
+    method: 'PUT', body: { ...original, meaning, expectedUpdatedAt: original.updatedAt },
+  })));
+  assert.deepEqual(replies.map(r => r.status).sort(), [200, 409]);
+  const winner = replies.findIndex(r => r.status === 200);
+  const saved = (await request(url)).body.item;
+  assert.equal(saved.meaning, meanings[winner]);
+  assert.ok(saved.updatedAt > original.updatedAt);
+  assert.deepEqual(saved, replies[winner].body.item);
+});
+
 test('API collections: 2 user, CRUD, filter, conflict, rollback, xóa giữ lịch sử', { skip }, async t => {
   const { request } = await database(t);
   const d = deck(), c = card(d.id), l = log(c);
