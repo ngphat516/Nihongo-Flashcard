@@ -24,6 +24,9 @@
  * Chiều học (C10): radio name="direction" (DECK_DIRECTIONS), mặc định Nhật → Việt; xem trước đổi theo ngay.
  * Kanji chưa có [cách đọc] (reading.js): nhắc dưới ô Từ / Ví dụ, nút "Thêm cách đọc" chèn [] để gõ.
  * So trùng thẻ dùng plainFurigana(term) (furigana.js) để 約束[やくそく] trùng với 約束.
+ * Trạng thái mạng (BE8, network.js): mở trang thì hiện "Đang tải bộ thẻ…", lỗi thì khung lỗi có nút Thử lại
+ * (có mạng lại thì tự tải). Đang lưu thì khóa nút Lưu và ô chọn bộ. Lưu lỗi mạng thì giữ nguyên các dòng,
+ * thanh Lưu ghi "Chưa lưu · Mất kết nối"; lần lưu sau đối chiếu với server trước để không tạo trùng bộ hay thẻ.
  */
 import {
   createCards,
@@ -53,6 +56,7 @@ import { renderCheckedRows, summarizeRows } from './checked-table.js';
 import { MAX_FILE_BYTES, cardsToCsv, cardsToJson, exportFileName, readCardFile } from './file-io.js';
 import { addReadingBrackets } from './reading.js';
 import { createAiDialog } from './ai.js';
+import { createLoadState, findCreatedDeck, lockControl, matchSavedRows, saveProblem } from './network.js';
 
 const DEFAULT_NEW_PER_DAY = 20;
 const BLANK_ROWS_FOR_NEW_DECK = 3;
@@ -77,6 +81,7 @@ const { rows } = cards;
 const preview = createPreview($('#preview'));
 const reviewDialog = $('#review-dialog');
 const review = createPreview(reviewDialog);
+const loadState = createLoadState($('#load-state'));
 const aiDialog = createAiDialog({
   getExistingTerms: () => rows.filter(hasContent).map((row) => fieldsOf(row).term),
   getDeckId: () => deck?.id ?? null,
@@ -92,6 +97,8 @@ let deck = null;
 /** id các thẻ đã lưu mà người dùng bấm xóa; chỉ xóa thật khi Lưu. */
 let removedIds = [];
 let saving = false;
+/** Đang đọc thẻ của bộ vừa chọn ở ô chọn bộ. */
+let opening = false;
 /** Dòng đang hiện trong khung xem trước. */
 let activeRow = null;
 /** Kết quả parsePaste() của ô dán (hoặc readCardFile() của file nhập), thêm `selected`. */
@@ -103,20 +110,67 @@ let exportCards = [];
 /** Thẻ đang xem trong hộp thoại Xem thử: vị trí trong `reviewRows`. */
 let reviewRows = [];
 let reviewIndex = 0;
+/** Trạng thái lúc mở trang: đang tải, tải lỗi (khung lỗi có nút Thử lại) hay đã mở xong. */
+let loading = false;
+let loaded = false;
+/** Lần lưu trước lỗi mạng: lần lưu sau đối chiếu với server trước (reconcile). */
+let unsure = false;
+/** Đang tạo bộ mới mà lỗi mạng: tên đã gửi và id các bộ đã biết lúc gửi, để nhận ra bộ đã tạo trên server. */
+let pendingDeck = null;
+/** Chữ ngắn của lần lưu lỗi gần nhất (network.js › saveProblem), hiện cạnh "Chưa lưu" tới khi lưu được. */
+let problem = '';
 
-startPage(async () => {
-  decks = await getDecks();
-  const wantedId = getParam('deck');
-  const wanted = wantedId ? decks.find((d) => d.id === wantedId) : null;
-  if (wanted) {
-    await openDeck(wanted);
-  } else {
-    openNewDeck();
+startPage(() => {
+  window.addEventListener('online', onOnline);
+  return load();
+});
+
+/** Mở trang: đọc các bộ rồi mở bộ trên ?deck= (hoặc bộ mới). Lỗi thì ẩn form, hiện khung lỗi có nút Thử lại. */
+async function load({ manual = false } = {}) {
+  if (loading || loaded) return;
+  loading = true;
+  loadState.loading('Đang tải bộ thẻ…');
+  form.inert = true;
+  form.setAttribute('aria-busy', 'true');
+  let wantedId = null;
+  try {
+    decks = await getDecks();
+    wantedId = getParam('deck');
+    const wanted = wantedId ? decks.find((d) => d.id === wantedId) : null;
+    if (wanted) await openDeck(wanted);
+    else openNewDeck();
+    loaded = true;
+  } catch (err) {
+    console.error(err);
+    form.hidden = true;
+    const button = loadState.failed(err, () => load({ manual: true }));
+    if (manual) button.focus({ preventScroll: true });
+    return;
+  } finally {
+    loading = false;
+    form.inert = false;
+    form.removeAttribute('aria-busy');
+  }
+  form.hidden = false;
+  loadState.done();
+  bindEvents();
+  if (!deck) {
     if (wantedId) showNotice('Không tìm thấy bộ thẻ này. Bạn có thể tạo một bộ mới bên dưới.');
     if (matchMedia('(pointer: fine)').matches) nameInput.focus();
   }
-  bindEvents();
-});
+}
+
+/** Có mạng lại: mở trang đang lỗi thì tự tải lại; lần lưu trước lỗi mạng thì nhắc bấm Lưu (không tự gửi). */
+function onOnline() {
+  if (!loaded) {
+    load();
+    return;
+  }
+  if (!unsure || !problem) return;
+  problem = '';
+  refresh();
+  toast('Đã có mạng lại. Bấm Lưu để lưu tiếp.');
+}
 
 // ------------------------------ Màu bìa ------------------------------
 
@@ -174,6 +228,10 @@ function openNewDeck() {
 
 function afterOpen() {
   removedIds = [];
+  // Lỗi của lần lưu trước thuộc về bộ cũ; bộ vừa mở đọc thẳng từ server nên không cần đối chiếu
+  unsure = false;
+  pendingDeck = null;
+  problem = '';
   setError(nameInput, null);
   setError(limitInput, null);
   renderDeckOptions();
@@ -214,8 +272,13 @@ function refresh() {
   if (!rows.includes(activeRow)) activeRow = rows.find(hasContent) ?? null;
   showPreview();
   const dirty = isDirty();
-  statusText.textContent = `${rows.filter(hasContent).length} thẻ${dirty ? ' · Chưa lưu' : ''}`;
+  const failed = dirty && Boolean(problem);
+  // Lần lưu trước lỗi thì ghi lỗi thay cho số thẻ, để thanh Lưu ở 375px không cao thêm một dòng
+  statusText.textContent = failed
+    ? `Chưa lưu · ${problem}`
+    : `${rows.filter(hasContent).length} thẻ${dirty ? ' · Chưa lưu' : ''}`;
   statusText.classList.toggle('is-dirty', dirty);
+  statusText.classList.toggle('is-error', failed);
 }
 
 function showPreview() {
@@ -413,11 +476,21 @@ async function onSelectDeck() {
     return;
   }
   hideNotice();
+  // Khóa ô chọn tới khi đọc xong thẻ của bộ mới chọn, để hai lần đổi bộ liền nhau không mở lẫn nhau;
+  // `opening` chặn Lưu trong lúc các dòng thẻ đang được thay
+  const unlock = lockControl(select);
+  opening = true;
+  form.setAttribute('aria-busy', 'true');
   try {
     if (target) await openDeck(target);
     else openNewDeck();
   } catch (err) {
+    select.value = deck?.id ?? ''; // không mở được thì ô chọn quay về bộ đang hiện
     showFailure(err, 'Không mở được bộ thẻ');
+  } finally {
+    opening = false;
+    form.removeAttribute('aria-busy');
+    unlock();
   }
 }
 
@@ -579,7 +652,15 @@ function applyImportedDeck(info) {
 
 async function openExport() {
   if (!deck) return;
-  exportCards = await getCards(deck.id);
+  const unlock = lockControl($('#open-export'));
+  try {
+    exportCards = await getCards(deck.id);
+  } catch (err) {
+    showFailure(err, 'Không tải được thẻ để xuất file');
+    return;
+  } finally {
+    unlock();
+  }
   $('#export-text').textContent = exportCards.length
     ? `${exportCards.length} thẻ đã lưu của bộ “${deck.name}”. Chọn định dạng:`
     : `Bộ “${deck.name}” chưa có thẻ nào đã lưu. File sẽ chỉ có thông tin bộ.`;
@@ -639,7 +720,7 @@ function addCardsToRows(picked) {
 // ------------------------------ Lưu ------------------------------
 
 async function save() {
-  if (saving) return;
+  if (saving || opening) return;
   const invalid = validate();
   if (invalid.length) {
     invalid[0].focus({ preventScroll: true });
@@ -661,13 +742,26 @@ async function save() {
     return;
   }
 
+  // Đang lưu: khóa nút Lưu và ô chọn bộ; vẫn gõ được, chỗ gõ thêm thành "Chưa lưu" cho lần sau
   saving = true;
-  saveButton.disabled = true;
+  const unlockSave = lockControl(saveButton);
+  const unlockSelect = lockControl(select);
+  saveButton.textContent = 'Đang lưu…';
+  form.setAttribute('aria-busy', 'true');
   const wasNew = !deck;
   try {
+    if (unsure) await reconcile();
     const fields = { ...deckFields(), newPerDay: Number(limitInput.value) };
-    if (!deck) deck = await createDeck(fields);
-    else if (isDeckChanged()) deck = await updateDeck(deck.id, fields);
+    if (!deck) {
+      pendingDeck = { name: fields.name, knownIds: new Set(decks.map((d) => d.id)) };
+      deck = await createDeck(fields);
+      pendingDeck = null;
+      decks = [...decks, deck];
+      showDeck(); // lỗi ở bước sau thì trang vẫn đang ở bộ vừa tạo (tiêu đề, ?deck=)
+    } else if (isDeckChanged()) {
+      deck = await updateDeck(deck.id, fields);
+      decks = decks.map((d) => (d.id === deck.id ? deck : d));
+    }
 
     for (const row of filled.filter((r) => r.id && isRowChanged(r))) {
       const card = await updateCard(row.id, fieldsOf(row));
@@ -679,25 +773,65 @@ async function save() {
       created.forEach((card, i) => {
         fresh[i].id = card.id;
         fresh[i].saved = snapshot(card);
+        // Dòng bị xóa trong lúc đang lưu: thẻ đã lên server, lần lưu sau xóa nó
+        if (!rows.includes(fresh[i])) removedIds.push(card.id);
       });
     }
     for (const id of toDelete) await deleteCard(id);
-    removedIds = [];
+    // Chỉ bỏ id vừa xóa; thẻ bị xóa trong lúc đang lưu vẫn chờ lần lưu sau
+    removedIds = removedIds.filter((id) => !toDelete.includes(id));
+    unsure = false;
+    problem = '';
 
     tidyRowsAfterSave();
-    decks = await getDecks();
-    renderDeckOptions();
-    renderHeader();
+    showDeck();
     hideNotice();
-    setDeckParam(deck.id);
-    refresh();
     toast(wasNew ? 'Đã tạo bộ thẻ' : 'Đã lưu');
   } catch (err) {
-    showFailure(err, 'Không lưu được');
+    // Lỗi mạng: không biết request cuối đã tới server chưa, lần lưu sau đối chiếu trước (reconcile)
+    if (err?.name === 'NetworkError') unsure = true;
+    problem = saveProblem(err);
+    showFailure(err, err?.name === 'NetworkError' ? 'Chưa lưu xong' : 'Không lưu được');
   } finally {
     saving = false;
-    saveButton.disabled = false;
+    saveButton.textContent = 'Lưu';
+    form.removeAttribute('aria-busy');
+    unlockSelect();
+    unlockSave();
+    refresh();
   }
+}
+
+/** Bộ đang mở vừa tạo hoặc vừa lưu: cập nhật ô chọn bộ, tiêu đề, các link và ?deck=. */
+function showDeck() {
+  renderDeckOptions();
+  renderHeader();
+  setDeckParam(deck.id);
+}
+
+/**
+ * Lần lưu trước lỗi mạng (xem network.js): đọc lại server, nhận bộ và các thẻ đã lưu mà trang chưa
+ * nhận được kết quả, để lần lưu này không tạo trùng. Lỗi mạng ở đây thì lần lưu sau đối chiếu lại.
+ */
+async function reconcile() {
+  if (!deck && pendingDeck) {
+    const latest = await getDecks();
+    deck = findCreatedDeck(latest, pendingDeck.knownIds, pendingDeck.name);
+    decks = latest;
+    pendingDeck = null;
+    if (deck) showDeck();
+  }
+  if (!deck) return;
+  const fresh = rows.filter((row) => hasContent(row) && !row.id);
+  if (!fresh.length) return;
+  // Thẻ đã gắn với một dòng, hoặc đang chờ xóa, không được ghép với dòng mới
+  const taken = new Set([...rows.map((row) => row.id).filter(Boolean), ...removedIds]);
+  const matches = matchSavedRows(fresh.map(fieldsOf), await getCards(deck.id), taken);
+  matches.forEach((card, i) => {
+    if (!card) return;
+    fresh[i].id = card.id;
+    fresh[i].saved = snapshot(card);
+  });
 }
 
 /** Kiểm tra mọi ô, báo lỗi dưới từng ô. Trả về các ô sai theo thứ tự trên trang. */

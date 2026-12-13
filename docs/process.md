@@ -16,6 +16,31 @@
 
 ---
 
+## 2026-12-13 — Trạng thái tải và lỗi mạng ở trang Tạo thẻ (BE8)
+
+- **Người làm:** kakushi.
+- **Đã xong:** nhánh `feature/create-trang-thai-mang` từ `main` sau PR #61, chỉ sửa `pages/create/` và thêm `tests/network.test.js`.
+  - Mở trang: form mờ và không dùng được, kèm dòng "Đang tải bộ thẻ…". Lỗi thì ẩn form, hiện khung lỗi "Chưa tải được bộ thẻ." có nút "Thử lại". Hết phiên thì nút là "Tải lại trang". Có mạng lại (sự kiện `online`) thì tự tải. Trước đây lỗi lúc mở trang chỉ hiện hộp lỗi của `startPage` trên một form chưa nối sự kiện, bấm Lưu thì trang tải lại kèm tham số trên URL.
+  - Lưu: nút đổi thành "Đang lưu…" và khóa cùng ô chọn bộ, form có `aria-busy`; lưu xong trả focus về nút. Đổi bộ thì khóa ô chọn và chặn Lưu tới khi đọc xong; lỗi thì ô chọn quay về bộ đang mở. Xuất file lỗi thì báo bằng toast (trước đây im lặng).
+  - Lưu lỗi: các dòng vẫn giữ trên trang. Toast "Chưa lưu xong: …" (lỗi mạng) hoặc "Không lưu được: …". Thanh Lưu ghi "Chưa lưu · Mất kết nối" hoặc "Chưa lưu · Hết phiên đăng nhập" màu đỏ, thay cho số thẻ để thanh ở 375px không cao thêm. Có mạng lại thì nhắc bấm Lưu, không tự gửi.
+  - **Không tạo trùng khi lưu lại sau lỗi mạng.** Lỗi mạng thì không biết request cuối đã tới server chưa, mà `createDeck` và `createCards` gọi lại sẽ tạo id mới. Lần lưu sau đọc lại server trước, nhận bộ mới theo tên và id các bộ đã biết lúc gửi (`findCreatedDeck`), nhận thẻ theo đủ 4 trường (`matchSavedRows`), trong `pages/create/network.js`. Sửa bộ, sửa thẻ, xóa thẻ gọi lại vốn an toàn.
+  - Sửa thêm: thẻ bị xóa trong lúc đang lưu không còn bị quên (trước đây `removedIds = []` xóa cả id mới thêm); lưu xong không đọc lại danh sách bộ nữa mà cập nhật tại chỗ, nên mạng rớt sau khi đã lưu không còn báo nhầm "Không lưu được".
+- **Kiểm tra:**
+  - `npm test`: **227 pass, 0 fail, 0 skip** (Node 22.19, có PostgreSQL), thêm 9 test cho `network.js`.
+  - Server Node chạy code nhánh này, PostgreSQL 16 tạm trong Docker, phiên thử tạo bằng `signSession`. Mất mạng giả lập bằng cách cắt kết nối `/api` ở server hoặc thay `fetch` trong trang. Đã thử:
+    - Mở trang khi mất mạng thì có khung lỗi, không có hộp lỗi của `startPage`. "Thử lại" khi vẫn mất mạng thì focus về nút. Có mạng lại thì tự tải và focus ô Tên bộ.
+    - Mạng chậm 1,5 giây: nút "Đang lưu…" bị khóa, bấm Lưu và Ctrl+Enter thêm vẫn chỉ 1 `PUT /api/decks` và 1 `POST /api/cards/batch`.
+    - Lưu khi mất mạng rồi có mạng lại: không trùng thẻ.
+    - Server đã nhận `POST /api/cards/batch` mà trình duyệt mất phản hồi: lần lưu sau chỉ `GET /api/cards`, server vẫn 5 thẻ.
+    - Mất phản hồi đúng lúc tạo bộ: lần lưu sau nhận đúng bộ đó, server có 1 bộ, 2 thẻ.
+    - Đổi bộ và Xuất file khi mất mạng; hết phiên khi đang lưu.
+    - 375px không cuộn ngang. Chế độ khách `?reset`, `?seed` không gọi `/api`, lưu được, Console không lỗi.
+- **Tiếp theo:**
+  - Leader review PR.
+  - Leader thêm `network.js` vào danh sách module của `pages/create/` trong [architecture.md](architecture.md).
+  - `create.js` lên 811 dòng, việc tách file vẫn chờ C11.
+  - Daika làm BE8 cho Album.
+
 ## 2026-12-13 — Tunnel, backup và diễn tập khôi phục (BE9)
 
 - **Người làm:** kakushi.
