@@ -46,6 +46,8 @@ export async function updateItem(client, collection, item, userId) {
 export async function putItem(client, collection, item, userId, expected) {
   await checkParent(client, collection, item, userId);
   const current = await readItem(client, collection, item.id, userId);
+  // Có phiên bản là yêu cầu sửa. Không tạo lại bản ghi đã bị xóa ở máy khác.
+  if (!current && expected !== undefined) throw notFound();
   if (!current) return insertItem(client, collection, item, userId);
   if (collection === 'reviewLogs') return current;
   if (expected !== undefined && current.updatedAt !== expected) throw conflict();
