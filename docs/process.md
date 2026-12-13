@@ -19,7 +19,7 @@
 ## 2026-12-13 — Tách `create.js` thành module (C11)
 
 - **Người làm:** kakushi.
-- **Đã xong:** nhánh `feature/create-tach-file` từ `main` (sau PR #64), chỉ sửa `pages/create/`, thêm `tests/deck-form.test.js`.
+- **Đã xong:** PR #65, nhánh `feature/create-tach-file` từ `main` (sau PR #64), chỉ sửa `pages/create/`, thêm `tests/deck-form.test.js`.
   - `create.js` từ 880 dòng còn 331 dòng: mở trang, mở bộ, nối các phần với nhau và gắn sự kiện của form. Chú thích đầu file liệt kê module nào lo phần nào.
   - 5 module mới. Mỗi module là một hàm `create…()` giống `ai.js`: nhận callback, tự gắn sự kiện bên trong phần của mình; nút mở hộp thoại vẫn gắn ở `create.js`.
     - `deck-form.js`: ô chọn bộ, tiêu đề và link của bộ, `?deck=`, các ô tên / số thẻ mới / mô tả, màu bìa (C8), chiều học (C10), kiểm tra tên và số thẻ mới. `nextDeckColor()` được export để test.
