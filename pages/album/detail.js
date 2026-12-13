@@ -8,13 +8,14 @@ import {
   deleteDeck,
   getCards,
   getDeck,
-  getDeckOverview,
+  getReviewLogs,
   resetCard,
   updateCard,
   updateDeck,
 } from '../../core/repo.js';
 import { DECK_DIRECTIONS, ValidationError } from '../../core/models.js';
-import { STATE_LABELS, describeDue } from '../../core/queue.js';
+import { dayStart } from '../../core/date.js';
+import { STATE_LABELS, countDue, describeDue, newCardsLeft } from '../../core/queue.js';
 import { routes } from '../../core/routes.js';
 import { $, h } from '../../core/dom.js';
 import { plainFurigana } from '../../core/furigana.js';
@@ -37,10 +38,9 @@ const SORTS = {
 
 const directionLabels = { 'ja-vi': 'Nhật → Việt', 'vi-ja': 'Việt → Nhật' };
 
-const view = { deck: null, cards: [], filter: 'all', sort: 'created', query: '' };
+const view = { deck: null, cards: [], logs: [], filter: 'all', sort: 'created', query: '' };
 
 export async function showDeckDetail(deckId) {
-  $('#detail-view').hidden = false;
   const deck = await getDeck(deckId);
 
   // A8: id sai hoặc bộ đã bị xóa
@@ -56,24 +56,30 @@ export async function showDeckDetail(deckId) {
     return;
   }
 
-  view.deck = deck;
-  view.cards = await getCards(deckId);
+  // Chỉ dựng trang và gắn sự kiện khi đã đọc đủ dữ liệu, kể cả sau khi thử lại.
+  const [cards, logs] = await Promise.all([
+    getCards(deckId),
+    getReviewLogs({ deckId, from: dayStart() }),
+  ]);
+  Object.assign(view, { deck, cards, logs });
   document.title = `${deck.name} · Album · Nhớ Lâu`;
   $('#deck-direction-options').replaceChildren(...DECK_DIRECTIONS.map((direction) =>
     h('label', { class: 'album-direction-option' },
       h('input', { type: 'radio', name: 'direction', value: direction }), directionLabels[direction]),
   ));
   setupToolbar();
-  await renderHeader();
+  renderHeader();
   renderCards();
 }
 
 // ============================ Đầu trang (A2, A5) ============================
 
-async function renderHeader() {
-  const { deck, cards } = view;
-  const overview = (await getDeckOverview()).find((item) => item.deck.id === deck.id);
-  const due = overview?.due ?? { new: 0, learning: 0, review: 0 };
+function renderHeader() {
+  // Sửa, xóa và học lại trong Album đều giữ lịch sử ôn. Dùng kết quả vừa lưu
+  // để cập nhật bộ đếm, tránh tải lại tất cả bộ và thẻ sau mỗi lần ghi.
+  const { deck, cards, logs } = view;
+  const now = Date.now();
+  const due = countDue(cards, { now, newLeft: newCardsLeft(deck, logs, now) });
   const hasCards = cards.length > 0;
 
   // Bọc trong h() để các phần `điều kiện && …` bằng false bị bỏ qua (replaceChildren sẽ in ra chữ "false")
@@ -118,7 +124,8 @@ async function editDeck() {
   if (!saved) return;
   view.deck = saved;
   document.title = `${saved.name} · Album · Nhớ Lâu`;
-  await renderHeader();
+  renderHeader();
+  $('.album-actions button').focus();
   toast('Đã lưu bộ thẻ');
 }
 
@@ -128,9 +135,9 @@ async function removeDeck() {
     title: `Xóa bộ thẻ “${deck.name}”?`,
     text: `Toàn bộ ${cards.length} thẻ trong bộ sẽ bị xóa. Lịch sử ôn vẫn được giữ.`,
     okLabel: 'Xóa bộ',
+    action: () => deleteDeck(deck.id),
   });
   if (!ok) return;
-  await deleteDeck(deck.id);
   location.href = routes.album();
 }
 
@@ -230,24 +237,26 @@ async function removeCard(card) {
     title: 'Xóa thẻ này?',
     text: `“${preview(plainFurigana(card.term))}” sẽ bị xóa khỏi bộ. Lịch sử ôn vẫn được giữ.`,
     okLabel: 'Xóa thẻ',
+    action: () => deleteCard(card.id),
   });
   if (!ok) return;
-  await deleteCard(card.id);
   view.cards = view.cards.filter((c) => c.id !== card.id);
   renderCards();
-  await renderHeader();
+  renderHeader();
   toast('Đã xóa thẻ');
 }
 
 async function restartCard(card) {
-  const ok = await confirmAction({
+  const saved = await confirmAction({
     title: 'Học lại thẻ này từ đầu?',
     text: `“${preview(plainFurigana(card.term))}” sẽ về trạng thái Mới, mất tiến độ ôn hiện tại.`,
     okLabel: 'Học lại từ đầu',
+    pending: 'Đang đặt lại…',
+    action: () => resetCard(card.id),
   });
-  if (!ok) return;
-  replaceCard(await resetCard(card.id));
-  await renderHeader();
+  if (!saved) return;
+  replaceCard(saved);
+  renderHeader();
   toast('Thẻ đã về trạng thái Mới');
 }
 

@@ -16,6 +16,13 @@
 
 ---
 
+## 2026-12-13 — Trạng thái tải và lỗi mạng ở Album (BE8)
+
+- **Người làm:** Daika (Banana).
+- **Đã xong:** nhánh `feature/album-be8`. Lưới bộ và trang chi tiết có trạng thái tải, báo lỗi và nút thử lại. Khi sửa, xóa hoặc học lại từ đầu, hộp thoại khóa thao tác và báo tiến độ. Lỗi mạng khi sửa vẫn giữ nội dung đang nhập.
+- **Quyết định:** khi phiên hết hạn, dữ liệu xung đột, bản ghi đã mất hoặc chưa rõ kết quả xóa / học lại, yêu cầu tải lại trang trước khi ghi tiếp. Sau khi lưu thành công, dùng `countDue` và `newCardsLeft` với thẻ và lịch sử ôn đã tải để cập nhật số đếm ngay trên trang.
+- **Kiểm tra:** `REQUIRE_TEST_POSTGRES=1 npm test` trên Node 24.22.1 và PostgreSQL 16.16 trong Docker đạt 218/218, không bỏ qua. Chromium 1440px và 375px với Express và DB tạm đã thử mạng chậm, mất mạng, mất phản hồi sau khi ghi, 401/404/409/503, Ctrl+Enter và Esc liên tiếp. Chế độ khách chạy được với `?seed` và `?reset` ở cả 1440px, 375px và 320px. Ảnh trong `pages/album/screenshots/be8-*`.
+- **Tiếp theo:** Leader review phần Album. Nếu `/api/me` lỗi ngay lần mở đầu, Album thử lại được nhưng bảng tài khoản chung vẫn báo “Chưa kiểm tra được đăng nhập” đến khi tải lại trang. Leader xem thêm ở `core/account.js`.
 ## 2026-12-13 — Trạng thái tải và lỗi mạng ở trang Tạo thẻ (BE8)
 
 - **Người làm:** kakushi.
