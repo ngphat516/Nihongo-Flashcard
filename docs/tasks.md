@@ -6,10 +6,9 @@ Trạng thái hiện tại: còn việc gì, ai làm. Đã làm gì, khi nào th
 
 | Mã | Việc | Ai | Cần trước | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
-| C11 | Tách `create.js` | kakushi | — | Nếu kịp | Để sau |
 | L3 | Review & merge | Leader | — | Bắt buộc | Làm liên tục |
 
-**Sẵn sàng nộp:** đợt 3 (S11, A10, C4, C5, C7, C10) và L13 đã xong; L5 đã kiểm thử và dọn code ngày 2026-11-20. Hai lỗi nhỏ ở trang Học S12, S13 đã sửa và kiểm tra. C11 để sau (Leader chốt ngày 2026-11-20). **Đợt đang làm:** backend và AI tạo thẻ từ PDF; GĐ0 đã chốt ngày 2026-11-25, server và database đã có code (PR #36, #37), mọi việc backend và AI (kể cả L16, L17 và việc đã xong) ở một bảng: [Bảng việc backend và AI](#bảng-việc-backend-và-ai).
+**Sẵn sàng nộp:** đợt 3 (S11, A10, C4, C5, C7, C10) và L13 đã xong; L5 đã kiểm thử và dọn code ngày 2026-11-20. Hai lỗi nhỏ ở trang Học S12, S13 đã sửa và kiểm tra. C11 (Leader cho để sau ngày 2026-11-20) đã xong ngày 2026-12-13. **Đợt đang làm:** backend và AI tạo thẻ từ PDF; GĐ0 đã chốt ngày 2026-11-25, server và database đã có code (PR #36, #37), mọi việc backend và AI (kể cả L16, L17 và việc đã xong) ở một bảng: [Bảng việc backend và AI](#bảng-việc-backend-và-ai).
 
 Bắt đầu một việc thì đổi Trạng thái thành **Đang làm** trong PR đầu tiên; xong thì đổi thành **Xong** và chuyển dòng đó xuống phần [Đã xong](#đã-xong). Riêng [bảng việc backend và AI](#bảng-việc-backend-và-ai) giữ cả việc đã xong trong cùng bảng, chỉ đổi Trạng thái thành **Xong** kèm số PR.
 
@@ -119,11 +118,6 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 ---
 
 ## Chi tiết việc đang mở
-
-### C11 · Tách create.js · kakushi · `pages/create/`
-
-- **Làm gì:** `create.js` dài khoảng 750 dòng, quy ước ([conventions.md](conventions.md#code) mục Chia file) là quá khoảng 300 dòng thì tách module trong cùng folder. Tách theo phần (VD form bộ thẻ, xuất/nhập, dán nhiều thẻ) sao cho `create.js` chỉ còn là điểm vào.
-- **Xong khi:** không đổi hành vi; `npm test` xanh; chạy thử lại C1–C10 ở 1440px và 375px, Console không lỗi.
 
 ### L3 · Review & merge · Leader
 
@@ -268,7 +262,7 @@ Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại
 </details>
 
 <details>
-<summary><b>Tạo thẻ: `pages/create/` (kakushi)</b> — C1, C2, C3, C4, C5, C6, C7, C8, C9, C10</summary>
+<summary><b>Tạo thẻ: `pages/create/` (kakushi)</b> — C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11</summary>
 
 | Mã | Việc cần làm | Mô tả / tiêu chí xong | Hàm core | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
@@ -282,6 +276,7 @@ Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại
 | C8 | Chọn màu bìa | Trong form tạo bộ: 6 ô màu (radio, có tên màu cho trình đọc màn hình), chọn sẵn màu kế tiếp: màu sau màu của bộ cuối trong `getDecks()`, theo thứ tự `DECK_COLORS` ([design.md](design.md#màu-bìa-bộ-thẻ)). Dùng `color-picker`. Cần L6, L14 | `createDeck({ color })` | Nên có | Xong |
 | C9 | Ô nhập thẻ tiếng Nhật | Cần L6. Mỗi dòng thẻ có 4 ô: Từ, Nghĩa, Cách đọc, Ví dụ, và nút xóa. Ô Từ và ô Ví dụ gắn `lang="ja"`, có gợi ý cú pháp `約束[やくそく]`, `日本語[にほんご]勉強[べんきょう]` (mỗi từ kanji một cặp ngoặc). Lưu bằng `createCards()` / `updateCard()` với `{ term, meaning, reading, example }`; kiểm tra "đã sửa chưa" so cả 4 ô. Báo lỗi "Nhập từ." / "Nhập nghĩa.". So trùng bằng `plainFurigana(term)`, không phân biệt hoa thường. Tab ở ô Ví dụ của dòng cuối thì thêm dòng mới. **Xong khi:** lưu được thẻ đủ 4 ô, thẻ chỉ có từ + nghĩa, thẻ chỉ có kana; sửa thẻ cũ không mất tiến độ | `createCards()`, `updateCard()`, `plainFurigana()` | Bắt buộc | Xong |
 | C10 | Chiều học khi tạo bộ | Trong form bộ thẻ, cạnh ô chọn màu (C8), cho chọn chiều học, mặc định Nhật → Việt. Mở bộ cũ thì chọn sẵn `deck.direction`, lưu khi đổi | `createDeck()`, `updateDeck()`, `DECK_DIRECTIONS` | Nếu kịp | Xong |
+| C11 | Tách `create.js` | `create.js` dài khoảng 750 dòng, quy ước ([conventions.md](conventions.md#code) mục Chia file) là quá khoảng 300 dòng thì tách module trong cùng folder. Tách theo phần (VD form bộ thẻ, xuất/nhập, dán nhiều thẻ) sao cho `create.js` chỉ còn là điểm vào. **Xong khi:** không đổi hành vi; `npm test` xanh; chạy thử lại C1–C10 ở 1440px và 375px, Console không lỗi | — | Nếu kịp | Xong |
 
 </details>
 
