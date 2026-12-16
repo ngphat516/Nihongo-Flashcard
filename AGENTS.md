@@ -20,7 +20,7 @@ App web học tiếng Nhật bằng flashcard, lịch ôn theo SM-2 kiểu Anki.
 
 ## Luật cứng
 
-- **Phạm vi:** mỗi task chỉ sửa trong `pages/<trang>/` của task đó. Phần chung (`core/`, `styles/`, `dev/`, cột điều hướng trong 4 file HTML, product/design/architecture/conventions) thuộc Leader: chỉ sửa khi task là của Leader hoặc người dùng yêu cầu rõ.
+- **Phạm vi:** mỗi task chỉ sửa trong `pages/<trang>/` của task đó. Phần chung (`core/`, `styles/`, `dev/`, cột điều hướng trong 4 file HTML, product/design/architecture/conventions) thuộc Tiến Phát: chỉ sửa khi task là của Tiến Phát hoặc người dùng yêu cầu rõ.
 - **Dữ liệu:** trang đọc/ghi qua `core/repo.js`; `storage.js` và `seed.js` chỉ `core/` dùng.
 - **XSS:** đưa dữ liệu người dùng vào trang bằng `h()` hoặc `textContent`.
 - **Đường dẫn:** luôn tương đối; link giữa trang dùng `routes`.

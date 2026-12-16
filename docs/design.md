@@ -63,7 +63,7 @@ Chuẩn WCAG AA: chữ đạt ít nhất 4.5:1, viền và icon đạt ít nhấ
 | `--text-2` trên mọi nền pastel | ≥ 6.9:1 |
 | `--deck-<màu>-ink` trên nền pastel cùng màu | ≥ 5.1:1 |
 
-Bảng màu được sinh từ màu gốc `#5b8c32` bằng công cụ sinh bảng màu của Leader (skill `ui-color-palette`):
+Bảng màu được sinh từ màu gốc `#5b8c32` bằng công cụ sinh bảng màu của Tiến Phát (skill `ui-color-palette`):
 - Thang xanh cùng sắc 92° (vàng-lục, như matcha).
 - Bộ xám có chút ánh xanh của màu chính.
 

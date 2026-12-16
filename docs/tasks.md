@@ -6,9 +6,9 @@ Trạng thái hiện tại: còn việc gì, ai làm. Đã làm gì, khi nào th
 
 | Mã | Việc | Ai | Cần trước | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
-| L3 | Review & merge | Leader | — | Bắt buộc | Làm liên tục |
+| L3 | Review & merge | Tiến Phát | — | Bắt buộc | Làm liên tục |
 
-**Sẵn sàng nộp:** đợt 3 (S11, A10, C4, C5, C7, C10) và L13 đã xong; L5 đã kiểm thử và dọn code ngày 2026-11-20. Hai lỗi nhỏ ở trang Học S12, S13 đã sửa và kiểm tra. C11 (Leader cho để sau ngày 2026-11-20) đã xong ngày 2026-12-13. **Đợt đang làm:** backend và AI tạo thẻ từ PDF; GĐ0 đã chốt ngày 2026-11-25, server và database đã có code (PR #36, #37), mọi việc backend và AI (kể cả L16, L17 và việc đã xong) ở một bảng: [Bảng việc backend và AI](#bảng-việc-backend-và-ai).
+**Sẵn sàng nộp:** đợt 3 (S11, A10, C4, C5, C7, C10) và L13 đã xong; L5 đã kiểm thử và dọn code ngày 2026-11-20. Hai lỗi nhỏ ở trang Học S12, S13 đã sửa và kiểm tra. C11 (Tiến Phát cho để sau ngày 2026-11-20) đã xong ngày 2026-12-13. **Đợt đang làm:** backend và AI tạo thẻ từ PDF; GĐ0 đã chốt ngày 2026-11-25, server và database đã có code (PR #36, #37), mọi việc backend và AI (kể cả L16, L17 và việc đã xong) ở một bảng: [Bảng việc backend và AI](#bảng-việc-backend-và-ai).
 
 Bắt đầu một việc thì đổi Trạng thái thành **Đang làm** trong PR đầu tiên; xong thì đổi thành **Xong** và chuyển dòng đó xuống phần [Đã xong](#đã-xong). Riêng [bảng việc backend và AI](#bảng-việc-backend-và-ai) giữ cả việc đã xong trong cùng bảng, chỉ đổi Trạng thái thành **Xong** kèm số PR.
 
@@ -23,25 +23,25 @@ GĐ0 (1 buổi cả nhóm)
   └─ Chốt Hợp đồng chung (mục 2), chọn Express, chốt 3 điểm còn mở (chế độ khách, hạn nộp, vị trí nút AI) · GĐ0 ✓
 
 GĐ1 (chạy song song 4 người, không ai chờ ai)
-  ├─ kakushi : Hạ tầng Docker Compose + Dockerfile + .env.example + .gitignore (BE1 phần khung) · BE1 ✓
-  ├─ Daika   : db/migrations/001_init.sql + db/migrate.js + server/db/pool.js · BE12 ✓
-  ├─ At      : server/index.js (Express + allowlist + error handler + GET /api/health) + bộ khung test 2 user · BE13 ✓
+  ├─ Thuận Phát : Hạ tầng Docker Compose + Dockerfile + .env.example + .gitignore (BE1 phần khung) · BE1 ✓
+  ├─ Tấn Phát   : db/migrations/001_init.sql + db/migrate.js + server/db/pool.js · BE12 ✓
+  ├─ Trọng Phát      : server/index.js (Express + allowlist + error handler + GET /api/health) + bộ khung test 2 user · BE13 ✓
   └─ Tiến Phát: L16 (bỏ jlpt trong core/) + bật GitHub Secret scanning & Push protection · L16 ✓, L17 ✓
 
 GĐ2 (Server lõi chạy song song bằng auth giả X-Dev-User)
-  ├─ Daika   : Google OAuth + JWT cookie + requireAuth (thay X-Dev-User khi prod) + POST /api/auth/* & GET /api/me · BE2 ✓
-  ├─ At      : CRUD /api/:c + batch/delete + filter (?deckId, ?from, ?to) + /api/reviews & undo + test 2 user · BE3 ✓ BE10 ✓ BE4 ✓
-  ├─ kakushi : server/ai/* + 002_ai_usage.sql + POST /api/ai/cards (test với AI_MOCK=1) + tách chữ pdf.js · AI3 ✓, AI4 ✓, AI1 ✓
+  ├─ Tấn Phát   : Google OAuth + JWT cookie + requireAuth (thay X-Dev-User khi prod) + POST /api/auth/* & GET /api/me · BE2 ✓
+  ├─ Trọng Phát      : CRUD /api/:c + batch/delete + filter (?deckId, ?from, ?to) + /api/reviews & undo + test 2 user · BE3 ✓ BE10 ✓ BE4 ✓
+  ├─ Thuận Phát : server/ai/* + 002_ai_usage.sql + POST /api/ai/cards (test với AI_MOCK=1) + tách chữ pdf.js · AI3 ✓, AI4 ✓, AI1 ✓
   └─ Tiến Phát: core/storage.js 2 chế độ + nối core/repo.js + khóa dev.js khi đã đăng nhập · BE5 ✓
 
 GĐ3 (Ghép nối & Deploy thử nghiệm)
   ├─ Tiến Phát: Nút đăng nhập/xuất ở 4 trang HTML + CSS + luồng đưa dữ liệu khách lên tài khoản · BE6 ✓, BE7 ✓
-  ├─ kakushi : Deploy Cloudflare Tunnel + bypass cache /api/* + cron pg_dump & test restore · BE9 ✓
-  └─ At + Daika: Hoàn tất test tích hợp 2 user trên DB thật + rà soát lỗi 409 / idempotency · BE14 ✓
+  ├─ Thuận Phát : Deploy Cloudflare Tunnel + bypass cache /api/* + cron pg_dump & test restore · BE9 ✓
+  └─ Trọng Phát + Tấn Phát: Hoàn tất test tích hợp 2 user trên DB thật + rà soát lỗi 409 / idempotency · BE14 ✓
 
 GĐ4 (Hoàn thiện UI & Kiểm thử bảo mật cuối)
-  ├─ Cả 4 người: Trạng thái loading / lỗi mạng / khóa nút Lưu ở từng trang (Tiến Phát: Home, Daika: Album, kakushi: Create, At: Study) · BE8 ✓
-  ├─ kakushi : Giao diện xem trước AI + thêm vào bộ (sau khi chốt vị trí UI với Leader) · AI2 ✓
+  ├─ Cả 4 người: Trạng thái loading / lỗi mạng / khóa nút Lưu ở từng trang (Tiến Phát: Home, Tấn Phát: Album, Thuận Phát: Create, Trọng Phát: Study) · BE8 ✓
+  ├─ Thuận Phát : Giao diện xem trước AI + thêm vào bộ (sau khi chốt vị trí UI với Tiến Phát) · AI2 ✓
   └─ Tiến Phát: Chạy toàn bộ checklist Bảo mật (docs/backend.md) trên domain thật qua Cloudflare Tunnel · BE11 ✓
 ```
 
@@ -49,46 +49,46 @@ GĐ4 (Hoàn thiện UI & Kiểm thử bảo mật cuối)
 
 | Vai trò | Phụ trách | Phạm vi thư mục / file chính | Đầu ra cốt lõi |
 |---|---|---|---|
-| **Daika** | **Database + JWT / Google OAuth** | `db/migrations/001_init.sql`, `db/migrate.js`, `server/db/pool.js`, `server/auth/` | Schema 4 bảng + migration, connection pool + helper transaction, middleware auth (`req.user.id`), Google OAuth + JWT cookie + rate-limit |
-| **At** | **Thiết kế & triển khai API** | `server/index.js`, `server/routes/`, `server/db/mapper.js`, `tests/api/*.test.js` | Khung Express (`createApp()`), static allowlist, bảo mật HTTP, toàn bộ CRUD + filter + transaction routes, test tích hợp 2 user |
-| **Tiến Phát (Leader)** | **Nối Frontend + Quản lý** | `core/models.js`, `core/migrate.js`, `core/storage.js`, `core/repo.js`, `dev/dev.js`, 4 file `index.html`, `styles/`, `pages/*/` | `L16` bỏ `jlpt`, `storage.js` 2 chế độ (khách/đăng nhập), nút đăng nhập/đăng xuất, đồng bộ dữ liệu khách, trạng thái mạng/loading, review PR & kiểm thử bảo mật cuối |
-| **kakushi** | **AI tạo thẻ từ PDF + Deploy / Hạ tầng** | `Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`, `db/migrations/002_ai_usage.sql`, `server/ai/`, `server/routes/ai.js`, UI tách PDF & xem trước AI | Docker Compose (`app`, `db`, `tunnel`), Cloudflare Tunnel + backup `pg_dump`, `pdf.js` client, `/api/ai/cards` + Gemini Flash + `AI_MOCK=1` + hạn mức `ai_usage` + UI xem trước |
+| **Tấn Phát** | **Database + JWT / Google OAuth** | `db/migrations/001_init.sql`, `db/migrate.js`, `server/db/pool.js`, `server/auth/` | Schema 4 bảng + migration, connection pool + helper transaction, middleware auth (`req.user.id`), Google OAuth + JWT cookie + rate-limit |
+| **Trọng Phát** | **Thiết kế & triển khai API** | `server/index.js`, `server/routes/`, `server/db/mapper.js`, `tests/api/*.test.js` | Khung Express (`createApp()`), static allowlist, bảo mật HTTP, toàn bộ CRUD + filter + transaction routes, test tích hợp 2 user |
+| **Tiến Phát** | **Nối Frontend + Quản lý** | `core/models.js`, `core/migrate.js`, `core/storage.js`, `core/repo.js`, `dev/dev.js`, 4 file `index.html`, `styles/`, `pages/*/` | `L16` bỏ `jlpt`, `storage.js` 2 chế độ (khách/đăng nhập), nút đăng nhập/đăng xuất, đồng bộ dữ liệu khách, trạng thái mạng/loading, review PR & kiểm thử bảo mật cuối |
+| **Thuận Phát** | **AI tạo thẻ từ PDF + Deploy / Hạ tầng** | `Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`, `db/migrations/002_ai_usage.sql`, `server/ai/`, `server/routes/ai.js`, UI tách PDF & xem trước AI | Docker Compose (`app`, `db`, `tunnel`), Cloudflare Tunnel + backup `pg_dump`, `pdf.js` client, `/api/ai/cards` + Gemini Flash + `AI_MOCK=1` + hạn mức `ai_usage` + UI xem trước |
 
 ### Bảng việc backend và AI
 
-Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, xếp theo giai đoạn (GĐ). Đặc tả: [4.1 Daika](backend-trien-khai.md#41-daika--database--jwt--google-oauth) · [4.2 At](backend-trien-khai.md#42-at--thiết-kế--triển-khai-api) · [4.3 Leader](backend-trien-khai.md#43-tiến-phát-leader--nối-frontend--quản-lý) · [4.4 kakushi](backend-trien-khai.md#44-kakushi--ai-tạo-thẻ-từ-pdf--deploy--hạ-tầng).
+Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, xếp theo giai đoạn (GĐ). Đặc tả: [4.1 Tấn Phát](backend-trien-khai.md#41-tấn-phát--database--jwt--google-oauth) · [4.2 Trọng Phát](backend-trien-khai.md#42-trọng-phát--thiết-kế--triển-khai-api) · [4.3 Tiến Phát](backend-trien-khai.md#43-tiến-phát--nối-frontend--quản-lý) · [4.4 Thuận Phát](backend-trien-khai.md#44-thuận-phát--ai-tạo-thẻ-từ-pdf--deploy--hạ-tầng).
 
 | Mã | Việc | Ai | GĐ | Cần trước | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|---|
 | GĐ0 | Chốt chia việc 4 vai và [hợp đồng chung](backend-trien-khai.md#2-hợp-đồng-chung-shared-contract--chốt-ở-buổi-gđ0) | Cả nhóm | 0 | — | Bắt buộc | **Xong** (2026-11-25) |
-| BE12 | `001_init.sql`, `db/migrate.js`, `server/db/pool.js` | Daika | 1 | GĐ0 | Bắt buộc | **Xong** (PR #36) |
-| BE13 | Khung Express 5, file tĩnh theo danh sách cho phép, header, error handler, health, khung test 2 user | At | 1 | GĐ0 | Bắt buộc | **Xong** (PR #37) |
-| BE1 | `Dockerfile` (`node:24-alpine`), `docker-compose.yml` (`db`, migration, `app`, `tunnel` ở profile `prod`), `.env.example`, tạo role `nholau_app` + cấp quyền | kakushi | 1 | — | Bắt buộc | **Xong** (PR #59). `docker compose up` chạy `db`, `migrate` (`db/prepare.js`), `app`; mật khẩu quản trị ở `.env.db` |
-| L17 | Bật Secret scanning + Push protection | Leader | 1 | — | Bắt buộc | **Xong** (2026-11-26) |
-| L16 | Bỏ `jlpt` | Leader | 1 | — | Bắt buộc | **Xong** (2026-11-26, PR #44) |
-| BE2 | Google OAuth, JWT cookie, `requireAuth` + `X-Dev-User`, `/api/auth/*`, `GET /api/me`, rate limit | Daika | 2 | BE12 | Bắt buộc | **Xong** phía server (PR #36). Nút đăng nhập ở trình duyệt là BE6 |
-| BE3 | CRUD, batch, xóa, `DELETE /api/me/data` | At | 2 | BE12, BE13 | Bắt buộc | **Xong** (PR #37) |
-| BE10 | Lọc `?deckId=`, `?from=&to=` | At | 2 | BE3 | Nên có | **Xong** (PR #37) |
-| BE4 | `/api/reviews`, hoàn tác, xóa bộ (transaction) | At | 2 | BE3 | Bắt buộc | **Xong** (PR #37) |
-| BE5 | `storage.js` 2 chế độ (có `expectedUpdatedAt`), nối `repo.js`, khóa `dev.js` khi đã đăng nhập | Leader | 2 | L16 | Bắt buộc | **Xong** (2026-11-26, PR #45) |
-| AI1 | Tách chữ PDF bằng pdf.js | kakushi | 2 | — | Nên có | **Xong** (PR #58) |
-| AI3 | `server/ai/*`, `POST /api/ai/cards`, `AI_MOCK=1` | kakushi | 2 | BE13 | Nên có | **Xong** (PR #58) |
-| AI4 | `002_ai_usage.sql`, hạn mức, 20k ký tự, `429` | kakushi | 2 | AI3, BE2 | Nên có | **Xong** (PR #58) |
-| BE14 | Test 2 user trên DB thật, rà `409` / idempotency | At + Daika | 3 | BE3, BE4, BE1 | Bắt buộc | **Xong** (PR #66, 2026-12-13; kiểm chứng GitHub Actions & fix `EBUSY` Windows từ PR #67 của At). 233/233 test trên PostgreSQL 16 của Docker Compose BE1 |
-| BE6 | Nút đăng nhập/đăng xuất ở 4 trang | Leader | 3 | BE5 | Bắt buộc | **Xong** (PR #50). Đã đăng nhập/đăng xuất Google thật trên `localhost:3000` (2026-11-29) và domain thật ở 1440px, 375px (2026-12-13) |
-| BE7 | Đưa dữ liệu khách lên tài khoản | Leader | 3 | BE5, BE6 | Nên có | **Xong** (PR #51). Đã thử bằng nút Google thật trên domain thật (2026-12-13): bấm "Không" giữ dữ liệu trên máy, "Đưa lên" đủ 3 bộ / 42 thẻ / 268 lượt ôn rồi xóa khỏi máy |
-| BE9 | Cloudflare Tunnel, bỏ cache `/api/*`, cron `pg_dump`, thử khôi phục | kakushi | 3 | BE1 | Bắt buộc | **Xong** (PR #61, 2026-12-13). Tunnel ra `https://nholau.tramdungcamxuc.net.vn`; `/api/*` không bị cache (server gửi `no-store`, Cache Rule *Bypass cache* đã bật); service `backup` và đã diễn tập khôi phục; `.env` bản thật đã có `GOOGLE_CLIENT_ID` |
-| BE8 | Trạng thái tải / lỗi mạng ở trang của mình | Mỗi người: Leader (Trang chủ), Daika (Album), kakushi (Tạo thẻ), At (Học) | 4 | BE5 | Bắt buộc | **Xong 4/4 trang:** Học (PR #47), Trang chủ (PR #52), Tạo thẻ (PR #62), Album (PR #63) |
-| AI2 | Giao diện xem trước AI + thêm vào bộ (vị trí chốt sau AI3, AI4) | kakushi | 4 | AI1, AI4 | Nên có | **Xong** (PR #58): nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" |
-| BE11 | Kiểm thử bảo mật cuối trên domain thật | Leader | 4 | BE1–BE10, BE14 | Bắt buộc | **Xong** (2026-12-13): 32/32 kiểm tra bảo mật trực tiếp trên `https://nholau.tramdungcamxuc.net.vn` qua hết, `npm audit` 0 lỗ hổng, báo cáo ở [process.md](process.md) |
+| BE12 | `001_init.sql`, `db/migrate.js`, `server/db/pool.js` | Tấn Phát | 1 | GĐ0 | Bắt buộc | **Xong** (PR #36) |
+| BE13 | Khung Express 5, file tĩnh theo danh sách cho phép, header, error handler, health, khung test 2 user | Trọng Phát | 1 | GĐ0 | Bắt buộc | **Xong** (PR #37) |
+| BE1 | `Dockerfile` (`node:24-alpine`), `docker-compose.yml` (`db`, migration, `app`, `tunnel` ở profile `prod`), `.env.example`, tạo role `nholau_app` + cấp quyền | Thuận Phát | 1 | — | Bắt buộc | **Xong** (PR #59). `docker compose up` chạy `db`, `migrate` (`db/prepare.js`), `app`; mật khẩu quản trị ở `.env.db` |
+| L17 | Bật Secret scanning + Push protection | Tiến Phát | 1 | — | Bắt buộc | **Xong** (2026-11-26) |
+| L16 | Bỏ `jlpt` | Tiến Phát | 1 | — | Bắt buộc | **Xong** (2026-11-26, PR #44) |
+| BE2 | Google OAuth, JWT cookie, `requireAuth` + `X-Dev-User`, `/api/auth/*`, `GET /api/me`, rate limit | Tấn Phát | 2 | BE12 | Bắt buộc | **Xong** phía server (PR #36). Nút đăng nhập ở trình duyệt là BE6 |
+| BE3 | CRUD, batch, xóa, `DELETE /api/me/data` | Trọng Phát | 2 | BE12, BE13 | Bắt buộc | **Xong** (PR #37) |
+| BE10 | Lọc `?deckId=`, `?from=&to=` | Trọng Phát | 2 | BE3 | Nên có | **Xong** (PR #37) |
+| BE4 | `/api/reviews`, hoàn tác, xóa bộ (transaction) | Trọng Phát | 2 | BE3 | Bắt buộc | **Xong** (PR #37) |
+| BE5 | `storage.js` 2 chế độ (có `expectedUpdatedAt`), nối `repo.js`, khóa `dev.js` khi đã đăng nhập | Tiến Phát | 2 | L16 | Bắt buộc | **Xong** (2026-11-26, PR #45) |
+| AI1 | Tách chữ PDF bằng pdf.js | Thuận Phát | 2 | — | Nên có | **Xong** (PR #58) |
+| AI3 | `server/ai/*`, `POST /api/ai/cards`, `AI_MOCK=1` | Thuận Phát | 2 | BE13 | Nên có | **Xong** (PR #58) |
+| AI4 | `002_ai_usage.sql`, hạn mức, 20k ký tự, `429` | Thuận Phát | 2 | AI3, BE2 | Nên có | **Xong** (PR #58) |
+| BE14 | Test 2 user trên DB thật, rà `409` / idempotency | Trọng Phát + Tấn Phát | 3 | BE3, BE4, BE1 | Bắt buộc | **Xong** (PR #66, 2026-12-13; kiểm chứng GitHub Actions & fix `EBUSY` Windows từ PR #67 của Trọng Phát). 233/233 test trên PostgreSQL 16 của Docker Compose BE1 |
+| BE6 | Nút đăng nhập/đăng xuất ở 4 trang | Tiến Phát | 3 | BE5 | Bắt buộc | **Xong** (PR #50). Đã đăng nhập/đăng xuất Google thật trên `localhost:3000` (2026-11-29) và domain thật ở 1440px, 375px (2026-12-13) |
+| BE7 | Đưa dữ liệu khách lên tài khoản | Tiến Phát | 3 | BE5, BE6 | Nên có | **Xong** (PR #51). Đã thử bằng nút Google thật trên domain thật (2026-12-13): bấm "Không" giữ dữ liệu trên máy, "Đưa lên" đủ 3 bộ / 42 thẻ / 268 lượt ôn rồi xóa khỏi máy |
+| BE9 | Cloudflare Tunnel, bỏ cache `/api/*`, cron `pg_dump`, thử khôi phục | Thuận Phát | 3 | BE1 | Bắt buộc | **Xong** (PR #61, 2026-12-13). Tunnel ra `https://nholau.tramdungcamxuc.net.vn`; `/api/*` không bị cache (server gửi `no-store`, Cache Rule *Bypass cache* đã bật); service `backup` và đã diễn tập khôi phục; `.env` bản thật đã có `GOOGLE_CLIENT_ID` |
+| BE8 | Trạng thái tải / lỗi mạng ở trang của mình | Mỗi người: Tiến Phát (Trang chủ), Tấn Phát (Album), Thuận Phát (Tạo thẻ), Trọng Phát (Học) | 4 | BE5 | Bắt buộc | **Xong 4/4 trang:** Học (PR #47), Trang chủ (PR #52), Tạo thẻ (PR #62), Album (PR #63) |
+| AI2 | Giao diện xem trước AI + thêm vào bộ (vị trí chốt sau AI3, AI4) | Thuận Phát | 4 | AI1, AI4 | Nên có | **Xong** (PR #58): nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" |
+| BE11 | Kiểm thử bảo mật cuối trên domain thật | Tiến Phát | 4 | BE1–BE10, BE14 | Bắt buộc | **Xong** (2026-12-13): 32/32 kiểm tra bảo mật trực tiếp trên `https://nholau.tramdungcamxuc.net.vn` qua hết, `npm audit` 0 lỗ hổng, báo cáo ở [process.md](process.md) |
 
 **Xong khi** (việc chưa xong; số trong ngoặc là bước ở mục 4 của [backend-trien-khai.md](backend-trien-khai.md)):
 
 - **BE1** (4.4 Phần A bước 1–2): `docker compose up` là có web + API + DB, migration tự chạy; app nối DB bằng role `nholau_app` chỉ có `SELECT, INSERT, UPDATE, DELETE`; container `db` không mở port; `GET /.env`, `/server/`, `/db/` đều `404`.
   - **Lưu ý:** `001_init.sql` không tạo role `nholau_app` và không cấp quyền; hiện chỉ helper test làm việc này, xem cách làm ở `tests/helpers/postgres-local.js`. Bản Docker phải tự tạo role và cấp `SELECT, INSERT, UPDATE, DELETE` (VD script init của `db`, hoặc bước trước khi chạy migration bằng role admin). Bảng tạo sau (VD `ai_usage`) cũng phải cấp quyền, nên dùng `ALTER DEFAULT PRIVILEGES` hoặc thêm `GRANT` trong chính migration đó.
-  - `.gitignore` đã có `.env`, `.env.*`, `!.env.example`, `backups/`, `docker-compose.override.yml` (Leader thêm ngày 2026-11-25 vì gấp).
-- **L16** (4.3 bước 1): xem [chi tiết L16](#l16--bỏ-trường-jlpt--leader--core).
-- **L17** (4.3 bước 2): Settings › Code security của repo bật cả Secret scanning và Push protection; Leader tự kiểm tra rồi sửa trạng thái.
+  - `.gitignore` đã có `.env`, `.env.*`, `!.env.example`, `backups/`, `docker-compose.override.yml` (Tiến Phát thêm ngày 2026-11-25 vì gấp).
+- **L16** (4.3 bước 1): xem [chi tiết L16](#l16--bỏ-trường-jlpt--tiến-phát--core).
+- **L17** (4.3 bước 2): Settings › Code security của repo bật cả Secret scanning và Push protection; Tiến Phát tự kiểm tra rồi sửa trạng thái.
 - **BE5** (4.3 bước 3–4): 4 trang chạy được ở cả chế độ khách và đã đăng nhập mà không sửa code trang; `updateDeck`/`updateCard`/`resetCard` gửi `expectedUpdatedAt`, `409` báo "Dữ liệu đã được sửa ở máy khác, hãy tải lại trang."; `?seed`/`?reset` bị bỏ qua khi đã đăng nhập.
 - **AI1** (4.4 Phần B bước 1): tách đúng chữ Nhật từ 2–3 PDF mẫu ngay trên trình duyệt; PDF chỉ có ảnh báo "chưa hỗ trợ"; quá 20.000 ký tự thì nhắc thu hẹp khoảng trang.
 - **AI3** (4.4 Phần B bước 3): có test bằng kết quả mẫu đúng và sai định dạng (cả có `<script>`); `npm test` không gọi Gemini thật; `GET /server/ai/provider.js` trả `404`.
@@ -108,7 +108,7 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 - Mọi route mới có **test 2 user** (chống IDOR) và test `NODE_ENV=production` bỏ qua `X-Dev-User`.
 - Không có mật khẩu, token, key thật hay file `.env` trong diff.
 - Cấu trúc bảng chỉ đổi qua file mới trong `db/migrations/`; cần số `003_…` thì báo cả nhóm trước.
-- PR đụng `server/`, `db/`, `core/`, `styles/` phải được Leader duyệt.
+- PR đụng `server/`, `db/`, `core/`, `styles/` phải được Tiến Phát duyệt.
 - UI mới chạy ở 1440px và 375px, không cuộn ngang, Console không lỗi, không dùng `innerHTML` với dữ liệu người dùng.
 - Conflict `package-lock.json` thì merge `main` rồi `npm install`, không sửa tay.
 - Sửa trạng thái trong `docs/tasks.md` và thêm 1 mục lên đầu `docs/process.md`.
@@ -118,11 +118,11 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 
 ## Chi tiết việc đang mở
 
-### L3 · Review & merge · Leader
+### L3 · Review & merge · Tiến Phát
 
-- Review mọi PR. Thay đổi trong phần chung (`core/`, `styles/`) phải qua Leader. `main` đã bật bảo vệ: PR cần 1 lượt duyệt, người sở hữu folder trong `.github/CODEOWNERS` được gắn reviewer tự động.
+- Review mọi PR. Thay đổi trong phần chung (`core/`, `styles/`) phải qua Tiến Phát. `main` đã bật bảo vệ: PR cần 1 lượt duyệt, người sở hữu folder trong `.github/CODEOWNERS` được gắn reviewer tự động.
 
-### L16 · Bỏ trường jlpt · Leader · `core/`
+### L16 · Bỏ trường jlpt · Tiến Phát · `core/`
 
 - **Lý do:** giao diện không dùng `jlpt`, database của backend ([backend.md › Database](backend.md#database)) không có cột này.
 - **Làm gì:**
@@ -141,16 +141,16 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 
 | Người | Phụ trách | Folder được sửa |
 |---|---|---|
-| **Leader** | Codebase nền (`core/`, `styles/`, `dev/`), tài liệu, **Trang chủ**, review PR | `index.html`, `pages/home/`, phần chung |
-| **Thành viên 2 (Daika)** | **Album**: xem bộ thẻ và thẻ | `pages/album/` |
-| **Thành viên 3 (kakushi)** | **Tạo thẻ** | `pages/create/` |
-| **Thành viên 4 (At)** | **Học** | `pages/study/` |
-| **Daika** (backend) | Database + Đăng nhập | `db/`, `server/db/pool.js`, `server/auth/`, `server/routes/auth.js` |
-| **At** (backend) | API | `server/index.js`, `server/routes/` còn lại, `server/db/mapper.js`, `server/db/records.js`, `tests/api/` |
-| **Leader** (backend) | Nối frontend | `core/`, `dev/`, 4 file HTML, `styles/` |
-| **kakushi** (backend) | AI + Hạ tầng | `Dockerfile`, `docker-compose.yml`, `.env.example`, `server/ai/`, `server/routes/ai.js`, `db/migrations/002_ai_usage.sql` |
+| **Tiến Phát** | Codebase nền (`core/`, `styles/`, `dev/`), tài liệu, **Trang chủ**, review PR | `index.html`, `pages/home/`, phần chung |
+| **Thành viên 2 (Tấn Phát)** | **Album**: xem bộ thẻ và thẻ | `pages/album/` |
+| **Thành viên 3 (Thuận Phát)** | **Tạo thẻ** | `pages/create/` |
+| **Thành viên 4 (Trọng Phát)** | **Học** | `pages/study/` |
+| **Tấn Phát** (backend) | Database + Đăng nhập | `db/`, `server/db/pool.js`, `server/auth/`, `server/routes/auth.js` |
+| **Trọng Phát** (backend) | API | `server/index.js`, `server/routes/` còn lại, `server/db/mapper.js`, `server/db/records.js`, `tests/api/` |
+| **Tiến Phát** (backend) | Nối frontend | `core/`, `dev/`, 4 file HTML, `styles/` |
+| **Thuận Phát** (backend) | AI + Hạ tầng | `Dockerfile`, `docker-compose.yml`, `.env.example`, `server/ai/`, `server/routes/ai.js`, `db/migrations/002_ai_usage.sql` |
 
-- **Không tự sửa `styles/` hay `core/` trong PR của trang.** Cần biến CSS hay hàm core mới thì báo Leader.
+- **Không tự sửa `styles/` hay `core/` trong PR của trang.** Cần biến CSS hay hàm core mới thì báo Tiến Phát.
 - Các trang không import code của nhau. Chúng chỉ nối qua dữ liệu: Tạo thẻ ghi, Album và Học đọc, đều qua `core/repo.js`. Lúc làm từng trang thì test bằng `?seed` ([bảng mẫu](architecture.md#dữ-liệu-mẫu-seed)), không cần chờ trang khác.
 
 ## Quy ước
@@ -164,7 +164,7 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 
 ## Đã xong
 
-### S12, S13 — At — Xong
+### S12, S13 — Trọng Phát — Xong
 
 - **S12:** số và nhãn bộ đếm xếp dọc, không tràn ở 320px và 375px; bốn nút chấm vẫn ở dưới thẻ.
 - **S13:** bộ không có thẻ hiện lời nhắc và liên kết thêm thẻ đúng bộ; bộ có thẻ nhưng hết lượt vẫn hiện hoàn thành.
@@ -172,7 +172,7 @@ Một bảng cho mọi việc backend và AI, **gồm cả việc đã xong**, x
 <details>
 <summary>Yêu cầu S12, S13 đã hoàn thành</summary>
 
-### S12 · Ô đếm tràn chữ ở 320px · At · `pages/study/`
+### S12 · Ô đếm tràn chữ ở 320px · Trọng Phát · `pages/study/`
 
 Lỗi tìm được khi kiểm thử cuối (L5).
 
@@ -185,7 +185,7 @@ Lỗi tìm được khi kiểm thử cuối (L5).
 - **Chỗ liên quan:** rule `.study-queue-counts` và `.study-queue-counts .count` trong khối màn hình hẹp của `pages/study/study.css` (khoảng dòng 418–439): `white-space: nowrap` cùng số và chữ nằm một hàng. Gợi ý: cho số và chữ xếp dọc ở màn hẹp, hoặc cho tiêu đề "Cần học trong bộ" xuống hàng riêng để 3 ô rộng hơn.
 - **Xong khi:** lệnh trên ra toàn `false` ở 320px và 375px; chữ không đè nhau; 4 nút chấm điểm vẫn ở chỗ cũ; không cuộn ngang.
 
-### S13 · Bộ chưa có thẻ ở trang Học · At · `pages/study/`
+### S13 · Bộ chưa có thẻ ở trang Học · Trọng Phát · `pages/study/`
 
 Lỗi tìm được khi kiểm thử cuối (L5).
 
@@ -203,7 +203,7 @@ Lỗi tìm được khi kiểm thử cuối (L5).
 Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại tính năng đã làm.
 
 <details>
-<summary><b>Leader: nền chung</b> — L1, L2, L4, L5, L6, L6b, L15, L7, L8, L9, L10, L11, L12, L13, L14</summary>
+<summary><b>Tiến Phát: nền chung</b> — L1, L2, L4, L5, L6, L6b, L15, L7, L8, L9, L10, L11, L12, L13, L14</summary>
 
 | Mã | Việc cần làm | Mô tả / tiêu chí xong | Ưu tiên | Trạng thái |
 |---|---|---|---|---|
@@ -226,7 +226,7 @@ Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại
 </details>
 
 <details>
-<summary><b>Trang chủ: `index.html` + `pages/home/` (Leader)</b> — H1, H2, H3, H4, H5, H6, H7, H8, H9</summary>
+<summary><b>Trang chủ: `index.html` + `pages/home/` (Tiến Phát)</b> — H1, H2, H3, H4, H5, H6, H7, H8, H9</summary>
 
 | Mã | Việc cần làm | Mô tả / tiêu chí xong | Hàm core | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
@@ -243,7 +243,7 @@ Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại
 </details>
 
 <details>
-<summary><b>Album: `pages/album/` (Daika)</b> — A1, A2, A3, A4, A5, A6, A7, A8, A9, A10</summary>
+<summary><b>Album: `pages/album/` (Tấn Phát)</b> — A1, A2, A3, A4, A5, A6, A7, A8, A9, A10</summary>
 
 | Mã | Việc cần làm | Mô tả / tiêu chí xong | Hàm core | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
@@ -261,7 +261,7 @@ Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại
 </details>
 
 <details>
-<summary><b>Tạo thẻ: `pages/create/` (kakushi)</b> — C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11</summary>
+<summary><b>Tạo thẻ: `pages/create/` (Thuận Phát)</b> — C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11</summary>
 
 | Mã | Việc cần làm | Mô tả / tiêu chí xong | Hàm core | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
@@ -280,7 +280,7 @@ Bấm để mở. Mô tả giữ nguyên lúc giao việc, dùng để tra lại
 </details>
 
 <details>
-<summary><b>Học: `pages/study/` (At)</b> — S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S14, S15, S16, S17</summary>
+<summary><b>Học: `pages/study/` (Trọng Phát)</b> — S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S14, S15, S16, S17</summary>
 
 | Mã | Việc cần làm | Mô tả / tiêu chí xong | Hàm core | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
@@ -323,4 +323,4 @@ Tìm được khi review ngày 10/11/2026, **đã sửa cùng L6** (14/11/2026),
 
 | Mã | Lỗi | Chỗ sửa | Ai | Trạng thái |
 |---|---|---|---|---|
-| B6 | Đã đăng nhập mà PostgreSQL lỗi (hoặc thiếu `JWT_SECRET`) thì `requireAuth` rơi vào nhánh `catch` và trả **401**. Trình duyệt hiểu là hết phiên: báo "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.", xóa dấu đăng nhập, lần mở trang sau thành khách. Người dùng tưởng bị đăng xuất, trong khi lỗi là ở máy chủ. Tìm khi làm BE5 | `server/auth/middleware.js` `requireAuth`: nhánh `catch` trả **503** `{ error: { code: 'INTERNAL_ERROR', message: 'Máy chủ đang lỗi, vui lòng thử lại sau.' } }`, không gọi `unauthorized`. Giữ 401 cho token sai / hết hạn / `token_version` lệch. Thêm test: DB không kết nối được → `GET /api/me` trả 503. Phía trình duyệt không phải sửa: `storage.js` đã đổi 5xx thành `NetworkError` và giữ dấu đăng nhập | Daika | Xong |
+| B6 | Đã đăng nhập mà PostgreSQL lỗi (hoặc thiếu `JWT_SECRET`) thì `requireAuth` rơi vào nhánh `catch` và trả **401**. Trình duyệt hiểu là hết phiên: báo "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.", xóa dấu đăng nhập, lần mở trang sau thành khách. Người dùng tưởng bị đăng xuất, trong khi lỗi là ở máy chủ. Tìm khi làm BE5 | `server/auth/middleware.js` `requireAuth`: nhánh `catch` trả **503** `{ error: { code: 'INTERNAL_ERROR', message: 'Máy chủ đang lỗi, vui lòng thử lại sau.' } }`, không gọi `unauthorized`. Giữ 401 cho token sai / hết hạn / `token_version` lệch. Thêm test: DB không kết nối được → `GET /api/me` trả 503. Phía trình duyệt không phải sửa: `storage.js` đã đổi 5xx thành `NetworkError` và giữ dấu đăng nhập | Tấn Phát | Xong |

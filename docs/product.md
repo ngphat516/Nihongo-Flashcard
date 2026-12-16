@@ -11,7 +11,7 @@ Tài liệu này nói app làm gì và cho ai. Cách code bên trong xem [archit
 - Không có âm thanh: không phát âm, không ghi âm.
 - Dữ liệu nằm trong trình duyệt của người học (localStorage). Chưa có tài khoản, chưa đồng bộ giữa các máy.
 
-Đây là đồ án nhóm 4 người (1 Leader + 3 thành viên). Đề bài và hạn nộp từng giai đoạn chưa được ghi vào repo.
+Đây là đồ án nhóm 4 người (1 Tiến Phát + 3 thành viên). Đề bài và hạn nộp từng giai đoạn chưa được ghi vào repo.
 
 ## Giai đoạn
 
@@ -115,7 +115,7 @@ Các quyết định này đã chốt nhưng code chưa có. Ai làm thì cập 
 
 ### Ôn nhanh
 
-Leader chốt ngày 2026-12-09, khi review PR #54.
+Tiến Phát chốt ngày 2026-12-09, khi review PR #54.
 
 - **Là gì:** chế độ lướt cả bộ bằng chồng thẻ, giống xấp thẻ giấy. Dùng khi đã học hết thẻ đến hạn mà vẫn muốn xem lại, hoặc trước khi kiểm tra.
 - **Mở ở đâu:** nút "Ôn nhanh · Chồng thẻ" dưới mỗi bộ ở màn chọn bộ của trang Học.
@@ -136,10 +136,10 @@ Leader chốt ngày 2026-12-09, khi review PR #54.
 
 ## Chưa chốt
 
-Hỏi Leader trước khi làm các phần này.
+Hỏi Tiến Phát trước khi làm các phần này.
 
 - **Giai đoạn 2:** dạng bài tập nào (trắc nghiệm, gõ cách đọc, nối cặp, điền chỗ trống), kết quả có tính vào lịch ôn SM-2 không; "ghi chú" gồm những gì. Riêng [Ôn nhanh](#ôn-nhanh) đã chốt: không tính vào lịch ôn.
-- **Backend:** Đã chốt: Node.js, PostgreSQL 16 chạy bằng Docker trên máy của kakushi, ra mạng qua Cloudflare Tunnel; AI tạo thẻ gọi Gemini. Thiết kế ở [backend.md](backend.md). Chế độ khách: giữ localStorage cho người chưa đăng nhập (chốt 2026-11-25). Còn chưa chốt (hạn nộp, vị trí giao diện AI): xem [backend.md › Chưa chốt](backend.md#chưa-chốt).
+- **Backend:** Đã chốt: Node.js, PostgreSQL 16 chạy bằng Docker trên máy của Thuận Phát, ra mạng qua Cloudflare Tunnel; AI tạo thẻ gọi Gemini. Thiết kế ở [backend.md](backend.md). Chế độ khách: giữ localStorage cho người chưa đăng nhập (chốt 2026-11-25). Còn chưa chốt (hạn nộp, vị trí giao diện AI): xem [backend.md › Chưa chốt](backend.md#chưa-chốt).
 
 ## Không làm
 

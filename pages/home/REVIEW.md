@@ -45,6 +45,6 @@ H1 yêu cầu đồng thời “12 tháng” và cố định “53 cột tuần
 
 Code hiện **giữ 53×7 như task quy định**, không tự đổi bố cục sang 54 cột. Với ví dụ trên, lưới bắt đầu 11/12/2023, nên ngày 10/12/2023 không nằm trong vùng heatmap. Lịch sử vẫn còn nguyên trong API và thống kê khác; không xóa dữ liệu.
 
-Cần Leader chốt ưu tiên giữ cố định 53 tuần hay cho phép 54 cột để bao trọn 12 tháng lịch trong mọi trường hợp. Chưa sửa định nghĩa hoặc `analytics.js` theo một giả định mới. Vì điểm này và hạn chế xác minh Google Fonts, **báo cáo không xác nhận “hoàn tất 100%, không còn điểm chưa xác minh”**.
+Cần Tiến Phát chốt ưu tiên giữ cố định 53 tuần hay cho phép 54 cột để bao trọn 12 tháng lịch trong mọi trường hợp. Chưa sửa định nghĩa hoặc `analytics.js` theo một giả định mới. Vì điểm này và hạn chế xác minh Google Fonts, **báo cáo không xác nhận “hoàn tất 100%, không còn điểm chưa xác minh”**.
 
 Tại lần rà soát `c1ca050`, `docs/tasks.md` còn ghi H1–H8 “Chưa làm”. Khi chuẩn bị PR theo yêu cầu người dùng, H1–H8 đã được cập nhật thành **Xong** và nhật ký được bổ sung vào `docs/process.md`; không thay đổi chức năng hoặc thiết kế Home. Các điểm cần chốt và giới hạn xác minh ghi ở trên vẫn được giữ lại để nhóm review.
