@@ -7,7 +7,7 @@
 <!-- Desktop + điện thoại nếu có thay đổi giao diện -->
 
 ## Tự kiểm tra
-- [ ] Chỉ sửa trong folder `pages/<trang>/` của mình (hoặc đã báo leader nếu đụng `core/`, `styles/`)
+- [ ] Chỉ sửa trong folder `pages/<trang>/` của mình (hoặc đã báo Tiến Phát nếu đụng `core/`, `styles/`)
 - [ ] Dùng class chung ([bảng class](../docs/conventions.md#class-dùng-chung)) trước khi tự viết; class riêng bắt đầu bằng tên trang
 - [ ] Không dùng `innerHTML` với dữ liệu người dùng
 - [ ] Không có bí mật (mật khẩu, token, `.env`) trong diff

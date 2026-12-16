@@ -18,10 +18,10 @@
 
 ## 2026-12-13 — Kiểm thử bảo mật cuối trên domain thật (BE11) và đồng bộ tài liệu
 
-- **Người làm:** Leader (Tiến Phát).
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `chore/be11-bao-mat` từ `main` sau PR #66:
   - Chạy toàn bộ checklist [backend.md › Bảo mật](backend.md#bảo-mật) trên domain thật `https://nholau.tramdungcamxuc.net.vn`.
-  - Ghép dòng sửa lỗi `EBUSY` khi dọn DB tạm trên Windows (`maxRetries: 5` trong `tests/helpers/postgres-local.js`, từ PR #67 của At).
+  - Ghép dòng sửa lỗi `EBUSY` khi dọn DB tạm trên Windows (`maxRetries: 5` trong `tests/helpers/postgres-local.js`, từ PR #67 của Trọng Phát).
   - Cập nhật [architecture.md](architecture.md) bổ sung các module mới của `pages/create/` (`deck-form.js`, `preview-panel.js`, `paste-dialog.js`, `export-dialog.js`, `save.js`, `network.js`, `ai.js`, `pdf-text.js`, `checked-table.js`).
   - Đồng bộ [tasks.md](tasks.md): đánh dấu hoàn tất toàn bộ đợt Backend & AI (`BE6`, `BE7`, `BE8`, `BE11`, `BE14`).
 - **Kiểm tra (BE11 — 32/32 pass trên `https://nholau.tramdungcamxuc.net.vn`):**
@@ -35,14 +35,14 @@
 
 ## 2026-12-13 — Bỏ vạch màu trên thẻ Học và Ôn nhanh (S14, S16)
 
-- **Người làm** — At.
+- **Người làm** — Trọng Phát.
 - **Đã xong** — Nhánh `fix/study-white-card` bỏ viền trên theo màu bộ ở cả hai mặt thẻ. Giữ nền trắng và viền mảnh dùng chung, chấm màu cạnh tên bộ và phản hồi màu khi vuốt.
 - **Kiểm tra** — 11/11 test trang Học. Trên Edge ở 1366px và 375px giả lập cảm ứng, cả hai chế độ đều lật được, hai mặt có nền trắng và viền trên 1px cùng màu với viền bên. Không cuộn ngang.
-- **Tiếp theo** — Leader duyệt và triển khai.
+- **Tiếp theo** — Tiến Phát duyệt và triển khai.
 
 ## 2026-12-13 — Kiểm thử hai tài khoản trên Docker Compose và xử lý bản sửa đến sau khi xóa (BE14)
 
-- **Người làm:** Daika (Banana).
+- **Người làm:** Tấn Phát (Banana).
 - **Đã xong:** PR #66, nhánh `test/be14-compose` từ `main` sau PR #65. Bổ sung kiểm thử phân quyền theo từng route, hủy cả lô khi trùng ID của tài khoản khác, sửa đồng thời, gửi lại lượt ôn và hoàn tác. Sửa `putItem` theo mục 4.2 của [kế hoạch backend](backend-trien-khai.md).
 - **Quyết định:** Khi có `expectedUpdatedAt`, bản ghi đã xóa trả `404`, bản còn nhưng khác phiên bản trả `409`. Giữ cách tạo và cập nhật khi không gửi phiên bản. [Chế độ test Compose](../README.md#chạy-test) kế thừa riêng service `db` của BE1, mỗi bộ test dùng project và dữ liệu tạm riêng.
 - **Kiểm tra:**
@@ -50,12 +50,12 @@
   - Trước khi sửa, lưu bản cũ tạo lại cả thẻ và bộ đã xóa với mã `200`. Sau khi sửa, cả hai trả `404` và đọc lại vẫn không có dữ liệu. Trên bản sao tạm, bỏ kiểm tra phiên bản và từ chối lượt ôn trùng làm 3 test tương ứng thất bại.
   - Chạy thêm `db → migrate → app` cục bộ với 2 phiên JWT thử, role `nholau_app`, tắt auth giả. 10 lần sửa đồng thời cho bộ và 10 lần cho thẻ đều có một `200` và một `409`. Gửi hai lần cùng `log.id` chỉ có một dòng trong DB và `reps` tăng một lần. Hoàn tác hai lần trả thẻ về tiến độ ban đầu.
   - Chromium 1440px và 375px, khách mở `?seed` rồi `?reset` thấy 3 bộ rồi 0 bộ, không tràn ngang.
-- **Tiếp theo:** At và Leader review. Leader kiểm thử trên domain thật ở BE11.
+- **Tiếp theo:** Trọng Phát và Tiến Phát review. Tiến Phát kiểm thử trên domain thật ở BE11.
 - **Vướng mắc:** Mạng Cloud chặn Google Fonts. Khi chạy thêm cả ứng dụng, dùng cache npm theo lockfile, quyền đọc file như bản Git và bỏ proxy HTTP cho app trong thư mục thử do lỗi chứng chỉ npm và proxy chặn healthcheck nội bộ. Không đổi cấu hình triển khai.
 
 ## 2026-12-13 — Tách `create.js` thành module (C11)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** PR #65, nhánh `feature/create-tach-file` từ `main` (sau PR #64), chỉ sửa `pages/create/`, thêm `tests/deck-form.test.js`.
   - `create.js` từ 880 dòng còn 331 dòng: mở trang, mở bộ, nối các phần với nhau và gắn sự kiện của form. Chú thích đầu file liệt kê module nào lo phần nào.
   - 5 module mới. Mỗi module là một hàm `create…()` giống `ai.js`: nhận callback, tự gắn sự kiện bên trong phần của mình; nút mở hộp thoại vẫn gắn ở `create.js`.
@@ -72,13 +72,13 @@
   - Đã đăng nhập: server Node chạy code nhánh này, PostgreSQL 16 tạm trong Docker, phiên thử tạo bằng `signSession`. Kịch bản 52 bước khớp kết quả của chế độ khách, trừ 2 bước ở hộp thoại AI (đã đăng nhập thì hiện số lượt còn lại). Thử lại các trường hợp của BE8: mất phản hồi lúc tạo bộ thì lần lưu sau nhận đúng bộ đó (server 1 bộ, không trùng thẻ); mất phản hồi lúc thêm thẻ thì lần sau chỉ `GET /api/cards`; mất mạng lúc sửa thẻ; sự kiện `online` nhắc bấm Lưu; mạng chậm 1,5 giây thì bấm Lưu nhiều lần vẫn chỉ 1 lượt.
   - 1440px và 375px ở cả hai chế độ: không cuộn ngang, Console không lỗi.
 - **Tiếp theo:**
-  - Leader review PR.
-  - Leader sửa [architecture.md](architecture.md): dòng `create/` trong cây thư mục và mục "Module nội bộ đáng chú ý ở `pages/create/`" thêm `deck-form.js`, `preview-panel.js`, `paste-dialog.js`, `export-dialog.js`, `save.js` (và `network.js` từ BE8).
+  - Tiến Phát review PR.
+  - Tiến Phát sửa [architecture.md](architecture.md): dòng `create/` trong cây thư mục và mục "Module nội bộ đáng chú ý ở `pages/create/`" thêm `deck-form.js`, `preview-panel.js`, `paste-dialog.js`, `export-dialog.js`, `save.js` (và `network.js` từ BE8).
   - Lỗi nhỏ có từ trước, C11 giữ nguyên vì không được đổi hành vi: khi đã đăng nhập, bấm "Xuất file" rồi chuyển ô chọn bộ sang "+ Bộ mới" trong lúc trang còn đang đọc thẻ thì hộp Xuất file không mở, Console báo lỗi. Muốn sửa thì khóa cả ô chọn bộ trong lúc đọc thẻ để xuất.
 
 ## 2026-12-13 — Xác nhận Cache Rule `/api/*` và client ID trên bản thật (BE9)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** nhánh `docs/be9-cache-rule` từ `main`, chỉ sửa tài liệu. `tasks.md`: BE9 **Xong** (PR #61); gộp hai dòng BE8 bị lặp sau khi merge PR #62 và #63 thành một dòng (Album, Tạo thẻ đều Xong).
 - **Kiểm tra:**
   - Dashboard Cloudflare, zone `tramdungcamxuc.net.vn` › Caching › Cache Rules: rule "Nhớ Lâu: không cache /api/*" đang bật, điều kiện `http.host eq "nholau.tramdungcamxuc.net.vn"` và đường dẫn bắt đầu bằng `/api/`, hành động *Bypass cache*.
@@ -90,15 +90,15 @@
 
 ## 2026-12-13 — Trạng thái tải và lỗi mạng ở Album (BE8)
 
-- **Người làm:** Daika (Banana).
+- **Người làm:** Tấn Phát (Banana).
 - **Đã xong:** nhánh `feature/album-be8`. Lưới bộ và trang chi tiết có trạng thái tải, báo lỗi và nút thử lại. Khi sửa, xóa hoặc học lại từ đầu, hộp thoại khóa thao tác và báo tiến độ. Lỗi mạng khi sửa vẫn giữ nội dung đang nhập.
 - **Quyết định:** khi phiên hết hạn, dữ liệu xung đột, bản ghi đã mất hoặc chưa rõ kết quả xóa / học lại, yêu cầu tải lại trang trước khi ghi tiếp. Sau khi lưu thành công, dùng `countDue` và `newCardsLeft` với thẻ và lịch sử ôn đã tải để cập nhật số đếm ngay trên trang.
 - **Kiểm tra:** `REQUIRE_TEST_POSTGRES=1 npm test` trên Node 24.22.1 và PostgreSQL 16.16 trong Docker đạt 218/218, không bỏ qua. Chromium 1440px và 375px với Express và DB tạm đã thử mạng chậm, mất mạng, mất phản hồi sau khi ghi, 401/404/409/503, Ctrl+Enter và Esc liên tiếp. Chế độ khách chạy được với `?seed` và `?reset` ở cả 1440px, 375px và 320px. Ảnh trong `pages/album/screenshots/be8-*`.
-- **Tiếp theo:** Leader review phần Album. Nếu `/api/me` lỗi ngay lần mở đầu, Album thử lại được nhưng bảng tài khoản chung vẫn báo “Chưa kiểm tra được đăng nhập” đến khi tải lại trang. Leader xem thêm ở `core/account.js`.
+- **Tiếp theo:** Tiến Phát review phần Album. Nếu `/api/me` lỗi ngay lần mở đầu, Album thử lại được nhưng bảng tài khoản chung vẫn báo “Chưa kiểm tra được đăng nhập” đến khi tải lại trang. Tiến Phát xem thêm ở `core/account.js`.
 
 ## 2026-12-13 — Trạng thái tải và lỗi mạng ở trang Tạo thẻ (BE8)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** nhánh `feature/create-trang-thai-mang` từ `main` sau PR #61, chỉ sửa `pages/create/` và thêm `tests/network.test.js`.
   - Mở trang: form mờ và không dùng được, kèm dòng "Đang tải bộ thẻ…". Lỗi thì ẩn form, hiện khung lỗi "Chưa tải được bộ thẻ." có nút "Thử lại". Hết phiên thì nút là "Tải lại trang". Có mạng lại (sự kiện `online`) thì tự tải. Trước đây lỗi lúc mở trang chỉ hiện hộp lỗi của `startPage` trên một form chưa nối sự kiện, bấm Lưu thì trang tải lại kèm tham số trên URL.
   - Lưu: nút đổi thành "Đang lưu…" và khóa cùng ô chọn bộ, form có `aria-busy`; lưu xong trả focus về nút. Đổi bộ thì khóa ô chọn và chặn Lưu tới khi đọc xong; lỗi thì ô chọn quay về bộ đang mở. Xuất file lỗi thì báo bằng toast (trước đây im lặng).
@@ -116,16 +116,16 @@
     - Đổi bộ và Xuất file khi mất mạng; hết phiên khi đang lưu.
     - 375px không cuộn ngang. Chế độ khách `?reset`, `?seed` không gọi `/api`, lưu được, Console không lỗi.
 - **Tiếp theo:**
-  - Leader review PR.
-  - Leader thêm `network.js` vào danh sách module của `pages/create/` trong [architecture.md](architecture.md).
+  - Tiến Phát review PR.
+  - Tiến Phát thêm `network.js` vào danh sách module của `pages/create/` trong [architecture.md](architecture.md).
   - `create.js` lên 811 dòng, việc tách file vẫn chờ C11.
-  - Daika làm BE8 cho Album.
+  - Tấn Phát làm BE8 cho Album.
 
 ## 2026-12-13 — Tunnel, backup và diễn tập khôi phục (BE9)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** nhánh `infra/tunnel-backup` từ `main` (đã có BE1, PR #59).
-  - Cloudflare Tunnel chạy trên máy kakushi: public hostname `nholau.tramdungcamxuc.net.vn` trỏ vào `http://app:3000`.
+  - Cloudflare Tunnel chạy trên máy Thuận Phát: public hostname `nholau.tramdungcamxuc.net.vn` trỏ vào `http://app:3000`.
   - `docker-compose.yml` thêm service `backup` (profile `prod`, `postgres:16-alpine`): mỗi giờ xem một lần, bản mới nhất cũ hơn 23 giờ thì `pg_dump --no-owner --no-privileges` nén gzip ra `backups/`, giữ 14 bản. Có lệnh `now` và `restore <file>`. `restore` từ chối khi còn kết nối, dump bản đang có ra `truoc-khoi-phuc-*` trước khi xóa, nhận `RESTORE_DB` để khôi phục ra database khác. Đổi thư mục bằng `BACKUP_DIR` (`.env.example`, [backend-trien-khai.md › 2.4](backend-trien-khai.md#24-biến-môi-trường-envexample)). Cách dùng ở [README › Backup và khôi phục](../README.md#backup-và-khôi-phục).
   - Script viết thẳng trong `docker-compose.yml`, không thêm file `.sh`: repo bật `core.autocrlf` mà không có `.gitattributes`, nên file `.sh` checkout trên Windows ra CRLF và không chạy được trong container. Compose tự đổi CRLF của YAML thành LF.
 - **Kiểm tra:**
@@ -133,18 +133,18 @@
   - `restore` khi còn kết nối thì từ chối (exit 1). Với `RESTORE_DB=nholau_thu` thì chạy được dù database chính còn kết nối. Tên database sai hoặc không có file thì báo lỗi.
   - Vòng hằng ngày: bản mới nhất từ 2 ngày trước thì dump ngay rồi dọn còn `BACKUP_KEEP` bản, giữ nguyên `truoc-khoi-phuc-*`; chạy lại khi đã có bản dưới 23 giờ thì không dump.
   - Domain thật: `/api/health` và `/api/auth/config` gọi 2 lần đều có `Cache-Control: no-store`, `cf-cache-status: DYNAMIC`. `/.env`, `/.env.db`, `/server/ai/provider.js`, `/db/migrations/002_ai_usage.sql`, `/docker-compose.yml`, `/package.json`, `/backups/`, `/.git/config`, `/node_modules/pg/package.json` đều trả `404`.
-- **Quyết định:** kakushi chọn service Docker thay cho cron trên máy, vì máy chạy server là Windows và service tự chạy lại cùng Docker. Diễn tập xóa và khôi phục làm trên project Docker riêng, không làm trên DB thật.
+- **Quyết định:** Thuận Phát chọn service Docker thay cho cron trên máy, vì máy chạy server là Windows và service tự chạy lại cùng Docker. Diễn tập xóa và khôi phục làm trên project Docker riêng, không làm trên DB thật.
 - **Tiếp theo:**
   - Deploy lại bản thật từ nhánh này. DB thật đang trống và chạy `002_ai_usage.sql` bản cũ, thiếu cột `refunded_count` mà code trên `main` cần. Cách làm: dump an toàn, tạo lại database trống để `migrate` chạy lại 001 và 002 bản mới.
-  - kakushi thêm Cache Rule *Bypass cache* cho `/api/*` trên dashboard Cloudflare.
-  - `.env` bản thật chưa có `GOOGLE_CLIENT_ID` nên domain thật chưa đăng nhập được, kéo theo AI cũng chưa dùng được. Leader gửi client ID và thêm `https://nholau.tramdungcamxuc.net.vn` vào *Authorized JavaScript origins*. Xong thì thử BE6, BE7 trên domain thật, rồi làm BE11.
-  - Mở PR, Leader review.
-- **Vướng mắc:** bản thật chạy trên máy kakushi, máy tắt là trang sập.
+  - Thuận Phát thêm Cache Rule *Bypass cache* cho `/api/*` trên dashboard Cloudflare.
+  - `.env` bản thật chưa có `GOOGLE_CLIENT_ID` nên domain thật chưa đăng nhập được, kéo theo AI cũng chưa dùng được. Tiến Phát gửi client ID và thêm `https://nholau.tramdungcamxuc.net.vn` vào *Authorized JavaScript origins*. Xong thì thử BE6, BE7 trên domain thật, rồi làm BE11.
+  - Mở PR, Tiến Phát review.
+- **Vướng mắc:** bản thật chạy trên máy Thuận Phát, máy tắt là trang sập.
 
 ## 2026-12-13 — Sửa theo review PR #59 (BE1)
 
-- **Người làm:** kakushi.
-- **Đã xong:** nhánh `infra/docker-compose`, theo 4 điểm Leader review ngày 2026-12-12 (Leader đã duyệt tách mật khẩu quản trị sang `.env.db`).
+- **Người làm:** Thuận Phát.
+- **Đã xong:** nhánh `infra/docker-compose`, theo 4 điểm Tiến Phát review ngày 2026-12-12 (Tiến Phát đã duyệt tách mật khẩu quản trị sang `.env.db`).
   - Gộp `main` sau khi PR #58 merge, gỡ xung đột: `.env.example` giữ chú thích `NODE_ENV=production` / `nholau_app` và `GEMINI_MODEL=`; `README.md` giữ "Chạy bằng Docker", "Chạy migration PostgreSQL" (`db/prepare.js`, bỏ khối `GRANT` viết tay) và "Thử AI tạo thẻ từ PDF"; `process.md` giữ đủ nhật ký, mới nhất ở trên.
   - `tests/db-prepare.test.js`: `prepareDatabase` áp dụng `001_init.sql`, `002_ai_usage.sql`; kiểm quyền DML cả `ai_usage`; migration thử đổi tên `003_later.sql`.
   - `Dockerfile`: `npm ci --omit=dev --omit=optional`, image không còn `@napi-rs/canvas` (gói native của `pdfjs-dist`) và `pg-cloudflare`.
@@ -152,20 +152,20 @@
 - **Kiểm tra:**
   - `REQUIRE_TEST_POSTGRES=1 npm test`: **218 pass, 0 fail, 0 skip** trên Node 22.19 + Docker `postgres:16-alpine` và trên Node 24.24 + PostgreSQL 16.15.
   - `docker compose up --build` (project riêng, cổng riêng, env tạm): `migrate` báo "Đã áp dụng: 001_init.sql, 002_ai_usage.sql", `app` healthy, `GET /api/health` → `{ ok: true, db: true }`, `/vendor/pdfjs/pdf.min.mjs`, `pdf.worker.min.mjs`, `cmaps/UniJIS-UCS2-H.bcmap` → `200`; `/.env`, `/db/migrations/002_ai_usage.sql`, `/server/ai/provider.js`, `/Dockerfile` → `404`. `nholau_app` có đúng `SELECT, INSERT, UPDATE, DELETE` trên `ai_usage` (có cột `refunded_count`). Đã `down -v` và xóa image thử.
-- **Tiếp theo:** Leader review lại PR #59. Sau đó BE9 (Tunnel, Cache Rule `/api/*`, `pg_dump`) và bước Docker của BE14.
+- **Tiếp theo:** Tiến Phát review lại PR #59. Sau đó BE9 (Tunnel, Cache Rule `/api/*`, `pg_dump`) và bước Docker của BE14.
 
 ## 2026-12-13 — Bỏ vòng focus khi mới mở phiên học (S17)
 
-- **Người làm:** kakushi (làm thay phần trang Học, được người dùng cho phép).
+- **Người làm:** Thuận Phát (làm thay phần trang Học, được người dùng cho phép).
 - **Đã xong:** nhánh `feature/study-focus-ring` từ `main`. `pages/study/study.js` thêm `focusStage()`: lần focus đầu vào thẻ gọi `focus({ preventScroll: true, focusVisible: false })`, các lần sau giữ như cũ. Cờ chỉ hạ khi focus đã vào thẻ, vì lúc đang tải thẻ bị `disabled` nên lần gọi trong `showFront()` không ăn, focus thật nằm ở `finally` của `run()`.
 - **Nguyên nhân:** chưa bấm chuột lần nào thì trình duyệt coi lần focus bằng JS như thao tác bàn phím, nên vẽ vòng `:focus-visible` của `styles/base.css` quanh thẻ, đè lên viền màu bộ. Bấm chuột một lần thì vòng mất.
 - **Kiểm tra:** Chrome 158 và Edge 159 headless (đo qua CDP, không thao tác gì trước): code cũ vừa mở trang `focusVisible=true`; code mới vừa mở `false`, bấm chuột nút → `false`, nhấn ← `true` (người dùng bàn phím vẫn thấy vòng). `?seed`, `?reset`, 375px không cuộn ngang, Console không lỗi. `npm test`: **211 pass, 0 fail, 0 skip** (Node 22.19). Chế độ Ôn nhanh không sửa vì chỉ mở bằng một cú bấm trong trang.
-- **Tiếp theo:** Leader review PR.
+- **Tiếp theo:** Tiến Phát review PR.
 
 ## 2026-12-13 — Sửa theo review PR #58 (AI1, AI2, AI3, AI4)
 
-- **Người làm:** kakushi.
-- **Đã xong:** nhánh `ai/pdf-cards`, theo 8 điểm Leader review ngày 2026-12-12.
+- **Người làm:** Thuận Phát.
+- **Đã xong:** nhánh `ai/pdf-cards`, theo 8 điểm Tiến Phát review ngày 2026-12-12.
   - Chọn PDF xong **không tự gọi AI**: chỉ điền khoảng trang gợi ý, focus vào ô "Từ trang", bấm "Tạo thẻ" mới gửi `POST /api/ai/cards` (`pages/create/ai.js`). Sửa câu hướng dẫn và luồng ở [backend.md › AI](backend.md#ai-tạo-thẻ-từ-pdf), [backend-trien-khai.md](backend-trien-khai.md) 4.4 Phần B bước 4.
   - `server/ai/provider.js`: `maxOutputTokens` 8.192 → 16.384; `finishReason` `MAX_TOKENS` ném 502 nhắc chọn ít trang hơn; mọi `finishReason` khác `STOP` (`SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`…) ném 502. Lỗi ném ở provider nên route hoàn lượt. Bỏ phần suy luận (`thought: true`) khi ghép kết quả.
   - Từ chỉ có kana: prompt dặn để `reading` trống; `validate.js` xóa `reading` của từ không có kanji, hoặc `reading` chỉ lặp lại từ.
@@ -177,12 +177,12 @@
 - **Kiểm tra:**
   - `REQUIRE_TEST_POSTGRES=1 npm test`: **211 pass, 0 fail, 0 skip** trên Node 22.19 + Docker `postgres:16-alpine`, và trên **Node 24.24** + PostgreSQL 16.15 (image tạm từ `postgres:16-alpine` chép Node 24 vào, chạy bằng `TEST_POSTGRES_BIN`).
   - Server thật + PostgreSQL tạm, `AI_MOCK=1`, đăng nhập bằng cookie phiên tự ký, 375px: chọn PDF 30 trang → điền sẵn 1–8, không có request `/api/ai/cards`, vẫn 10/10 lượt; sửa thành 11–15, bấm "Tạo thẻ" → đúng 1 request, còn 9/10. Kết quả 40 thẻ (giả lập trong trang): hộp thoại không cuộn, chỉ bảng cuộn; tiêu đề và cảnh báo riêng tư vẫn thấy sau khi focus "Thêm 40 thẻ". 1440px: bảng cao 300px như cũ, hộp thoại không cuộn. File không phải PDF báo lỗi, không gọi API. Console không lỗi.
-- **Quyết định:** kakushi chọn giới hạn 3 lần hoàn mỗi ngày thay vì bỏ hoàn lượt, để giữ ý Leader (bị cắt thì không mất lượt) mà vẫn chặn lạm dụng. Sửa thẳng `002_ai_usage.sql` vì file chưa vào `main`; ai đã chạy bản cũ trên DB thử thì xóa DB thử rồi `npm run migrate` lại.
-- **Tiếp theo:** Leader review lại PR #58 (Daika xem `002_ai_usage.sql` nếu cần). PR #59 (BE1) merge trước thì gộp `main` và gỡ xung đột ở `.env.example` (giữ cả `GEMINI_MODEL=` và chú thích `nholau_app`), `README.md`, `docs/process.md`, `docs/tasks.md`, `docs/backend-trien-khai.md`.
+- **Quyết định:** Thuận Phát chọn giới hạn 3 lần hoàn mỗi ngày thay vì bỏ hoàn lượt, để giữ ý Tiến Phát (bị cắt thì không mất lượt) mà vẫn chặn lạm dụng. Sửa thẳng `002_ai_usage.sql` vì file chưa vào `main`; ai đã chạy bản cũ trên DB thử thì xóa DB thử rồi `npm run migrate` lại.
+- **Tiếp theo:** Tiến Phát review lại PR #58 (Tấn Phát xem `002_ai_usage.sql` nếu cần). PR #59 (BE1) merge trước thì gộp `main` và gỡ xung đột ở `.env.example` (giữ cả `GEMINI_MODEL=` và chú thích `nholau_app`), `README.md`, `docs/process.md`, `docs/tasks.md`, `docs/backend-trien-khai.md`.
 
 ## 2026-12-12 — Docker Compose và role `nholau_app` (BE1)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** nhánh `infra/docker-compose` từ `main`.
   - `Dockerfile` (`node:24-alpine`, `npm ci --omit=dev`, chạy bằng user `node`) và `.dockerignore` (không đưa `.env`, test, ảnh review, tài liệu vào image).
   - `docker-compose.yml` có 4 service: `db` (`postgres:16-alpine`, volume `pgdata`, không mở port, healthcheck `pg_isready`), `migrate` (chạy `db/prepare.js` bằng role quản trị rồi thoát), `app` (`127.0.0.1:3000`, đọc `.env`, chỉ lên khi `migrate` xong, healthcheck `/api/health`), `tunnel` (profile `prod`, `TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}`).
@@ -195,35 +195,35 @@
   - Trong container `app`: `current_user` là `nholau_app`, thêm và xóa được dòng `users`; `CREATE TABLE`, `TRUNCATE`, `DROP TABLE`, đọc `schema_migrations` bị từ chối (`42501`). Biến môi trường của `app` không có `POSTGRES_PASSWORD`.
   - Thêm tạm `002_ai_usage.sql` theo đặc tả rồi `up` lại: bảng `ai_usage` có đủ 4 quyền. Đã xóa file tạm và volume thử.
   - `REQUIRE_TEST_POSTGRES=1 npm test`: **194 pass, 0 fail, 0 skip** trên Node 24.24 + PostgreSQL 16.15; cũng qua hết trên Node 22 với Docker.
-- **Tiếp theo:** mở PR (Leader review; Daika review `db/prepare.js` theo CODEOWNERS). BE9 (Tunnel, Cache Rule `/api/*`, origin Google OAuth, cron `pg_dump`) làm tiếp trên nền này.
+- **Tiếp theo:** mở PR (Tiến Phát review; Tấn Phát review `db/prepare.js` theo CODEOWNERS). BE9 (Tunnel, Cache Rule `/api/*`, origin Google OAuth, cron `pg_dump`) làm tiếp trên nền này.
 - **Vướng mắc:** chưa chạy thật `--profile prod` vì chưa có `CLOUDFLARE_TUNNEL_TOKEN` (thuộc BE9); mới kiểm tra cấu hình bằng `docker compose --profile prod config`.
 
 ## 2026-12-11 — AI tạo thẻ từ PDF (AI1, AI2, AI3, AI4)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** nhánh `ai/pdf-cards`. Server: `db/migrations/002_ai_usage.sql` (tự cấp quyền cho `nholau_app` nếu role đã có), `server/ai/{prompt,provider,validate}.js`, `server/routes/ai.js` (`GET /api/ai/usage`, `POST /api/ai/cards`), `server/index.js` gắn route AI và phục vụ pdf.js ở `/vendor/pdfjs/` (chỉ 2 file build và `*.bcmap`). Trang Tạo thẻ: nút "Tạo từ PDF", hộp thoại `#ai-dialog` (`ai.js`), tách chữ PDF (`pdf-text.js`), bảng xem trước dùng chung với Dán nhiều thẻ (`checked-table.js`). Thêm `.env.example`, gói `pdfjs-dist`.
-- **Quyết định:** (kakushi chọn, Leader duyệt ở PR) nút đặt ở trang Tạo thẻ cạnh "Nhập file"; tải PDF lên là tự tạo từ các trang đầu vừa 20.000 ký tự, đổi khoảng trang rồi "Tạo lại" (đã đổi theo review PR #58: không tự tạo, xem mục 2026-12-13); `deckId` của `POST /api/ai/cards` không bắt buộc để dùng được khi đang tạo bộ mới; thẻ AI thành dòng thẻ chưa lưu (sửa ở dòng thẻ, bấm Lưu mới `createCards`) như Dán nhiều thẻ, không sửa ngay trong bảng xem trước; gọi Gemini bằng REST, không thêm SDK; model `gemini-3.5-flash-lite`; Gemini lỗi thì hoàn lượt, AI trả sai định dạng thì không hoàn. Hợp đồng API và biến `GEMINI_MODEL` đã sửa ở [backend-trien-khai.md](backend-trien-khai.md), luồng ở [backend.md › AI](backend.md#ai-tạo-thẻ-từ-pdf).
+- **Quyết định:** (Thuận Phát chọn, Tiến Phát duyệt ở PR) nút đặt ở trang Tạo thẻ cạnh "Nhập file"; tải PDF lên là tự tạo từ các trang đầu vừa 20.000 ký tự, đổi khoảng trang rồi "Tạo lại" (đã đổi theo review PR #58: không tự tạo, xem mục 2026-12-13); `deckId` của `POST /api/ai/cards` không bắt buộc để dùng được khi đang tạo bộ mới; thẻ AI thành dòng thẻ chưa lưu (sửa ở dòng thẻ, bấm Lưu mới `createCards`) như Dán nhiều thẻ, không sửa ngay trong bảng xem trước; gọi Gemini bằng REST, không thêm SDK; model `gemini-3.5-flash-lite`; Gemini lỗi thì hoàn lượt, AI trả sai định dạng thì không hoàn. Hợp đồng API và biến `GEMINI_MODEL` đã sửa ở [backend-trien-khai.md](backend-trien-khai.md), luồng ở [backend.md › AI](backend.md#ai-tạo-thẻ-từ-pdf).
 - **Kiểm tra:** `REQUIRE_TEST_POSTGRES=1 npm test` có **207 pass, 0 fail, 0 skip** (Node 22, Docker `postgres:16-alpine`); test mới không gọi Gemini thật. Edge ở 1440px và 375px trên server thật + PostgreSQL tạm: khách bấm nút thấy lời nhắc đăng nhập, không gọi API; PDF 2 trang, PDF 30 trang (tự lấy trang 1–13), sửa khoảng trang, PDF chỉ có ảnh, file không phải PDF, nhắc trùng với bộ đã lưu, Thêm rồi Lưu vào DB. Gọi Gemini thật: 22 thẻ trong khoảng 6 giây; một lần Gemini trả 503 thì báo "AI đang quá tải" và hoàn lượt. Ảnh: `pages/create/screenshots/ai-pdf-1440.jpg`, `ai-pdf-375.jpg`.
-- **Tiếp theo:** mở PR; Leader duyệt vị trí nút và cập nhật [architecture.md](architecture.md) (module `ai.js`, `pdf-text.js`, `checked-table.js` của `pages/create/`, đường `/vendor/pdfjs/`). Nếu muốn bỏ việc `ai.js` đọc thẳng key `nholau-signed-in` thì cần `repo.js` export `isSignedIn()`. BE1 (Docker) phải giữ `node_modules/pdfjs-dist` trong image (`npm ci --omit=dev` vẫn có) và cấp quyền `ai_usage` nếu tạo role sau migration.
+- **Tiếp theo:** mở PR; Tiến Phát duyệt vị trí nút và cập nhật [architecture.md](architecture.md) (module `ai.js`, `pdf-text.js`, `checked-table.js` của `pages/create/`, đường `/vendor/pdfjs/`). Nếu muốn bỏ việc `ai.js` đọc thẳng key `nholau-signed-in` thì cần `repo.js` export `isSignedIn()`. BE1 (Docker) phải giữ `node_modules/pdfjs-dist` trong image (`npm ci --omit=dev` vẫn có) và cấp quyền `ai_usage` nếu tạo role sau migration.
 - **Vướng mắc:** `gemini-3.5-flash-lite` hay tự sửa chữ trong câu ví dụ (VD 明日 thành 明後日); server bỏ câu ví dụ không có trong PDF nên thẻ vẫn đúng nhưng một số thẻ không có ví dụ. Lỗi `pdf.js` đọc kanji thành bộ thủ Khang Hy (日 → ⽇) ở PDF in từ Chrome đã xử lý trong `pdf-text.js`.
 
 ## 2026-12-09 — Đổi hiệu ứng chuyển thẻ Ôn nhanh (S16)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** sau PR #54, thẻ kế tiếp chỉ bật lên ở đoạn cuối khi thẻ đang học đã được vuốt đi. Lúc lật, còn giữ tay kéo hoặc thả dưới ngưỡng, chỉ hiện thẻ đang học. Hiệu ứng chuyển được bỏ qua khi bật giảm chuyển động.
 - **Kiểm tra:** Edge giả lập cảm ứng ở 375px đã kiểm tra lật, kéo ngắn và bật về, vuốt qua ngưỡng, thời điểm thẻ sau bật lên, mặt trước, bộ đếm, hoàn tác và giảm chuyển động. `npm test` trên Node 24 có **172 pass, 0 fail, 8 skip** (PostgreSQL).
-- **Tiếp theo:** leader review hiệu ứng đã được At duyệt trên bản demo. Còn thử thao tác trên iPhone Safari và Android thật.
+- **Tiếp theo:** Tiến Phát review hiệu ứng đã được Trọng Phát duyệt trên bản demo. Còn thử thao tác trên iPhone Safari và Android thật.
 
 ## 2026-12-09 — Merge #53, review lại #54; màu Ôn nhanh (L3)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** approve và merge PR #53 (S15). Review lại PR #54 (S16): đã sửa các ý 1–8.
 - **Quyết định:** Ôn nhanh dùng `--deck-peach-ink` cho Chưa nhớ và `--deck-sky-ink` cho Đã nhớ, ngoại lệ của luật "màu bộ thẻ chỉ dùng qua `cover-<màu>`". Ghi ở [design.md › Màu nào dùng ở đâu](design.md#màu-nào-dùng-ở-đâu).
-- **Tiếp theo:** At cập nhật #54 từ `main`, sửa conflict ở `docs/process.md` và `docs/tasks.md`; thử trên iPhone Safari và Android thật.
+- **Tiếp theo:** Trọng Phát cập nhật #54 từ `main`, sửa conflict ở `docs/process.md` và `docs/tasks.md`; thử trên iPhone Safari và Android thật.
 ## 2026-12-09 — Sửa review Ôn nhanh (S16, PR #54)
 
-- **Người làm:** At.
-- **Đã xong:** sửa cả 6 yêu cầu bắt buộc của Leader: hai mặt và thẻ xem trước theo `deck.direction`; dùng Chưa nhớ / Đã nhớ ở toàn bộ giao diện; dùng màu đậm đào/trời trong token sẵn có, không còn `--state-*`; nhãn Mặt trước / Mặt sau; câu phụ đúng “Ôn nhanh · Kết quả không được lưu, lịch ôn không đổi”; chặn click dư tối đa 500ms, không chặn `detail=0` của Enter/trợ năng. Dùng trực tiếp `meaning`, bỏ lớp ánh xạ `definition`, thêm Esc thoát và trả focus. S16 chuyển xuống sau S14; đồng bộ main hiện tại và giữ cả nhật ký của Leader khi xử lý conflict.
+- **Người làm:** Trọng Phát.
+- **Đã xong:** sửa cả 6 yêu cầu bắt buộc của Tiến Phát: hai mặt và thẻ xem trước theo `deck.direction`; dùng Chưa nhớ / Đã nhớ ở toàn bộ giao diện; dùng màu đậm đào/trời trong token sẵn có, không còn `--state-*`; nhãn Mặt trước / Mặt sau; câu phụ đúng “Ôn nhanh · Kết quả không được lưu, lịch ôn không đổi”; chặn click dư tối đa 500ms, không chặn `detail=0` của Enter/trợ năng. Dùng trực tiếp `meaning`, bỏ lớp ánh xạ `definition`, thêm Esc thoát và trả focus. S16 chuyển xuống sau S14; đồng bộ main hiện tại và giữ cả nhật ký của Tiến Phát khi xử lý conflict.
 - **Kiểm tra:** 5 test state/cử chỉ qua, gồm thời gian giả lập và Enter/trợ năng. Node 24: **166 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL). Edge: **68 kiểm tra cảm ứng + 21 kiểm tra biên cũ qua** với nhãn mới; **44 kiểm tra review qua** ở 375/1366px, gồm bộ 挨拶 chiều Việt→Nhật với `?seed`, thẻ sau xem trước, cả hai mặt/nhãn, màu riêng, Esc trả focus, Enter ngay sau kéo và click sau khi hủy quá 500ms. Ảnh `review-stack-*` và `stack-*` đã cập nhật.
 - **Cập nhật:** đồng bộ `main` sau khi #53 merge, giữ cả hai mục nhật ký và xếp các dòng S14, S15, S16 theo thứ tự trong bảng việc.
 - **Kiểm tra sau khi đồng bộ:** `npm test` trên Node 24 có **172 pass, 0 fail, 8 skip** (PostgreSQL). Edge qua lại 68 kiểm tra cảm ứng và 44 kiểm tra review, gồm kéo theo tay, bay ra, bật về, lật thẻ và Esc trả focus.
@@ -231,36 +231,36 @@
 
 ## 2026-12-09 — Sửa review vuốt chuyển thẻ (S15, PR #53)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** chặn click dư tối đa 500ms sau vuốt/hủy, không giữ cờ vô hạn. Click `detail=0` của Enter/trợ năng không bị chặn, kể cả trong cửa sổ này. Có test với thời gian giả lập cho hạn 500ms và Enter/trợ năng; chuyển S15 xuống sau S14 trong bảng việc. Đồng bộ quyết định Ôn nhanh mới từ main, giữ cả hai nhật ký khi giải quyết conflict.
-- **Kiểm tra:** Node 24, `npm ci`/`npm test`: **167 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL); 6 test cử chỉ qua. Edge 375px thử đúng cách tái hiện Leader: Enter ngay sau vuốt, click sau 510ms và click `detail=0` đều lật ngay.
-- **Tiếp theo:** Leader review/merge #53 trước; #54 sẽ cập nhật main sau khi #53 merge. Chưa có thiết bị iPhone/Android thật để ghi kết quả, không thay bằng kết quả giả lập.
+- **Kiểm tra:** Node 24, `npm ci`/`npm test`: **167 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL); 6 test cử chỉ qua. Edge 375px thử đúng cách tái hiện Tiến Phát: Enter ngay sau vuốt, click sau 510ms và click `detail=0` đều lật ngay.
+- **Tiếp theo:** Tiến Phát review/merge #53 trước; #54 sẽ cập nhật main sau khi #53 merge. Chưa có thiết bị iPhone/Android thật để ghi kết quả, không thay bằng kết quả giả lập.
 
 ## 2026-12-09 — Review PR #53, #54; chốt chế độ Ôn nhanh (L3)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** review và yêu cầu sửa PR #53 (S15, vuốt chuyển thẻ) và PR #54 (S16, ôn nhanh bằng chồng thẻ). Cả hai: Enter / trình đọc màn hình bị nuốt sau khi vuốt (`suppressClick` không tự tắt). #54 thêm: không theo chiều học của bộ, chữ và màu trùng trạng thái thẻ SM-2.
 - **Quyết định:** giữ chế độ Ôn nhanh, không tính vào lịch ôn; hai nhóm gọi là Chưa nhớ / Đã nhớ. Chi tiết ở [product.md › Ôn nhanh](product.md#ôn-nhanh).
-- **Tiếp theo:** At sửa #53 rồi #54; merge #53 trước, #54 cập nhật từ `main` sau đó.
+- **Tiếp theo:** Trọng Phát sửa #53 rồi #54; merge #53 trước, #54 cập nhật từ `main` sau đó.
 
 ## 2026-12-08 — Ôn nhanh bằng chồng thẻ độc lập (S16)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** nhánh `feature/study-card-stack` từ `main`. Người dùng chốt đây là chế độ riêng, giữ SM-2. Trong màn chọn bộ có nút “Ôn nhanh · Chồng thẻ”; đọc `getDeck()` / `getCards()` rồi ánh xạ `meaning` thành `definition`. Phân loại chỉ giữ trong lượt ôn đang mở, không ghi thẻ hoặc lịch sử ôn.
 - **Tương tác:** chạm lật quanh trục Y 300ms; kéo theo tay qua requestAnimationFrame, nghiêng tối đa 10°, viền/nhãn cam Đang học bên trái và xanh Đã biết bên phải đậm theo khoảng kéo. Quá 30% chiều rộng hoặc vuốt nhanh thì bay ra; chưa đủ ngưỡng hoặc hủy thì spring về giữa. Thẻ kế phía sau phóng lên; thẻ mới luôn mặt trước. Khóa trong lúc bay/undo để một thao tác chỉ phân loại một thẻ. Có tiến độ, 2 bộ đếm, undo cả ở tổng kết, ôn lại nhóm đang học và học lại toàn bộ, nút/phím thay thế và giảm chuyển động. Dùng transform/opacity cho animation, không thêm thư viện.
 - **Kiểm tra:** 3 test state với mẫu `{ id, term, definition }` qua. Node 24, `npm ci` / `npm test`: **164 pass, 0 fail, 8 skip** (DB cần Docker/PostgreSQL). Edge CDP Touch: **68 kiểm tra qua** ở 360/375/390/430px, gồm kéo live/nhãn, spring, ngưỡng/vận tốc, hủy, thẻ mới mặt trước, undo, tổng kết/lặp vòng, bấm nhanh và kiểm tra dữ liệu SM-2 không đổi. **21 kiểm tra bổ sung qua** ở 320px, PC 1366px và ngang 812×375: nội dung dài, chuỗi HTML chỉ là chữ, bàn phím, phóng chữ 200%, giảm chuyển động, bộ trống và màn SM-2 cũ. Ảnh `pages/study/screenshots/stack-*`.
-- **Tiếp theo:** Leader review S16. Chưa đo 60fps trên điện thoại thật hoặc thử Safari; trên web phần kéo chạy JS theo frame, animation transform/opacity giao cho trình duyệt. Lượt ôn nhanh chưa lưu qua tải lại trang theo phạm vi đã chốt.
+- **Tiếp theo:** Tiến Phát review S16. Chưa đo 60fps trên điện thoại thật hoặc thử Safari; trên web phần kéo chạy JS theo frame, animation transform/opacity giao cho trình duyệt. Lượt ôn nhanh chưa lưu qua tải lại trang theo phạm vi đã chốt.
 
 ## 2026-12-04 — Vuốt chuyển flashcard trên cảm ứng (S15)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** nhánh `feature/study-swipe` từ `main` sau PR #52. Vuốt trái/phải gọi lại `moveCard` và hiệu ứng trượt/nghiêng S8; giữ giới hạn hai đầu, khóa khi đang lưu/lỗi và giảm chuyển động. Pointer Events chỉ nhận cảm ứng, vuốt ngang đủ 48px và rõ hướng; chặn click phát sinh sau vuốt để không lật nhầm, bỏ qua nhiều ngón/hủy thao tác. `touch-action: pan-y pinch-zoom` giữ cuộn dọc và phóng bằng hai ngón. Có lời nhắc vuốt trên thiết bị cảm ứng, giữ nút/phím thay thế.
 - **Kiểm tra:** thêm 4 test trong `pages/study/swipe.test.js`, đều qua. `npm ci` và `npm test` trên Node 24.23.0: **165 pass, 0 fail, 8 skip** (test DB cần Docker/PostgreSQL, máy này chưa có). Edge qua CDP Touch: **37 kiểm tra qua** ở 360/375/390/430px, gồm vuốt hai chiều/hai đầu, chạm lật, vuốt từ mặt sau, cuộn dọc với ví dụ dài, giảm chuyển động; click/Space desktop vẫn đúng. Ảnh `pages/study/screenshots/swipe-*.jpg`.
-- **Tiếp theo:** Leader review S15. Chưa thử Safari hoặc điện thoại thật; không thay đổi luồng lưu/chấm điểm.
+- **Tiếp theo:** Tiến Phát review S15. Chưa thử Safari hoặc điện thoại thật; không thay đổi luồng lưu/chấm điểm.
 
 ## 2026-11-30 — Trạng thái tải và lỗi mạng ở Trang chủ (BE8)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `feature/home-trang-thai-mang` từ `main` sau PR #51, chỉ sửa `pages/home/home.js`. Trang chủ đã có sẵn khung lỗi có nút "Thử lại"; nay bổ sung 4 điểm:
   - Bấm "Thử lại" thì khung lỗi đổi thành "Đang cập nhật tiến độ học tập…" (lần đầu là "Đang tải…"), nút biến mất nên không bấm lặp được. Lỗi lần nữa thì focus về nút "Thử lại".
   - Trình duyệt có mạng lại (sự kiện `online`) thì tự tải lại.
@@ -268,46 +268,46 @@
   - Tải ngầm (mỗi phút, đổi tab) bị lỗi thì báo lỗi nhưng giữ số liệu cũ và không giật focus.
 - **Sổ sách:** `tasks.md` sửa trạng thái BE6, BE7 (đã merge PR #50, #51) và BE8 Học (đã merge PR #47).
 - **Kiểm tra:** `npm test`: 161 pass, 0 fail, 8 skip (test DB bỏ qua vì máy không chạy Docker/PostgreSQL; lần này không sửa `core/`). Trình duyệt, `python -m http.server`, giả lập chế độ đăng nhập bằng cách thay `fetch` trong trang: mất mạng thì báo "Không kết nối được máy chủ…", 3 bìa bộ vẫn hiện; mạng chậm 1,2 s thì thấy "Đang cập nhật…", không có nút, lần tải chen ngang bị bỏ qua (5 lần gọi API, bằng đúng một lần tải); `401` thì có nút "Tải lại trang", sau đó `online`/đổi tab không gọi API nữa, bấm nút thì vào lại chế độ khách; có mạng lại thì khung lỗi tự ẩn. 375px không cuộn ngang. `?seed`, `?reset` chạy như cũ. Chưa có bước "lần đầu mở trang đã lỗi" trên server thật (server tĩnh trả 404 cho `/api/me` nên luôn về chế độ khách), nhánh đó dùng chung code, chỉ khác chữ.
-- **Tiếp theo:** thử lại trên `localhost:3000` với Node + PostgreSQL (tắt DB giữa chừng); Daika, kakushi làm BE8 cho Album, Tạo thẻ.
+- **Tiếp theo:** thử lại trên `localhost:3000` với Node + PostgreSQL (tắt DB giữa chừng); Tấn Phát, Thuận Phát làm BE8 cho Album, Tạo thẻ.
 
 ## 2026-11-29 — Đưa dữ liệu khách lên tài khoản (BE7)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `core/dua-du-lieu-khach` từ `main` sau PR #49, PR #51. `core/guest-upload.js` (mới): ngay sau đăng nhập, nếu máy có dữ liệu khách thì hỏi "Bạn đang có dữ liệu trên máy. Đưa lên tài khoản?" kèm số bộ thẻ, thẻ, lượt ôn; đưa lên thì gửi bộ → thẻ → lượt ôn, xong hết thì xóa khỏi máy, lỗi thì báo trong hộp thoại và cho "Thử lại". `core/storage.js` thêm `readGuestData`, `uploadGuestData` (chia batch theo 1000 bản ghi và dưới 2 MB), `removeGuestData`, không phụ thuộc chế độ đã nhớ. `core/account.js` đăng ký bằng `onSignIn()`. Không sửa `server/`, `db/`, `pages/`.
 - **Quyết định (người dùng chốt, ghi ở product.md):** đưa lên xong thì xóa dữ liệu trên máy; bấm "Không" thì lần đăng nhập sau hỏi lại; bản ghi không hợp lệ bị bỏ qua và báo số lượng; `?seed` đưa lên như dữ liệu thường.
 - **Tìm thấy khi làm:** (1) server trả `404` cho **cả batch** (rollback) khi có id đã thuộc tài khoản khác, nên không ghi chéo được; xóa dữ liệu khỏi máy sau khi đưa lên tránh được trường hợp này. (2) `?seed` sinh mốc thời gian lẻ (VD `reviewedAt` `…810.64`) mà server chỉ nhận số nguyên ms: `prepareGuestData` làm tròn, nếu không thì hơn nửa dữ liệu mẫu bị bỏ.
 - **Kiểm tra:** Docker PostgreSQL 16, `npm ci` và `REQUIRE_TEST_POSTGRES=1 npm test`: **176 pass, 0 fail, 0 skip** (thêm `tests/guest-upload.test.js` fetch giả: thứ tự, chia batch theo số lượng và kích thước, lỗi giữa chừng rồi thử lại; `tests/api/guest-upload.test.js` trên DB thật: gửi 2 lần không nhân đôi, server có tiến độ mới hơn thì giữ, user B không ghi chéo dữ liệu của A). `localhost:3000` (Node + PostgreSQL): khách `?seed` + 1 bộ tự tạo, học 2 thẻ → đưa lên tài khoản thử A: DB 4 bộ / 45 thẻ / 275 lượt ôn, khớp Trang chủ và Album ở chế độ đăng nhập, localStorage trống. Tài khoản thử B, giả lập mất mạng ở batch thẻ: báo lỗi, DB dở 3 bộ / 0 thẻ, máy còn đủ; "Thử lại" → 3 / 42 / 279, không nhân đôi. 375px không cuộn ngang, có dòng "Bỏ qua 1 thẻ không hợp lệ"; "Không" giữ dữ liệu; Console không lỗi; khách không gọi `/api/`, `?reset` chạy như cũ.
-- **Tiếp theo:** bấm nút Google thật bằng Chrome trên `localhost:3000` (lần này Chrome extension không kết nối, nên phiên thử tạo bằng `signSession` và gọi thẳng `offerGuestUpload()`, đúng hàm `onSignIn` chạy); Leader review PR.
+- **Tiếp theo:** bấm nút Google thật bằng Chrome trên `localhost:3000` (lần này Chrome extension không kết nối, nên phiên thử tạo bằng `signSession` và gọi thẳng `offerGuestUpload()`, đúng hàm `onSignIn` chạy); Tiến Phát review PR.
 
 ## 2026-11-29 — Làm rõ dải màu thẻ theo review PR #49 (S14)
 
-- **Người làm:** At.
-- **Đã xong:** đồng bộ commit ghép BE6 của Leader; đổi một dòng CSS dải đầu thẻ từ `--cover-bg` sang `--cover-ink`, áp dụng cho cả hai mặt và mọi bộ. Cập nhật ảnh PC/mobile trong PR #49.
+- **Người làm:** Trọng Phát.
+- **Đã xong:** đồng bộ commit ghép BE6 của Tiến Phát; đổi một dòng CSS dải đầu thẻ từ `--cover-bg` sang `--cover-ink`, áp dụng cho cả hai mặt và mọi bộ. Cập nhật ảnh PC/mobile trong PR #49.
 - **Kiểm tra:** Edge, 18 trường hợp (6 màu × 375/1366/2560px): dải cả hai mặt trùng màu đậm cạnh tên bộ, không tràn ngang; màu đào ra `rgb(122, 64, 31)` theo yêu cầu review. Không chạy lại toàn bộ `npm test` vì chỉ đổi màu CSS; chưa thử điện thoại thật.
-- **Tiếp theo:** Leader review lại PR #49.
+- **Tiếp theo:** Tiến Phát review lại PR #49.
 
 ## 2026-11-28 — Giao diện Học ưu tiên mobile và màu bộ (S14)
 
 - **Điều chỉnh theo người dùng:** câu ví dụ căn giữa trên cả PC/mobile. Edge: câu ngắn và dài ở 375, 1366, 2560px đều căn giữa và không tràn ngang; cập nhật ảnh mặt sau trong PR #49.
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** nhánh `feature/study-mobile-design` từ `main` sau PR #47, theo đề xuất người dùng đã duyệt. Mobile gộp tiêu đề/Thoát và chiều học/bộ đếm thành hai hàng, bỏ khung bộ đếm và khung chấm dư thừa; giữ 4 nút chấm luôn hiện, ≥48px và khoảng tránh thanh điều hướng. Chữ Nhật 40–48px, nghĩa Việt 24–28px, furigana 16–18px, ví dụ 18–20px theo token hiện có. Câu dài được xuống dòng và cuộn trang để đọc đủ.
 - **Màu và cấu trúc:** lấy 6 màu từ `deck.color` bằng class `cover-*` có sẵn cho chấm cạnh tên và dải đầu thẻ. Hai mặt trắng, chữ đậm; màu 4 nút đánh giá cố định. Ví dụ gắn `lang="ja"`; gợi ý Space dành cho desktop, mobile hiện lời nhắc chạm. Chỉ sửa `pages/study/` và tài liệu tiến độ, không đổi token chung hoặc luồng dữ liệu.
 - **Kiểm tra:** Node 24 + PostgreSQL 16, `npm ci` và `npm test`: **150 pass, 0 fail, 0 skip**. Edge headless: **35 kiểm tra thiết kế qua**, các chiều rộng 320/360/375/390/430/768/1366/1920/2560 và ngang 812×375; cả hai mặt, 6 màu bộ, 2 chiều học và tải lại, ví dụ dài, chữ phóng 200%, giảm chuyển động. Không cuộn ngang; ở 375×812 với nội dung ngắn thấy thẻ và 4 nút trên thanh điều hướng. **36 kiểm tra hồi quy BE8 qua**, gồm chậm/mất mạng, lỗi 409/401, xóa thẻ/bộ và retry; thử riêng đủ 4 tooltip/phím 1–4 lưu đúng mức đánh giá. Ảnh `pages/study/screenshots/design-*`.
-- **Tiếp theo:** Leader review S14. Chưa thử Safari hoặc điện thoại thật; câu ví dụ dài/chữ phóng lớn có thể cần cuộn trang theo thiết kế.
+- **Tiếp theo:** Tiến Phát review S14. Chưa thử Safari hoặc điện thoại thật; câu ví dụ dài/chữ phóng lớn có thể cần cuộn trang theo thiết kế.
 ## 2026-11-29 — Thử đăng nhập Google thật trên localhost (BE6)
 
-- **Người làm:** Leader.
-- **Đã xong:** thử PR #50 với OAuth client ID của Daika trên `http://localhost:3000` (server Node + PostgreSQL 16 trong Docker), bằng Chrome. Bảng "Tài khoản" hiện nút "Đăng nhập bằng Google", Console không lỗi. Đăng nhập xong thì server tạo user có `google_sub` và avatar, trang tải lại, nút thành avatar, bảng có tên, email, "Đăng xuất". Đăng xuất đưa trang về khách, `nholau-signed-in` là `null`.
+- **Người làm:** Tiến Phát.
+- **Đã xong:** thử PR #50 với OAuth client ID của Tấn Phát trên `http://localhost:3000` (server Node + PostgreSQL 16 trong Docker), bằng Chrome. Bảng "Tài khoản" hiện nút "Đăng nhập bằng Google", Console không lỗi. Đăng nhập xong thì server tạo user có `google_sub` và avatar, trang tải lại, nút thành avatar, bảng có tên, email, "Đăng xuất". Đăng xuất đưa trang về khách, `nholau-signed-in` là `null`.
 - **Tiếp theo:** thử lại trên domain thật sau BE9 (thêm origin domain vào OAuth client) rồi đánh BE6 Xong; BE7 nối vào `onSignIn()`.
 - **Vướng mắc:** khung trình duyệt trong app Claude không mở được popup Google, phải thử bằng Chrome.
 
 ## 2026-11-28 — Nút đăng nhập/đăng xuất Google (BE6)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `core/dang-nhap-google`, PR #50.
   - `core/account.js` (mới): nút "Tài khoản" ở cột điều hướng, `startPage()` tự gọi nên không sửa JS trang nào. Khách bấm nút thì mở bảng, tải client ID và script Google, vẽ nút "Đăng nhập bằng Google"; Google trả `credential` → `POST /api/auth/google` → `rememberSignedIn(true)` → tải lại trang. Đã đăng nhập: avatar + tên trên nút, bảng có email và nút "Đăng xuất" (`POST /api/auth/logout` → `rememberSignedIn(false)` → `disableAutoSelect()` → tải lại). Tên, email, avatar dựng bằng `h()`; avatar chỉ nhận `https:`, `referrerpolicy="no-referrer"`, ảnh lỗi thì hiện chữ cái đầu. Có `onSignIn(fn)` để BE7 nối vào sau đăng nhập.
   - 4 file HTML: thêm nút `rail-account` và `account-panel` sau nút furigana. `styles/base.css`: CSS nút và bảng; điện thoại thành ô thứ 6 trên thanh tab.
-  - `server/routes/auth.js`: thêm `GET /api/auth/config` trả `{ googleClientId }` từ `.env`, thiếu thì `503` (file của Daika, Leader chốt cách này).
+  - `server/routes/auth.js`: thêm `GET /api/auth/config` trả `{ googleClientId }` từ `.env`, thiếu thì `503` (file của Tấn Phát, Tiến Phát chốt cách này).
   - Test: `tests/account.test.js` (fetch giả, không gọi Google), thêm test `GET /api/auth/config` trong `tests/api/auth.test.js`.
 - **Quyết định:** client ID lấy từ `GET /api/auth/config`; nút tài khoản ở 375px là ô thứ 6 trên thanh tab; script Google chỉ tải khi mở bảng đăng nhập hoặc bấm Đăng xuất. Ghi ở architecture.md, design.md, backend-trien-khai.md.
 - **Kiểm tra:** `REQUIRE_TEST_POSTGRES=1 npm test` (Docker, PostgreSQL 16): **162 pass, 0 fail, 0 skip**. `python -m http.server`: khách không có request `/api/` hay tới Google, `?seed` chạy như cũ; bấm "Tài khoản" thì báo cần máy chủ Node (Console có dòng 404 của trình duyệt sau khi bấm). Server Node + PostgreSQL trong Docker, phiên thử tạo bằng `signSession`: đã đăng nhập thì dữ liệu đọc từ `/api/*`, nút và bảng đúng ở 1440px, 375px, 320px, không cuộn ngang; Đăng xuất xóa cookie và dấu, trang về khách không gọi `/api`. Ở 320px nhãn "Trang chủ", "Tài khoản" bị cắt "…".
@@ -316,43 +316,43 @@
 
 ## 2026-11-27 — Sửa theo review PR #47 (BE8)
 
-- **Người làm:** At.
-- **Đã xong:** đọc lại AGENTS và quy ước dự án, đồng bộ commit `fd0c2b3` của nhánh PR (đã chứa B6). Sửa đủ 4 góp ý của Leader: mất thẻ khi chấm/hoàn tác thì tự đọc lại hàng đợi, giữ phiên và thống kê; mất bộ thì về màn chọn bộ và bỏ nút thử lại; truyền cờ `write` riêng thay vì so chữ thông báo; phân biệt yêu cầu chưa rõ kết quả với thao tác đã được xác nhận lưu trước khi lỗi tải hàng đợi.
+- **Người làm:** Trọng Phát.
+- **Đã xong:** đọc lại AGENTS và quy ước dự án, đồng bộ commit `fd0c2b3` của nhánh PR (đã chứa B6). Sửa đủ 4 góp ý của Tiến Phát: mất thẻ khi chấm/hoàn tác thì tự đọc lại hàng đợi, giữ phiên và thống kê; mất bộ thì về màn chọn bộ và bỏ nút thử lại; truyền cờ `write` riêng thay vì so chữ thông báo; phân biệt yêu cầu chưa rõ kết quả với thao tác đã được xác nhận lưu trước khi lỗi tải hàng đợi.
 - **Cấu trúc:** tách màn chọn bộ và phím tắt thành module trong `pages/study/`; phần tạo nút chấm đặt trong `queue-view.js`, `study.js` còn dưới 300 dòng. Không đổi core/server hoặc quy tắc dữ liệu.
 - **Kiểm tra:** Node 24 + PostgreSQL 16, `npm ci` và `npm test`: **150 pass, 0 fail, 0 skip**. Edge 1440×1000 và 375×812: **36 kiểm tra qua**, gồm xóa thẻ từ nơi khác khi chấm/undo, giữ tổng số thẻ đã học, xóa bộ lúc mở hoặc trong phiên, xác nhận đã lưu khi lỗi đọc sau review/undo; vẫn khóa phím/nút và retry không gửi lại POST. Chế độ khách `?seed`/`?reset` vẫn chạy; ảnh bổ sung `be8-*-deleted-card.jpg`, `be8-*-deleted-deck.jpg`.
-- **Tiếp theo:** Leader review lại PR #47. Các lần sau tách PR theo mã task như góp ý, không gộp việc S3 mới vào BE8.
+- **Tiếp theo:** Tiến Phát review lại PR #47. Các lần sau tách PR theo mã task như góp ý, không gộp việc S3 mới vào BE8.
 
 ## 2026-11-27 — Gợi ý phím tắt trên nút chấm (S3)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** thêm tooltip khi rê chuột lên từng nút: “Nhấn phím 1 để chọn Lại”, 2 → Khó, 3 → Tốt, 4 → Dễ. Giữ xử lý phím 1–4 đang có, bao gồm khóa khi đang gửi hoặc lỗi mạng.
 - **Kiểm tra:** Edge, lật mặt sau rồi rê chuột và nhấn từng phím 1–4: đủ 4 tooltip đúng và 4 lượt ôn lưu đúng rating, không cần click nút. Thay đổi bổ sung trong PR #47.
-- **Tiếp theo:** Leader review PR #47.
+- **Tiếp theo:** Tiến Phát review PR #47.
 
 ## 2026-11-27 — Trạng thái tải và lỗi mạng ở trang Học (BE8)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** nhánh `feature/study-network` từ `main` mới nhất. Hiện trạng thái tải bộ/thẻ, lưu lượt chấm, hoàn tác và lưu chiều học; có `aria-busy` và thông báo trạng thái. Khóa nút chấm, lật/chuyển thẻ, đổi chiều và hoàn tác cùng phím tắt trong lúc gửi. Tách feedback và phần trình bày hàng đợi vào module riêng trong `pages/study/`.
 - **Lỗi và thử lại:** giữ thẻ khi lỗi, khóa thao tác tới khi đọc lại dữ liệu thành công. Nút thử lại chỉ đọc hàng đợi, không tự gửi lại lượt chấm/hoàn tác; lỗi mạng sau ghi nhắc yêu cầu có thể đã lưu. Lỗi 409 hiện thông báo từ core; hết phiên yêu cầu tải lại trang. Giữ thẻ vừa hoàn tác nếu server đã lưu nhưng lần tải hàng đợi tiếp theo bị lỗi.
 - **Kiểm tra:** `npm ci`; `npm test` bằng Node 24.22.3 + PostgreSQL 16: **147 pass, 0 fail, 0 skip**. Edge headless 1440×1000 và 375×812: **22 kiểm tra qua** với API giả lập chậm/mất mạng/409/401, bấm phím liên tục chỉ gửi 1 POST, retry không gửi lại POST, lưu hoặc undo thành công rồi lỗi đọc vẫn phục hồi đúng; không lỗi JS ngoài lỗi mạng HTTP cố ý; không cuộn ngang, nút chấm ≥48px. Chế độ khách thật với `?seed`/`?reset` vẫn chạy. Ảnh `pages/study/screenshots/be8-*`.
-- **Tiếp theo:** Leader review phần Học của BE8; các trang khác theo người phụ trách. BE14 vẫn còn bước kiểm tra Docker sau BE1; lỗi B6 thuộc Daika, không sửa trong PR này.
+- **Tiếp theo:** Tiến Phát review phần Học của BE8; các trang khác theo người phụ trách. BE14 vẫn còn bước kiểm tra Docker sau BE1; lỗi B6 thuộc Tấn Phát, không sửa trong PR này.
 ## 2026-11-27 — Giữ phiên khi máy chủ chưa xác thực được (B6)
 
-- **Người làm:** Daika (Banana).
+- **Người làm:** Tấn Phát (Banana).
 - **Đã xong:** nhánh `fix/b6-auth-server-error`. Sửa `requireAuth`, kiểm tra khóa HS256 và miền giá trị `tv`. Cập nhật hợp đồng lỗi ở `backend-trien-khai.md` và test cả API lẫn dấu đăng nhập của frontend.
 - **Quyết định:** trả 401 khi thiếu phiên hoặc có bằng chứng phiên vô hiệu. Khi cấu hình, bộ xác minh hoặc PostgreSQL lỗi, chặn request bằng 503 để trình duyệt giữ dấu cho lần thử sau.
 - **Kiểm tra:** trên code cũ, thiếu khóa, DB từ chối kết nối và thu quyền `SELECT` đều trả nhầm 401. Vòng phản biện phát hiện thêm khóa PEM, lỗi nội bộ của bộ xác minh và `tv` vượt kiểu `INT`. Sau khi sửa, `npm test` và `REQUIRE_TEST_POSTGRES=1 npm test` đều đạt 150/150 trên Node 24.22.1, PostgreSQL 16.16. Chromium 156 giữ dấu qua lần tải lại khi ngắt TCP, dùng lại cùng cookie khi DB phục hồi và xóa dấu sau khi thu hồi phiên.
-- **Tiếp theo:** Leader review B6. Luồng giao diện đăng nhập thuộc BE6.
+- **Tiếp theo:** Tiến Phát review B6. Luồng giao diện đăng nhập thuộc BE6.
 
-## 2026-11-26 — Ghi lỗi B6 cho Daika
+## 2026-11-26 — Ghi lỗi B6 cho Tấn Phát
 
-- **Người làm:** Leader.
-- **Đã xong:** nhánh `docs/ghi-loi-b6`, chỉ `docs/tasks.md`. Thêm bảng "Lỗi đang mở" với B6 (`requireAuth` trả 401 khi PostgreSQL lỗi, tìm khi làm BE5), giao Daika. Sửa trạng thái BE5 thành "PR #45".
-- **Tiếp theo:** Daika sửa B6; Leader làm BE6.
+- **Người làm:** Tiến Phát.
+- **Đã xong:** nhánh `docs/ghi-loi-b6`, chỉ `docs/tasks.md`. Thêm bảng "Lỗi đang mở" với B6 (`requireAuth` trả 401 khi PostgreSQL lỗi, tìm khi làm BE5), giao Tấn Phát. Sửa trạng thái BE5 thành "PR #45".
+- **Tiếp theo:** Tấn Phát sửa B6; Tiến Phát làm BE6.
 
 ## 2026-11-26 — storage.js 2 chế độ (BE5)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `core/storage-2-che-do`.
   - `core/storage.js`: chế độ khách (localStorage, như cũ) và chế độ đăng nhập (`fetch` tới `/api`, đường dẫn tính từ vị trí file nên chạy ở mọi trang). Thêm `session()`, `isSignedIn()`, `rememberSignedIn()`; `put` nhận `{ expectedUpdatedAt }`; `list` nhận bộ lọc `deckId` / `from` / `to`; 3 thao tác nhiều bước `review`, `undoReview`, `removeDeck` gọi route transaction của server. Lỗi HTTP đổi thành `ValidationError`, `NotFoundError`, `ConflictError`, `AuthError`, `NetworkError` (3 lớp sau mới, trong `core/models.js`).
   - `core/repo.js`: `updateDeck`, `updateCard`, `resetCard` gửi `expectedUpdatedAt`; `reviewCard` / `undo` / `deleteDeck` dùng 3 thao tác trên; `getCards`, `getReviewLogs` truyền bộ lọc xuống. `reviewCard` đặt `updatedAt = max(now, updatedAt cũ + 1)` để đồng hồ máy chậm hơn server không bị 409 oan.
@@ -362,25 +362,25 @@
 - **Quyết định:** chỉ hỏi `GET /api/me` khi trình duyệt có dấu `nholau-signed-in` (BE6 ghi sau khi đăng nhập). Hỏi mọi lần thì khách luôn nhận 401 (server Node) hoặc 404 (`python -m http.server`), Chrome ghi thành lỗi đỏ trong Console ở mọi trang. Mất dấu chỉ làm app coi là khách tới khi đăng nhập lại.
 - **Kiểm tra:** `npm test` (Docker chạy) 147 test, 147 pass. Trình duyệt, khách trên `python -m http.server` và server Node: `?seed`, 4 trang, `?reset` chạy như cũ, không có request `/api/`, Console không lỗi. Đã đăng nhập (server Node + PostgreSQL 16 trong Docker, cookie phiên tự ký cho user thử): `?reset` bị chặn, localStorage của khách còn nguyên; tạo bộ 2 thẻ ở Tạo thẻ lưu lên DB; Học chấm Tốt → DB có 1 lượt ôn, `Z` hoàn tác → mất lượt ôn, `reps` về 0; Album hiện đúng bộ; xóa cookie → 1 lỗi 401, app về khách và xóa dấu.
 - **Tiếp theo:** BE6 (nút đăng nhập/đăng xuất, gọi `rememberSignedIn`), rồi BE7, BE8.
-- **Vướng mắc:** `server/auth/middleware.js` (Daika) trả 401 cả khi PostgreSQL lỗi, nên đã đăng nhập mà DB sập thì app báo "Phiên đăng nhập đã hết hạn" thay vì lỗi máy chủ. Nên đổi thành 500/503 ở nhánh `catch`.
+- **Vướng mắc:** `server/auth/middleware.js` (Tấn Phát) trả 401 cả khi PostgreSQL lỗi, nên đã đăng nhập mà DB sập thì app báo "Phiên đăng nhập đã hết hạn" thay vì lỗi máy chủ. Nên đổi thành 500/503 ở nhánh `catch`.
 
 ## 2026-11-26 — Dọn bảng việc sau khi merge L16, L17; dời BE1 về cuối
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `core/storage-2-che-do`. Bỏ 2 dòng L16, L17 bị lặp do merge PR #43 và #44 trong bảng backend ở `tasks.md` (giữ dòng **Xong**). Kiểm tra lại L17: `gh api repos/ngphat516/Nihongo-Flashcard --jq '.security_and_analysis'` vẫn trả `secret_scanning` và `secret_scanning_push_protection` là `enabled`.
 - **Quyết định:** BE1 (Docker) dời về cuối. BE5–BE8 nối frontend chạy được với Node + PostgreSQL trên máy. Làm sau BE1: BE9, bước chạy lại trên Docker của BE14, BE11. Cần chừa vài ngày trước hạn nộp cho BE1 + BE9.
 - **Tiếp theo:** BE5.
 
 ## 2026-11-26 — Bật Secret scanning và Push protection (L17)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/l17-secret-scanning`, chỉ `docs/`. Bật bằng `gh api -X PATCH repos/ngphat516/Nihongo-Flashcard` (tài khoản admin `ngphat516`) với `secret_scanning` và `secret_scanning_push_protection` là `enabled`.
 - **Kiểm tra:** `gh api repos/ngphat516/Nihongo-Flashcard --jq '.security_and_analysis'` trả `secret_scanning` và `secret_scanning_push_protection` cùng `"status": "enabled"` (đọc trước khi PATCH thì cả hai đã bật sẵn; PATCH giữ nguyên). `.gitignore` có `.env`, `.env.*`, `!.env.example` (PR #41); `git ls-files | grep -i '\.env'` không ra file nào.
 - **Tiếp theo:** L16 (bỏ `jlpt`), rồi BE5.
 
 ## 2026-11-26 — Bỏ trường jlpt (L16)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `core/bo-jlpt`.
   - `core/models.js`: bỏ `JLPT_LEVELS`, `jlpt` trong typedef `Card`, `CARD_FIELDS`, `makeCard`, `validateCard`. Gửi `jlpt` vào `createCard`, `createCards`, `updateCard` thì bị bỏ qua, không lỗi.
   - `core/migrate.js`: thẻ còn trường `jlpt` (tạo từ L6 đến trước L16) được chuyển một lần: xóa `jlpt`, giữ nội dung và tiến độ. `needsUpgrade` thêm `'jlpt' in card`, nếu không thẻ dạng L6 sẽ giữ `jlpt` mãi trong localStorage.
@@ -394,49 +394,49 @@
 
 ## 2026-11-25 — Gom việc backend về một bảng
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/gom-bang-backend`, chỉ `docs/`. Trong [tasks.md](tasks.md#bảng-việc-backend-và-ai), 4 bảng theo vai và mục "Backend đợt đầu" ở Đã xong gộp thành **một bảng** có cột Ai, xếp theo GĐ, giữ cả việc đã xong (Trạng thái **Xong** kèm số PR). Dòng "Xong khi" gom thành một danh sách dưới bảng. L16, L17 chỉ còn ở bảng này, bỏ khỏi bảng "Việc đang mở" cho khỏi trùng.
 - **Quyết định:** riêng bảng backend và AI giữ việc đã xong trong bảng, không chuyển xuống Đã xong, để tìm một chỗ là thấy hết.
-- **Tiếp theo:** như mục dưới: kakushi BE1, Leader L16, L17, BE5.
+- **Tiếp theo:** như mục dưới: Thuận Phát BE1, Tiến Phát L16, L17, BE5.
 
 ## 2026-11-25 — Chốt GĐ0, đồng bộ bảng việc theo 4 vai (GĐ0)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/dong-bo-tasks-gd0`, chỉ tài liệu, `.github/` và `.gitignore`, không sửa code.
   - [tasks.md](tasks.md#backend-và-ai): bỏ mục tạm "Triển khai API theo phân công 4 vai", bảng BE/AI và mục chi tiết chia theo ngày 2026-11-22; viết lại phần Backend và AI theo 4 vai của [backend-trien-khai.md](backend-trien-khai.md) (sơ đồ thứ tự có mã task, bảng 4 vai, mỗi vai một bảng việc và dòng "Xong khi"). Thêm mã BE12 (DB), BE13 (khung Express), BE14 (test 2 user trên DB thật), L17 (Secret scanning). Việc đã xong chuyển xuống Đã xong.
   - [backend.md](backend.md): Tech stack đổi Express 5, `pg`, đăng nhập, migration sang Đã chốt, thêm dòng Node.js 24 và Chế độ khách; Hợp đồng chung trỏ sang bản đầy đủ ở mục 2 của backend-trien-khai.md; Chưa chốt chỉ còn hạn nộp và vị trí giao diện AI. `backend-trien-khai.md` ghi đã chốt, gắn mã task vào mục 4 và 5. `product.md`, `AGENTS.md` (`api/` → `server/`, thêm backend-trien-khai.md) sửa theo.
-  - `.gitignore` thêm `.env`, `.env.*`, `!.env.example`, `backups/`, `docker-compose.override.yml`. Theo PR #35 file này của kakushi, nhưng server đã đọc `JWT_SECRET`, `DATABASE_URL`, `GOOGLE_CLIENT_ID` từ biến môi trường nên Leader làm luôn. Đã kiểm tra `git ls-files`: chưa có file `.env` nào trong repo.
-  - `.github/CODEOWNERS`: phần Backend gắn reviewer theo 4 vai (mục 2.1); `server/errors.js`, `server/validate.js` giao At (người viết).
+  - `.gitignore` thêm `.env`, `.env.*`, `!.env.example`, `backups/`, `docker-compose.override.yml`. Theo PR #35 file này của Thuận Phát, nhưng server đã đọc `JWT_SECRET`, `DATABASE_URL`, `GOOGLE_CLIENT_ID` từ biến môi trường nên Tiến Phát làm luôn. Đã kiểm tra `git ls-files`: chưa có file `.env` nào trong repo.
+  - `.github/CODEOWNERS`: phần Backend gắn reviewer theo 4 vai (mục 2.1); `server/errors.js`, `server/validate.js` giao Trọng Phát (người viết).
   - Sắp lại các mục 2026-11-24 và 2026-11-25 bên dưới cho đúng "mới nhất ở trên", không sửa chữ bên trong.
-- **Quyết định (GĐ0, Leader, 2026-11-25):**
+- **Quyết định (GĐ0, Tiến Phát, 2026-11-25):**
   1. Chia việc y như [backend-trien-khai.md](backend-trien-khai.md) (PR #35): đúng 4 vai, phạm vi file, lộ trình. Thay cho cách chia ngày 2026-11-22. Không đổi người làm, không chuyển việc sang GĐ khác.
   2. Đã chốt: Express 5, `pg` + SQL có tham số, Google OAuth + JWT `HS256` trong cookie `nholau_session`, migration SQL đánh số + `db/migrate.js`, Node.js 24. Chế độ khách: giữ localStorage; đăng nhập lần đầu mà máy có dữ liệu thì hỏi "Đưa dữ liệu trên máy lên tài khoản?".
   3. Còn chưa chốt: hạn nộp phần backend; vị trí giao diện AI (chốt sau AI3, AI4).
 - **Trạng thái thật** (kiểm tra ở `084b3b7`):
-  - PR #36 (Daika): `001_init.sql`, `db/migrate.js`, `server/db/pool.js`, `server/auth/*`, `server/routes/auth.js`. Đã merge.
-  - PR #37 (At): `server/index.js`, health, collections, reviews, `tests/api/*`. Đã merge; `npm test` trên PostgreSQL 16 thật 129/129.
-  - PR #38 (At): lật thẻ dọc, chuyển thẻ 3D (S8). Đã merge.
-  - PR #39, #40 (Leader): vá kế hoạch, đồng bộ Node 24. Đã merge.
+  - PR #36 (Tấn Phát): `001_init.sql`, `db/migrate.js`, `server/db/pool.js`, `server/auth/*`, `server/routes/auth.js`. Đã merge.
+  - PR #37 (Trọng Phát): `server/index.js`, health, collections, reviews, `tests/api/*`. Đã merge; `npm test` trên PostgreSQL 16 thật 129/129.
+  - PR #38 (Trọng Phát): lật thẻ dọc, chuyển thẻ 3D (S8). Đã merge.
+  - PR #39, #40 (Tiến Phát): vá kế hoạch, đồng bộ Node 24. Đã merge.
   - Chưa có: Docker, `.env.example`, `server/ai/`, `002_ai_usage.sql`, pdf.js; L16; BE5–BE7 (frontend vẫn chỉ dùng localStorage).
-- **Tiếp theo:** kakushi làm BE1 (đang chặn chạy bằng Docker và deploy; nhớ tạo role `nholau_app` và cấp quyền, `001_init.sql` chưa làm việc này). Leader làm L16, BE5 và tự kiểm tra L17 trong Settings.
+- **Tiếp theo:** Thuận Phát làm BE1 (đang chặn chạy bằng Docker và deploy; nhớ tạo role `nholau_app` và cấp quyền, `001_init.sql` chưa làm việc này). Tiến Phát làm L16, BE5 và tự kiểm tra L17 trong Settings.
 
 ## 2026-11-25 — Hoàn tất kiểm thử API PostgreSQL (BE3, BE4, BE10)
 
-- **Người làm:** At.
-- **Đã xong:** đồng bộ `api/crud-reviews` với `main` sau DB/auth; sửa PUT dùng riêng `expectedUpdatedAt` tùy chọn, undo chỉ nhận `{ card }`, giữ auth trước collections và sửa Referrer-Policy theo môi trường. PR #37 chuyển base sang `main` để Leader review.
+- **Người làm:** Trọng Phát.
+- **Đã xong:** đồng bộ `api/crud-reviews` với `main` sau DB/auth; sửa PUT dùng riêng `expectedUpdatedAt` tùy chọn, undo chỉ nhận `{ card }`, giữ auth trước collections và sửa Referrer-Policy theo môi trường. PR #37 chuyển base sang `main` để Tiến Phát review.
 - **Kiểm tra:** `npm ci` và `npm test` trên Node 24.22.3, PostgreSQL 16.11: **129 pass, 0 fail, 0 skip**. Gồm DB/migration, auth, 2 user không truy cập chéo, CRUD/filter, xung đột 409 khi ghi đồng thời, rollback, nhập lại không đè tiến độ, review/undo idempotent, chặn undo lượt cũ và giữ nội dung thẻ đã sửa.
 - **Quyết định:** máy này không có Docker; bổ sung `TEST_POSTGRES_BIN` để test tự tạo cluster PostgreSQL 16 tạm trên loopback, mật khẩu ngẫu nhiên, dọn sau test. Không đổi cách chạy Docker mặc định, không thêm dependency và không dùng dữ liệu ứng dụng. Cách chạy ở README.
-- **Tiếp theo:** Leader review/merge PR #37; nối frontend và AI theo phân công. Chưa sửa core/storage hoặc triển khai lên bản thật.
+- **Tiếp theo:** Tiến Phát review/merge PR #37; nối frontend và AI theo phân công. Chưa sửa core/storage hoặc triển khai lên bản thật.
 
 ## 2026-11-25 — Đồng bộ Node 24 trong tài liệu
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/node-24`, chỉ tài liệu. `AGENTS.md` và [architecture.md](architecture.md) đổi Node 20 thành Node 24, khớp `engines` trong `package.json` (PR #36). `AGENTS.md` thêm bước `npm ci` trước `npm test`, vì test backend cần thư viện trong `node_modules`.
 - **Tiếp theo:** GĐ1.
 
 ## 2026-11-25 — Vá kế hoạch triển khai backend (PR #35)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/va-ke-hoach-backend`, chỉ tài liệu. Vá 6 điểm trong [backend-trien-khai.md](backend-trien-khai.md), sửa bảng Idempotency trong [backend.md](backend.md):
   1. Hoàn tác chỉ nhận `{ card }` (thẻ trước lượt ôn), không khôi phục từ `review_logs` vì bảng thiếu `due`, `step`, `reps`, `lapses`, `last_review`.
   2. Thứ tự gắn router: `collections` luôn để cuối, nếu không `GET /api/me` khớp `/api/:c` và trả `404`.
@@ -449,22 +449,22 @@
 
 ## 2026-11-24 — Lật thẻ dọc và chuyển thẻ 3D (S8)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** theo lựa chọn người dùng, lật đáp án theo trục X (trên–dưới), chuyển thẻ bằng mũi tên có trượt/nghiêng nhẹ 420ms theo hướng. Animation điều hướng bị hủy khi hiện thẻ mới; kết thúc trở về transform none. Mobile bật preserve-3d cho cả trạng thái đã lật để mặt sau không bị ngược. Tắt chuyển động 3D khi prefers-reduced-motion bật.
 - **Kiểm tra:** Chrome 1440×1000 và 375×800, Space lật hai mặt, mũi tên chuyển liên tiếp và reset, không có lỗi Console. Ở mobile không cuộn ngang, bốn nút chấm trên nav. Chế độ giảm chuyển động có transform none. Ảnh motion-pc-*.jpg và motion-mobile-*.jpg.
-- **Tiếp theo:** Leader review nhánh feature/study-motion.
+- **Tiếp theo:** Tiến Phát review nhánh feature/study-motion.
 
-## 2026-11-24 — API của At: khung server, CRUD và giao dịch
+## 2026-11-24 — API của Trọng Phát: khung server, CRUD và giao dịch
 
-- **Người làm:** At.
-- **Đã viết:** `api/crud-reviews` dựa trên `db/init-auth` (schema/pool/auth của Daika). `createApp()` không listen khi import; health kiểm tra DB; allowlist file tĩnh, chặn file test/ảnh review, header bảo mật, JSON tối đa 2 MB, lỗi JSON thống nhất. Mapper BIGINT ↔ số, không lộ user_id; kiểm tra dữ liệu theo core và kiểm tra đầy đủ tiến độ/log phía server.
+- **Người làm:** Trọng Phát.
+- **Đã viết:** `api/crud-reviews` dựa trên `db/init-auth` (schema/pool/auth của Tấn Phát). `createApp()` không listen khi import; health kiểm tra DB; allowlist file tĩnh, chặn file test/ảnh review, header bảo mật, JSON tối đa 2 MB, lỗi JSON thống nhất. Mapper BIGINT ↔ số, không lộ user_id; kiểm tra dữ liệu theo core và kiểm tra đầy đủ tiến độ/log phía server.
 - **Dữ liệu:** CRUD/batch/delete và lọc cards theo deckId, reviewLogs theo from/to; lọc user_id ở mọi thao tác; khóa dòng users trong transaction để tuần tự hóa ghi của cùng tài khoản. Tạo/batch dùng UUID idempotent; batch không đè bản đang có; PUT sửa nhận expectedUpdatedAt (fallback updatedAt). Chấm điểm chỉ cập nhật tiến độ, giữ nội dung hiện tại; replay log không chấm lại; undo hỗ trợ card/restoredCard, chặn hoàn tác lượt cũ sau khi đã ôn tiếp; xóa bộ giữ log.
 - **Tương thích:** L16 chưa có trên nhánh nền, validateCard tạm nhận jlpt rỗng khi gọi validator nhưng API/DB không lưu trường này. Không sửa core, schema, auth hoặc phần AI.
 - **Kiểm tra:** test HTTP/header/allowlist/auth production, mapper và validation qua. Có test PostgreSQL cho 2 user, rollback batch, xóa giữ lịch sử, hai máy sửa gây 409, chấm/undo đồng thời và idempotency. Máy chưa có Docker/PostgreSQL nên test tích hợp DB chưa chạy, chưa đánh dấu các task dữ liệu hoàn thành.
-- **Cách chạy:** `npm ci`, cấu hình biến môi trường theo tài liệu backend, chạy migration của Daika rồi `node server/index.js` (mặc định port 3000). Test bắt buộc DB: có image postgres:16-alpine và `REQUIRE_TEST_POSTGRES=1 npm test` (PowerShell gán biến môi trường trước lệnh).
-- **Tiếp theo:** chạy test PostgreSQL trên máy có Docker, Leader review các quyết định hợp đồng còn khác nhau giữa hai tài liệu và ghép phần AI của kakushi.
+- **Cách chạy:** `npm ci`, cấu hình biến môi trường theo tài liệu backend, chạy migration của Tấn Phát rồi `node server/index.js` (mặc định port 3000). Test bắt buộc DB: có image postgres:16-alpine và `REQUIRE_TEST_POSTGRES=1 npm test` (PowerShell gán biến môi trường trước lệnh).
+- **Tiếp theo:** chạy test PostgreSQL trên máy có Docker, Tiến Phát review các quyết định hợp đồng còn khác nhau giữa hai tài liệu và ghép phần AI của Thuận Phát.
 
-## 2026-11-24 — Database và xác thực Google của Daika (BE1, BE2)
+## 2026-11-24 — Database và xác thực Google của Tấn Phát (BE1, BE2)
 
 - **Người làm:** Banana (`tanphat-trinh`), nhánh `db/init-auth` từ `c417782`, theo mục 4.1 của [kế hoạch bốn vai](backend-trien-khai.md).
 - **Đã xong:**
@@ -472,45 +472,45 @@
   - Lần đầu kiểm thử trên Node 20.20.2 với PostgreSQL 16.16 đạt 122/122. Đã thử migration đồng thời, rollback, quyền DML của role app, hai chủ bộ, thu hồi phiên riêng từng người, cờ dev trên production và giới hạn IP. Kiểm thử TLS xác nhận DB từ chối chứng chỉ chưa tin cậy và kết nối được khi cấp đúng CA.
   - Ngày 25/11, chạy lại `REQUIRE_TEST_POSTGRES=1 npm test` trên Node.js 24.22.1 với PostgreSQL 16.16. Cả 122 test đều đạt, không bỏ qua test nào. `npm audit --omit=dev` phát hiện 0 lỗ hổng.
 - **Quyết định:** giữ `pgcrypto` theo schema trong [backend.md](backend.md#database). README và cấu hình npm dùng Node.js 24 trở lên theo PR #39.
-- **Tiếp theo:** At gắn `app.use('/api', createAuthRouter())` trước router collection, dùng `requireAuth` cho route dữ liệu. kakushi nối hai role DB và Tunnel. Leader nối Google Identity Services trên giao diện. Cách chạy migration và test nằm trong [README](../README.md#chạy-migration-postgresql).
+- **Tiếp theo:** Trọng Phát gắn `app.use('/api', createAuthRouter())` trước router collection, dùng `requireAuth` cho route dữ liệu. Thuận Phát nối hai role DB và Tunnel. Tiến Phát nối Google Identity Services trên giao diện. Cách chạy migration và test nằm trong [README](../README.md#chạy-migration-postgresql).
 - **Vướng mắc:** luồng đăng nhập bằng tài khoản Google thật qua Tunnel chờ ghép frontend và hạ tầng. Test xác minh chữ ký bằng thư viện Google với khóa thử nghiệm cục bộ.
 
 ## 2026-11-22 — Chốt hạ tầng backend, AI và chia việc
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/chia-viec-backend`, chỉ tài liệu và `.github/`. Gộp `docs/backend-docker.md` vào [backend.md](backend.md) (mục Hạ tầng) rồi xóa file đó. `backend.md`: sửa Tech stack, thêm mục Hạ tầng, Hợp đồng chung (GĐ0), AI tạo thẻ từ PDF, nhóm bảo mật "i. AI", sửa Chưa chốt. `tasks.md`: thay phần kế hoạch backend bằng [Backend và AI](tasks.md#backend-và-ai) (thứ tự GĐ0–GĐ4, bảng BE1–BE11, AI1–AI4, chi tiết từng việc, luật chung). `product.md` thêm tính năng "Tạo thẻ từ PDF bằng AI"; `conventions.md` thêm luật auth giả và API key AI, dòng định nghĩa xong cho task AI; `architecture.md` sửa câu Prisma Postgres; `.github/CODEOWNERS` đổi `/api/`, `/vercel.json` sang `/server/`, `/server/ai/`, `/docker-compose.yml`, `/Dockerfile`; mẫu PR thêm 2 mục; README thêm dòng backend và giới hạn 18 tuổi.
 - **Quyết định:**
-  - **Hosting:** tự host bằng Docker trên máy của kakushi, ra ngoài qua Cloudflare Tunnel. Lý do: không vướng giới hạn gói Free, cả nhóm chạy giống bản thật, server chạy liên tục nên pool kết nối và rate limit trong bộ nhớ có tác dụng, không bị giới hạn thời gian chạy (cần cho AI), không khóa vào hạ tầng. Không dùng Vercel Functions và Prisma Postgres cho backend (bản frontend hiện tại vẫn ở Vercel).
+  - **Hosting:** tự host bằng Docker trên máy của Thuận Phát, ra ngoài qua Cloudflare Tunnel. Lý do: không vướng giới hạn gói Free, cả nhóm chạy giống bản thật, server chạy liên tục nên pool kết nối và rate limit trong bộ nhớ có tác dụng, không bị giới hạn thời gian chạy (cần cho AI), không khóa vào hạ tầng. Không dùng Vercel Functions và Prisma Postgres cho backend (bản frontend hiện tại vẫn ở Vercel).
   - **Database:** PostgreSQL 16 (`postgres:16-alpine` trong Docker Compose), giữ nguyên 4 bảng.
   - **AI tạo thẻ từ PDF:** server Node gọi thẳng model Gemini (key từ Google AI Studio). Không chạy Hermes Agent trong app: API server của agent cho dùng mọi công cụ kể cả lệnh terminal, mà input là chữ PDF người dùng tải lên, nên prompt injection có thể chạy lệnh trên máy host.
-  - **Chia việc:** Leader (đăng nhập, nối frontend), kakushi (hạ tầng), Daika (API dữ liệu), At (AI). Chi tiết ở [tasks.md › Backend và AI](tasks.md#backend-và-ai).
+  - **Chia việc:** Tiến Phát (đăng nhập, nối frontend), Thuận Phát (hạ tầng), Tấn Phát (API dữ liệu), Trọng Phát (AI). Chi tiết ở [tasks.md › Backend và AI](tasks.md#backend-và-ai).
   - **Vị trí giao diện AI:** chốt sau khi phần AI phía server (AI3, AI4) xong.
 - **Tiếp theo:** buổi GĐ0 chốt [backend.md › Hợp đồng chung](backend.md#hợp-đồng-chung-gđ0); sau đó GĐ1 (BE1, L16, AI1, kế hoạch test 2 user).
 - **Vướng mắc:** `AGENTS.md` còn ghi thư mục `api/` (cũ), cần đổi thành `server/` ở PR sau.
 
 ## 2026-11-21 — Thiết kế backend
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/thiet-ke-backend`, chỉ tài liệu. Viết [backend.md](backend.md): mục tiêu, tech stack, khối SQL 4 bảng, API, idempotency, luật bảo mật, chưa chốt. `architecture.md` mục "Thêm backend" thu gọn, trỏ sang backend.md; `product.md` dòng Backend; `conventions.md` thêm mục Bảo mật, dòng bảng Tài liệu, dòng định nghĩa xong; `AGENTS.md`; `.github/CODEOWNERS` (`/api/`, `/db/`, `/vercel.json`); mẫu PR thêm mục không có bí mật. `tasks.md` thêm L16 và bảng BE1–BE8.
 - **Quyết định:** đã chốt Node.js và PostgreSQL trên Prisma Postgres (không dùng Neon); 4 bảng `users`, `decks`, `cards`, `review_logs`; bỏ `jlpt` (L16); SM-2 và chọn thẻ giữ ở trình duyệt; id do trình duyệt tạo để idempotent; luật bảo mật ở [backend.md › Bảo mật](backend.md#bảo-mật). Phần còn lại của tech stack (`pg`, Vercel Functions, Google OAuth, JWT cookie, migration SQL, `vercel dev`) là **đề xuất**.
 - **Tiếp theo:** chốt các mục [backend.md › Chưa chốt](backend.md#chưa-chốt) (chế độ khách, hạn nộp, yêu cầu đề bài); làm L16; rồi giao BE1.
 
 ## 2026-11-20 — Sửa bộ đếm và bộ trống trang Học (S12, S13)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** bộ đếm mobile xếp số và chữ dọc, bỏ nowrap; loadQueue đọc getCards cho cả hàng đợi rỗng và hiện khối empty với routes.create(deckId) nếu bộ không có thẻ. Bộ có thẻ hết lượt vẫn dùng showDone. Chỉ sửa pages/study/ và tài liệu tiến độ.
 - **Kiểm tra:** npm test 108/108; Chrome 320px và 375px: cả ba ô scrollWidth <= clientWidth, không cuộn ngang, bốn nút chấm nằm trên nav. Tạo bộ trống qua form, kiểm tra link thêm thẻ đúng bộ, thêm một thẻ rồi chấm Dễ: hiện Xong rồi; tải lại bộ hết lượt vẫn hiện Xong rồi. ID constructor vẫn xử lý lỗi. Console không lỗi. Ảnh s12-320.jpg, s12-375.jpg, s13-empty-375.jpg, s13-done-375.jpg.
-- **Tiếp theo:** Leader review.
+- **Tiếp theo:** Tiến Phát review.
 
-## 2026-11-20 — Ghi lỗi S12, S13 cho At
+## 2026-11-20 — Ghi lỗi S12, S13 cho Trọng Phát
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/ghi-loi-s12-s13`. Lúc gộp #28 và #29, bảng "Việc đang mở" trong `tasks.md` bị ghép đôi (C11 lặp, còn dòng L5 "Đang làm", hai câu tóm tắt): gộp lại thành một bảng. Thêm mục chi tiết cho S12 (ô đếm tràn chữ ở 320px) và S13 (bộ chưa có thẻ ở trang Học hiện "Xong rồi!"), gồm cách tái hiện, gợi ý chỗ sửa, tiêu chí xong.
-- **Tiếp theo:** At sửa S12, S13 nếu kịp trước khi nộp.
+- **Tiếp theo:** Trọng Phát sửa S12, S13 nếu kịp trước khi nộp.
 
 ## 2026-11-20 — Dọn code trước khi nộp (L5)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `chore/don-code-nop-bai`.
   - Xóa `pages/styleguide/` và dòng của nó trong `.vercelignore`; bỏ các chỗ nhắc styleguide trong `AGENTS.md`, `.github/pull_request_template.md`, chú thích đầu `styles/*.css`, `design.md`, `conventions.md`, `architecture.md`.
   - Xóa class `.todo`, `.todo-label`, `.demo` trong `styles/base.css` (trang không còn khung `.todo` hay đoạn `DEMO` nào).
@@ -518,11 +518,11 @@
   - README thêm mục "Xem nhanh với dữ liệu mẫu"; `conventions.md` mục "Trước khi nộp / deploy" ghi theo quyết định mới; L5 chuyển xuống "Đã xong".
   - Kiểm tra lại: `npm test` 108/108; chạy lại luồng chính, luồng chiều học, Console và Network với `?seed` và trên trình duyệt sạch.
 - **Quyết định:** giữ `dev/dev.js` (`?seed`, `?reset`) và dòng script trong 4 file HTML để thầy và nhóm demo. Lý do: app trống thì Trang chủ không có heatmap, biểu đồ, chuỗi ngày; `?reset` chỉ xóa dữ liệu trong trình duyệt của người mở link. Giữ lời nhắc `dev.reset()` trong `core/storage.js` vì lệnh vẫn dùng được.
-- **Tiếp theo:** sau khi merge, Leader chạy `vercel deploy --prod`, mở link kiểm tra `?seed` vẫn chạy, `pages/styleguide/` và ảnh trong `pages/*/screenshots/` ra 404.
+- **Tiếp theo:** sau khi merge, Tiến Phát chạy `vercel deploy --prod`, mở link kiểm tra `?seed` vẫn chạy, `pages/styleguide/` và ảnh trong `pages/*/screenshots/` ra 404.
 - **Vướng mắc:** còn 2 chú thích nhắc `pages/styleguide/` trong file của thành viên (`pages/album/album.css` dòng 4, `pages/album/ui.js` dòng 2), không sửa vì ngoài phạm vi; chỉ là chú thích, không ảnh hưởng chạy.
 ## 2026-11-20 — Kiểm thử cuối (L5)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `chore/kiem-thu-cuoi`, kiểm thử trên `main` sau #27. Chạy bằng Chrome headless điều khiển qua DevTools Protocol (gõ phím, bấm nút, đọc localStorage), bắt đầu từ `?reset`; mục 7–9 dùng `?seed`. Không sửa code.
 
   | Mục | Kết quả | Ghi chú |
@@ -539,31 +539,31 @@
   | 10. Console, Network | Đạt | Không lỗi Console, không file 404 ở mọi bước (hộp hỏi khi rời trang lúc chưa lưu là hành vi đúng của C2) |
   | 11. Bản deploy | Chưa kiểm | Máy kiểm thử không mở được `nho-lau-gamma.vercel.app` (lỗi chứng chỉ HTTPS của mạng, không phải lỗi app). Cần mở tay: `?seed`, chạy nhanh mục 2, ảnh `pages/*/screenshots/` phải 404 |
 
-- **Quyết định:** không có lỗi làm hỏng luồng chính hay mất dữ liệu, nên làm tiếp phần dọn code của L5. S12, S13 là lỗi nhỏ của trang Học (At), sửa nếu kịp.
-- **Tiếp theo:** dọn code trước khi nộp (L5, nhánh `chore/don-code-nop-bai`); Leader mở bản deploy kiểm mục 11.
+- **Quyết định:** không có lỗi làm hỏng luồng chính hay mất dữ liệu, nên làm tiếp phần dọn code của L5. S12, S13 là lỗi nhỏ của trang Học (Trọng Phát), sửa nếu kịp.
+- **Tiếp theo:** dọn code trước khi nộp (L5, nhánh `chore/don-code-nop-bai`); Tiến Phát mở bản deploy kiểm mục 11.
 
 ## 2026-11-20 — Tinh chỉnh giao diện (L13)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `styles/tinh-chinh-giao-dien`. So 3 phương án chỉ đổi biến trong `tokens.css`, chụp với `?seed` ở Trang chủ, Album (lưới, chi tiết), Tạo thẻ, Học, mỗi trang 1440px và 375px: A giữ nguyên; B bo 20px, bóng mềm hơn, tiêu đề Trang chủ 32→40px; C bo 24px, bóng rõ hơn, tiêu đề 36→48px. `base.css`: nhãn `.todo-label b` bỏ `4px` viết cứng, dùng `--radius-sm`. `design.md` thêm mục "Hình khối", ghi cỡ tiêu đề lớn ở mục "Chữ", xóa mục "Chốt khi làm prototype" và link tới mục đó trong `AGENTS.md`.
-- **Quyết định:** Leader chọn **A**, giữ nguyên `--radius` 14px, `--radius-sm` 8px, `--shadow`, `--shadow-lg`; tiêu đề lớn ở Trang chủ dùng `--text-2xl` (28px), không thêm biến. Lý do: Leader chọn sau khi xem ảnh so sánh 3 phương án; giữ nguyên thì không phải chạy thử lại các trang lúc gần nộp.
+- **Quyết định:** Tiến Phát chọn **A**, giữ nguyên `--radius` 14px, `--radius-sm` 8px, `--shadow`, `--shadow-lg`; tiêu đề lớn ở Trang chủ dùng `--text-2xl` (28px), không thêm biến. Lý do: Tiến Phát chọn sau khi xem ảnh so sánh 3 phương án; giữ nguyên thì không phải chạy thử lại các trang lúc gần nộp.
 - **Tiếp theo:** L5.
-- **Vướng mắc:** chỗ viết cứng trong CSS của trang (không sửa trong L13, Leader quyết sau): `pages/study/study.css` khoảng 14 cỡ chữ `clamp(...rem...)` / `em` (dòng 357–398, 462–463).
+- **Vướng mắc:** chỗ viết cứng trong CSS của trang (không sửa trong L13, Tiến Phát quyết sau): `pages/study/study.css` khoảng 14 cỡ chữ `clamp(...rem...)` / `em` (dòng 357–398, 462–463).
 
 ## 2026-11-20 — Cập nhật tài liệu sau đợt 3
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** nhánh `docs/sau-dot-3`, sau khi merge #22 (A10), #23 (S11), #24 (furigana dữ liệu mẫu), #25 (C4, C5, C7, C10).
   - `tasks.md`: sửa bảng "Việc đang mở" bị lặp do gộp conflict, chỉ còn L5, C11, L13, L3; xóa chi tiết S11, A10, C4, C5, C7, C10 và chuyển các việc này vào "Đã xong"; thêm C11; L5 thêm bước chạy thử luồng chiều học qua 3 trang và xuất / nhập JSON.
   - `product.md`: "Đổi chiều học" ghi xong cả `core/`, Học, Album, Tạo thẻ.
   - `architecture.md`: thêm `preview.js`, `paste.js`, `file-io.js`, `reading.js` của `pages/create/` và test của chúng.
   - `.vercelignore` thêm `pages/*/screenshots/`; `conventions.md` mục "Trước khi nộp / deploy" ghi theo.
-- **Quyết định:** ghi C11 (tách `create.js`, đang khoảng 750 dòng, vượt quy ước 300 dòng) nhưng để sau, Leader chốt chưa làm. Không đưa ảnh chụp kiểm tra của PR lên Vercel.
+- **Quyết định:** ghi C11 (tách `create.js`, đang khoảng 750 dòng, vượt quy ước 300 dòng) nhưng để sau, Tiến Phát chốt chưa làm. Không đưa ảnh chụp kiểm tra của PR lên Vercel.
 - **Tiếp theo:** L5, rồi L13 nếu kịp.
 
 ## 2026-11-19 — Xuất / nhập file và chiều học khi tạo bộ (C7, C10)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** nhánh `feature/create-c4-c5`.
   - C7 xuất: nút "Xuất file" ở đầu trang (bộ đã lưu) mở hộp thoại chọn **CSV** (cột `term,meaning,reading,example`, có BOM để Excel đọc đúng chữ Việt / Nhật) hoặc **JSON** (`{ app: 'nho-lau', version: 1, deck, cards }`, giữ tên, mô tả, màu, chiều học, số thẻ mới mỗi ngày). File lấy bản đã lưu; có thay đổi chưa lưu thì hộp thoại nhắc. Tên file theo tên bộ.
   - C7 nhập: nút "Nhập file" cạnh "Dán nhiều thẻ" nhận `.csv`, `.tsv`, `.txt`, `.json` (tối đa 2 MB). Thẻ hiện trong bảng xem trước của hộp thoại Dán nhiều thẻ (ẩn ô dán): dòng lỗi, trùng, thiếu cách đọc báo như khi dán; thêm vào dòng thẻ, bấm Lưu mới ghi. CSV có dòng tiêu đề (`term` / `Từ` / `front`, `meaning` / `Nghĩa` / `back`...) thì lấy cột theo tên, không thì theo thứ tự; tự nhận dấu `,` hoặc `;` (Excel máy Việt). Bộ mới chưa gõ tên thì lấy tên, mô tả, màu, chiều học từ file JSON.
@@ -571,11 +571,11 @@
 - **Kiểm tra:** `npm test` 107/107 (thêm `tests/file-io.test.js`, `checkRows()` tách khỏi `parsePaste()`). Chrome 1280px và 375px: xuất CSV / JSON (chặn tải thật, đọc lại Blob: có BOM, đúng 4 thẻ), nhập CSV tiêu đề tiếng Việt dấu `;` có 1 dòng lỗi và 1 dòng trùng, nhập JSON vào bộ mới điền đủ thông tin bộ, file `.xlsx` báo lỗi; đổi sang Việt → Nhật thì khung xem trước hiện nghĩa, Lưu rồi tải lại vẫn chọn đúng; không cuộn ngang.
 - **Quyết định:** nhập file dùng chung bảng xem trước với Dán nhiều thẻ thay vì lưu thẳng, để người dùng thấy lỗi và bỏ dòng trước khi thêm. Xuất chỉ lấy 4 trường của thẻ, không có tiến độ học. Thông tin bộ trong file chỉ dùng khi tạo bộ mới chưa có tên, không ghi đè bộ đang sửa.
 - **Tiếp theo:** review và gộp nhánh `feature/create-c4-c5` (C4, C5, C7, C10).
-- **Vướng mắc:** nhờ Leader cập nhật `architecture.md` (module mới trong `pages/create/`: `preview.js`, `paste.js`, `reading.js`, `file-io.js` và test của chúng) và dòng trạng thái C10 trong `product.md › Đổi chiều học`; PR trang không sửa các file này.
+- **Vướng mắc:** nhờ Tiến Phát cập nhật `architecture.md` (module mới trong `pages/create/`: `preview.js`, `paste.js`, `reading.js`, `file-io.js` và test của chúng) và dòng trạng thái C10 trong `product.md › Đổi chiều học`; PR trang không sửa các file này.
 
 ## 2026-11-19 — Xem trước thẻ và dán nhiều thẻ (C4, C5)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** nhánh `feature/create-c4-c5`.
   - C4: khung "Xem trước" hiện dòng thẻ đang focus hoặc đang gõ, giống thẻ trang Học, theo chiều học của bộ; bấm để lật; furigana theo nút bật/tắt (L7). Nút `‹ Thẻ 2 / 4 ›` chuyển giữa các thẻ đã gõ, dòng đang xem được tô viền. Chỉ hiện từ 1024px (cột phải dính khi cuộn).
   - Nút "Xem thử" trên thanh Lưu mở hộp thoại lật lần lượt cả bộ (chưa cần lưu), bắt đầu từ thẻ đang sửa: Space lật, ← → chuyển thẻ, điện thoại vuốt ngang; "Sửa thẻ này" đóng hộp thoại và đưa con trỏ tới dòng đó. Ở thẻ cuối, bộ đếm ghi "Hết bộ" và nút Sau đổi thành "Xem lại từ đầu".
@@ -587,26 +587,26 @@
 
 ## 2026-11-19 — Furigana đủ trong dữ liệu mẫu
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:** thêm furigana cho chữ 好 trong 2 câu ví dụ bộ 食べ物 (`core/seed.js`); thêm test trong `tests/repo.test.js`: mọi kanji ở từ và câu ví dụ của thẻ mẫu phải có `[cách đọc]`.
 - **Kiểm tra:** `npm test` 86/86; gỡ phần sửa thì test mới báo đúng 2 câu. Trình duyệt với `?seed`: trang Album và Học của cả 3 bộ không còn kanji thiếu furigana.
 
 ## 2026-11-18 — Sửa bố cục mobile trang Học
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã làm:** media query max-width 767px đặt thẻ phẳng, hai mặt đổi bằng aria-hidden, bỏ chuyển động 3D trên mobile; chiều cao 40vh, chữ lớn hơn; bộ đếm gọn một hàng; ẩn Phím tắt, thêm khoảng đệm đáy theo tabbar và safe-area. Thanh nav chung đã có nền đặc và viền trên. Nút chấm tối thiểu 48px.
 - **Kiểm tra:** Chrome tại 360/375/390/430 × 800: không cuộn ngang, thẻ cao 320px, nút khoảng 55px, đáy nút 639px trước nav ở 736px. Đổi thẻ bằng phím mũi tên reset về mặt trước và transform none. Console không lỗi. Ảnh study-mobile-*.jpg, cập nhật s11-mobile.jpg.
 - **Quyết định:** chỉ sửa CSS trong media query mobile, desktop dùng các quy tắc hiện có.
 
 ## 2026-11-18 — Mở rộng trang Học trên desktop lớn
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã làm:** media query từ 1920px trong study.css: khung 80vw tối đa 1600px, thẻ cao tối thiểu 55vh, tăng chữ và nút bằng clamp, cột phụ chiếm khoảng 24%. Quy tắc mới chỉ áp dụng từ 1920px theo yêu cầu.
 - **Kiểm tra:** Chrome ở bề rộng CSS 1366×768, 1920×1080, 2560×1440; khung lần lượt 1040/1536/1600px, không cuộn ngang, bốn nút chấm trong màn hình. Mặt sau ở 1920px và console qua. Ảnh study-wide-*.jpg trong pages/study/screenshots.
 
 ## 2026-11-18 — Đổi chiều học (S11)
 
-- **Người làm:** At.
+- **Người làm:** Trọng Phát.
 - **Đã làm:** nút đổi chiều theo bộ trong phiên học, lưu qua updateDeck; đổi ngay thẻ hiện tại; hiển thị nghĩa trước ở chiều Việt → Nhật. Điều chỉnh chiều cao thẻ trên điện thoại để nút chấm không bị thanh điều hướng che.
 - **Kiểm tra:** npm test 85/85; Chrome thử bộ mẫu, lưu chiều qua tải lại, Space, mũi tên, chấm 1–4 và Z; ảnh desktop và 375px trong pages/study/screenshots. Không có lỗi console.
 - **Còn cần review:** trường hợp ví dụ rất dài ở cả hai chiều và học hết một lượt.
@@ -618,26 +618,26 @@
   - Hộp sửa bộ thêm radio Nhật → Việt / Việt → Nhật ngay sau màu bìa, lấy giá trị từ `DECK_DIRECTIONS`, chọn sẵn `deck.direction`, lưu qua `updateDeck()`. Trang chi tiết ghi chiều hiện tại; Album vẫn hiện từ ở mặt trước.
   - `npm test`: 85/85 đạt. Chromium: 42 kiểm tra A10 tại 1440px và 375px đạt (hai chiều, bàn phím, Esc hủy, lưu/mở lại/tải lại, không đổi thẻ/lịch sử ôn/các trường khác, không tràn ngang, hàng đợi Study nhận chiều đã lưu); 75 kiểm tra hồi quy Album đạt với `?seed`, `?reset`, sửa/xóa, tìm/lọc/sắp xếp, màu bìa, furigana và nội dung dài.
   - Đã xem trực tiếp 4 ảnh PNG hộp sửa bộ và trang chi tiết tại 1440px/375px trong `pages/album/screenshots/album-a10-*.png`; ảnh chụp từ Chromium. Không sửa thiết kế thẻ, phần chung hoặc trang khác.
-- **Quyết định:** giữ A10 ở trạng thái Đang làm vì tiêu chí tích hợp với trang Học chưa đạt; không sửa phần S11 của At.
+- **Quyết định:** giữ A10 ở trạng thái Đang làm vì tiêu chí tích hợp với trang Học chưa đạt; không sửa phần S11 của Trọng Phát.
 - **Tiếp theo:** review phần Album; khi S11 có trên nhánh tích hợp, kiểm tra mặt trước ở cả hai chiều rồi mới đánh dấu A10 Xong.
 - **Vướng mắc:** `main` hiện chưa có S11: Study vẫn hiện từ ở mặt trước dù `getStudyQueue()` đã trả `deck.direction = 'vi-ja'`. Không có lỗi JavaScript trong kiểm thử; Google Fonts bị môi trường chặn (`ERR_TUNNEL_CONNECTION_FAILED`) và favicon trả 404, nên screenshot dùng font dự phòng và chưa xác minh font tải từ Google.
 
 ## 2026-11-18 — Sắp xếp lại bảng việc
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - `docs/tasks.md` sắp lại thành 4 phần: **Việc đang mở** (bảng ngắn Mã · Việc · Ai · Cần trước · Ưu tiên · Trạng thái, kèm việc làm song song ngay) lên đầu; **Chi tiết việc đang mở** theo từng việc (Làm gì / Hàm core / Xong khi); **Phân việc** và **Quy ước**; **Đã xong** gói trong `<details>` theo từng nhóm, giữ nguyên chữ các bảng cũ, bảng lỗi B1–B5 dưới tiêu đề "Lỗi đã biết trong `core/`".
   - Đã so bằng script: không mất mã task nào, mọi dòng bảng trong "Đã xong" giống hệt bản cũ, link từ `architecture.md`, `conventions.md`, `process.md` tới `tasks.md` vẫn đúng.
   - Nhánh `docs/sap-xep-tasks`.
 - **Quyết định:** 3 thay đổi nội dung có chủ ý:
-  - C4, C5: *Để sau* → *Chưa làm* (đã giao cho kakushi).
+  - C4, C5: *Để sau* → *Chưa làm* (đã giao cho Thuận Phát).
   - Thêm tiêu chí "Xong khi" cho S11, A10, C4.
   - Bỏ 3 dòng ghi chú "Đợt 2:" ở đầu mục Album, Tạo thẻ, Học (đợt 2 đã xong).
-- **Tiếp theo:** S11 (At), A10 (Daika), C4 (kakushi) làm song song.
+- **Tiếp theo:** S11 (Trọng Phát), A10 (Tấn Phát), C4 (Thuận Phát) làm song song.
 
 ## 2026-11-18 — Chiều học theo bộ (L8)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - `core/models.js`: `DECK_DIRECTIONS = ['ja-vi', 'vi-ja']`, `Deck.direction`; `makeDeck` không nhận chiều thì `'ja-vi'`; `validateDeck` báo lỗi với giá trị lạ.
   - `core/repo.js`: `createDeck`, `updateDeck` nhận `direction` (`updateDeck` chỉ đổi khi được truyền). Hàm nội bộ `withColors` đổi tên thành `withDefaults`, điền cả màu lẫn chiều cho bộ cũ khi đọc ra; mọi đường đọc bộ đi qua đây.
@@ -650,18 +650,18 @@
   - **Lịch ôn dùng chung** cho cả 2 chiều: tách lịch riêng phải sửa `scheduler.js`, `queue.js` và lịch sử ôn, nặng gần bằng L6.
   - Mặc định Nhật → Việt. Bộ cũ chưa có `direction` đọc ra Nhật → Việt, chỉ ghi khi bộ được lưu lại.
   - Chi tiết ở [product.md › Đổi chiều học](product.md#đổi-chiều-học); mục "Chiều học" đã bỏ khỏi "Chưa chốt".
-- **Tiếp theo:** `S11` (At) và `A10` (Daika) song song; kakushi `C4` → `C5` → `C7` → `C10`.
+- **Tiếp theo:** `S11` (Trọng Phát) và `A10` (Tấn Phát) song song; Thuận Phát `C4` → `C5` → `C7` → `C10`.
 
 ## 2026-11-18 — Bật bảo vệ main (L2 xong)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** ruleset `Main Protection` trong Settings › Rules, áp lên nhánh mặc định `main`: bắt buộc qua PR, 1 lượt duyệt, cần duyệt của Code Owners, bỏ duyệt cũ khi có commit mới, chặn force-push và xóa nhánh. Bypass: Repository admin, chỉ khi merge PR. Đã đọc lại cấu hình qua GitHub API.
-- **Quyết định:** dùng ruleset thay cho classic branch protection. Leader merge PR của chính mình sửa `core/`, `styles/`, `docs/` bằng ô "Merge without waiting for requirements to be met (bypass rules)"; không push thẳng vào `main` được nữa.
+- **Quyết định:** dùng ruleset thay cho classic branch protection. Tiến Phát merge PR của chính mình sửa `core/`, `styles/`, `docs/` bằng ô "Merge without waiting for requirements to be met (bypass rules)"; không push thẳng vào `main` được nữa.
 - **Tiếp theo:** C4, C5, C7, L13, rồi L5.
 
 ## 2026-11-18 — Nút bật/tắt furigana (L7)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - `core/preferences.js` (file mới): `isFuriganaOn()`, `setFuriganaOn(on)`, lưu ở key riêng `nholau-furigana`, mặc định bật, localStorage lỗi thì coi như bật.
   - `startPage()` trong `core/dom.js` tự nối nút `.rail-furigana` ở cả 4 trang: đặt `aria-pressed`, bấm thì đổi `data-furigana="off"` trên `<html>`. Không sửa JS của trang nào.
@@ -676,24 +676,24 @@
 
 ## 2026-11-18 — Bảo vệ main và CODEOWNERS (L2)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
-  - Điền `.github/CODEOWNERS` bằng username thật, đã đối chiếu với danh sách collaborator của repo: Leader `ngphat516` (mặc định, `core/`, `styles/`), Daika `tanphat-trinh` (`pages/album/`), kakushi `phattnt` (`pages/create/`), At `Peter-Kohi` (`pages/study/`). Mỗi folder trang có thêm Leader.
+  - Điền `.github/CODEOWNERS` bằng username thật, đã đối chiếu với danh sách collaborator của repo: Tiến Phát `ngphat516` (mặc định, `core/`, `styles/`), Tấn Phát `tanphat-trinh` (`pages/album/`), Thuận Phát `phattnt` (`pages/create/`), Trọng Phát `Peter-Kohi` (`pages/study/`). Mỗi folder trang có thêm Tiến Phát.
   - Ghi luật duyệt PR vào [conventions.md › Nhánh, commit, PR](conventions.md#nhánh-commit-pr).
   - Nhánh `chore/bao-ve-main`.
 - **Quyết định:**
   - Bảo vệ `main`: bắt buộc qua PR, 1 lượt duyệt, cần duyệt của Code Owners, bỏ duyệt cũ khi có commit mới, chặn force-push và xóa nhánh.
-  - Không bật "Do not allow bypassing the above settings": `core/`, `styles/` chỉ có Leader sở hữu, mà GitHub không cho tự duyệt PR của mình, nên Leader phải được bỏ qua.
+  - Không bật "Do not allow bypassing the above settings": `core/`, `styles/` chỉ có Tiến Phát sở hữu, mà GitHub không cho tự duyệt PR của mình, nên Tiến Phát phải được bỏ qua.
 - **Tiếp theo:** merge PR này rồi bật bảo vệ `main` trong Settings › Branches (bật sau khi merge để PR này không bị kẹt), rồi chuyển L2 sang Xong.
 
 ## 2026-11-18 — Bỏ lớp tương thích front/back (L6b)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:**
   - Xóa `core/card-compat.js`; `core/repo.js` bỏ mọi chỗ gọi `readCard` / `writeCard`. API giữ nguyên tên và chữ ký; thẻ trả ra không còn kèm `front` / `back`, gửi `{ front, back }` thì báo `ValidationError`.
   - Thêm `core/migrate.js`: `migrateCards()` đổi thẻ cũ sang trường mới và ghi lại.
   - `tests/repo.test.js`: bỏ 4 test lớp tương thích, thêm 4 test (đổi đúng và giữ tiến độ, `term` thắng `front`, chạy 2 lần như nhau và thẻ mới không đổi, repo từ chối `{ front, back }`). `npm test` 74 → 74.
-  - Tài liệu: bỏ các chỗ "tạm tới L6b" trong architecture, product, conventions; L6, L6b, L15 → Xong; điền tên Daika, At vào bảng Phân việc; product.md chuyển mục "Thẻ tiếng Nhật" ra khỏi "Đã chốt, chưa làm".
+  - Tài liệu: bỏ các chỗ "tạm tới L6b" trong architecture, product, conventions; L6, L6b, L15 → Xong; điền tên Tấn Phát, Trọng Phát vào bảng Phân việc; product.md chuyển mục "Thẻ tiếng Nhật" ra khỏi "Đã chốt, chưa làm".
   - Nhánh `core/bo-lop-tuong-thich`.
 - **Kiểm tra:** `npm test` 74/74. Grep L6b không ra dòng nào trong `pages/`, `core/`. L15 trên nhánh này, từ `?reset`:
   - 1440px: tạo bộ "L15 1440" ở Tạo thẻ (thẻ có furigana, `reading`, `example`; thẻ chỉ có kana; màu `lavender`) → Album hiện furigana, tìm "loi hua" ra 1/2 thẻ, sửa nghĩa giữ trạng thái Mới → Học hiện furigana, chấm Tốt rồi hoàn tác (Z) về Mới, xóa lượt ôn → bìa `lavender` ở Trang chủ, Album, Học.
@@ -701,11 +701,11 @@
   - Thẻ cũ `{ front, back }` ghi tay vào localStorage: mở Album thì được đổi sang `term` / `meaning`, hiện đúng ở Album và Học.
   - Console không lỗi.
 - **Quyết định:** thẻ cũ `front` / `back` trong localStorage được **chuyển đổi một lần** (cách A), không bắt người dùng `?reset`. `repo.js` gọi `migrateCards()` ở lần đọc thẻ đầu tiên sau khi mở trang (`getCards`, `getCard`, `getDeckOverview`), giữ promise để chỉ chạy một lần mỗi trang. Đặt trong `repo.js` vì mọi trang đều đọc thẻ qua đây, trang không phải tự gọi; không chạy lúc import module để test Node còn kịp cài localStorage giả.
-- **Tiếp theo:** Leader review (sửa `core/`); rồi L7.
+- **Tiếp theo:** Tiến Phát review (sửa `core/`); rồi L7.
 
 ## 2026-11-18 — Làm rõ đợt 2 song song, lộ trình sau đợt 2
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:**
   - `tasks.md`: thay "Lộ trình còn lại…" (3 bước) bằng đoạn **Đợt 2 (xong)** và danh sách **Tiếp theo**. Đoạn mới ghi rõ A9 + A5, C9 + C8, S10 làm song song, chỉ cần L6; đã merge PR #14, #12, #13.
   - Thêm task L15: chạy thử luồng Tạo thẻ → Album → Học trên `main`, làm trước L6b.
@@ -726,7 +726,7 @@
 
 ## 2026-11-17 — Thẻ tiếng Nhật và chọn màu bìa trang Tạo thẻ (C9, C8), dữ liệu mẫu tiếng Nhật (L9)
 
-- **Người làm:** kakushi.
+- **Người làm:** Thuận Phát.
 - **Đã xong:**
   - C9: mỗi dòng thẻ ở `pages/create/` có 4 ô Từ, Nghĩa, Cách đọc, Ví dụ; gợi ý cú pháp furigana; kiểm tra thiếu Từ/Nghĩa; so trùng bằng `plainFurigana()`; Tab ở ô Ví dụ dòng cuối thêm dòng mới; lưu qua `createCards()` / `updateCard()` với 4 trường mới; tách các hàm dòng thẻ (`ROW_FIELDS`, `fieldsOf`, `snapshot`, `autosizeRow`) trong `pages/create/card-rows.js`.
   - C8: thêm `.color-picker` 6 màu bìa vào form bộ thẻ; tạo bộ mới tự chọn màu kế tiếp theo `DECK_COLORS`; mở bộ cũ chọn sẵn `deck.color` và lưu khi đổi màu.
@@ -736,7 +736,7 @@
 
 ## 2026-11-16 — Thẻ tiếng Nhật trên trang Học (S10)
 
-- **Người làm:** AT.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** hiện từ và ví dụ có furigana, kèm nghĩa và cách đọc nếu có. Bìa lấy màu từ bộ thẻ. Hoàn tác hiện thẻ do core trả về.
 - **Kiểm tra:** 70 bài test qua. Edge chạy hết một lượt với dữ liệu mẫu, kiểm tra phím tắt và ví dụ dài ở 375 px.
 - **Tiếp theo:** gửi S10 để review cùng các thay đổi đợt 2.
@@ -760,7 +760,7 @@
 
 ## 2026-11-16 — Bỏ JLPT khỏi giao diện, chỉnh việc đợt 2
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - `product.md` › Thẻ tiếng Nhật: thêm câu "giao diện chưa dùng trường `jlpt`" dưới bảng trường; danh sách trang còn phải làm trỏ tới A9, C9, S10, bỏ `jlpt` khỏi dòng Tạo thẻ.
   - `tasks.md`: A9, S10 bỏ badge JLPT, mặt sau gọn lại (nghĩa, kèm cách đọc và ví dụ nếu có); S10 bỏ đường kẻ mảnh; A9 hộp thoại sửa thẻ còn 4 ô; C9 mỗi dòng 4 ô, bỏ nút "Thêm chi tiết" và `CARD_FIELDS`, `JLPT_LEVELS`; L6b chỉ cần A9, C9, S10; viết lại dòng "Đợt 2".
@@ -770,7 +770,7 @@
 
 ## 2026-11-16 — Chuẩn bị đợt 2 (L14, H9)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - L14: class `color-picker` (6 chấm màu bìa, radio dùng được bằng bàn phím, ô đang chọn có viền và dấu ✓) và kiểu chữ furigana (`rt` 0.5em màu `--text-2`, khối chứa `<ruby>` giãn dòng gấp đôi) trong `styles/components.css`. Thêm mẫu vào styleguide, ghi vào bảng class (conventions.md) và design.md › Thành phần.
   - H9: Trang chủ bỏ `COVER_COLORS`, bìa dùng thẳng `deck.color`; đã so với `?seed`, màu từng bộ trùng Album.
@@ -782,7 +782,7 @@
 
 ## 2026-11-14 — Thẻ tiếng Nhật, màu bìa, sửa lỗi core (L6, B1–B5)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - `Card` đổi sang `term`, `meaning`, `reading`, `example`, `jlpt` (`core/models.js`, `core/repo.js`). `term`, `meaning` bắt buộc; `jlpt` chỉ nhận `''`, `N5`…`N1`.
   - Lớp tương thích tạm `core/card-compat.js`: đọc thẻ cũ `front`/`back` thành `term`/`meaning`, thẻ trả ra kèm `front`/`back`, repo nhận `{ front, back }`, storage chỉ lưu trường mới. Bỏ ở L6b.
@@ -815,13 +815,13 @@
 
 ## 2026-11-13 — Thao tác với flashcard (S2–S3)
 
-- **Người làm:** AT.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** lật qua lại bằng Space hoặc bấm thẻ, đặt gợi ý phím ở đáy thẻ, hiện bốn nút chấm ngay và hỗ trợ phím mũi tên để xem thẻ trước hoặc sau trong hàng đợi.
 - **Kiểm tra:** 37 test qua. Edge xác nhận Space không chấm điểm kể cả khi nút chấm đang được focus, mũi tên dừng ở hai đầu và bốn nút vẫn nằm trên một hàng ở 375 px.
 
 ## 2026-11-11 — Deploy lên Vercel
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - Deploy `main` lên Vercel bằng CLI, project `nho-lau`. Link ghi trong README.
   - Thêm `.vercelignore`, để không đưa tài liệu, test, `pages/styleguide/` và `package.json` lên Vercel.
@@ -830,12 +830,12 @@
   - Deploy trên Vercel thay cho GitHub Pages.
   - Tạm giữ `dev/dev.js` để demo bằng `?seed`.
   - Cách deploy lại và việc dọn code trước khi nộp ghi ở [conventions.md › Trước khi nộp](conventions.md#trước-khi-nộp--deploy).
-- **Tiếp theo:** mỗi lần merge vào `main` thì Leader chạy `vercel deploy --prod`. Lúc nộp bài thì dọn code (L5).
+- **Tiếp theo:** mỗi lần merge vào `main` thì Tiến Phát chạy `vercel deploy --prod`. Lúc nộp bài thì dọn code (L5).
 - **Vướng mắc:** chưa nối được Vercel với repo GitHub: app Vercel trên GitHub chưa có quyền vào repo. Muốn merge xong tự deploy thì cấp quyền trong GitHub › Settings › Applications › Vercel, rồi chạy `vercel git connect`.
 
 ## 2026-11-11 — Tiến độ sau 4 PR đầu tiên (L3)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - Cả 4 trang đã vào `main`:
     - [PR #1](https://github.com/ngphat516/Nihongo-Flashcard/pull/1): trang Học (S1–S8);
@@ -869,7 +869,7 @@
   - **Việc "Nên có" / "Nếu kịp" khác:** C4, C5, C7, L13, L8 (cách lưu lịch ôn chưa chốt).
   - **L5** (kiểm thử cuối) khi các việc trên xong.
 - **Vướng mắc:**
-  - `main` chưa có bảo vệ. PR #1–#3 do chính người mở PR merge, PR #4 do Leader merge; không PR nào có lượt review trên GitHub (L2, L3).
+  - `main` chưa có bảo vệ. PR #1–#3 do chính người mở PR merge, PR #4 do Tiến Phát merge; không PR nào có lượt review trên GitHub (L2, L3).
   - Lỗi B4 vẫn hiện ra ở 2 trang:
     - `pages/album/?deck=constructor` hiện một bộ tên "Object";
     - `pages/study/?deck=constructor` báo "Xong rồi!" thay vì "Không tìm thấy".
@@ -884,7 +884,7 @@
 
 ## 2026-11-11 — Trang Tạo thẻ (C1, C2, C3)
 
-- **Người làm:** Leader (Leader nhận C1–C3 thay Thành viên 3).
+- **Người làm:** Tiến Phát (Tiến Phát nhận C1–C3 thay Thành viên 3).
 - **Đã xong:**
   - Trang Tạo thẻ thành nơi soạn một bộ thẻ: `pages/create/` tạo bộ mới, `?deck=<id>` sửa bộ đó. Dropdown chọn bộ, ô tên / số thẻ mới mỗi ngày / mô tả, danh sách dòng thẻ 2 mặt có nút xóa, nút "Thêm thẻ", thanh Lưu dính ở đáy (Ctrl+Enter cũng lưu).
   - Kiểm tra mọi ô trước khi ghi; nhắc thẻ trùng mặt trước; hỏi xác nhận khi xóa thẻ đã lưu, khi đổi bộ lúc còn thay đổi chưa lưu, và khi rời trang.
@@ -892,7 +892,7 @@
   - Đã thử với `?seed`, `?reset`, `?deck=` sai id, ở 375px, 800px, 1280px: không cuộn ngang, Console không có lỗi. Sửa thẻ đã ôn vẫn giữ nguyên tiến độ SM-2. `npm test` 37/37.
   - Nhánh `feature/create`.
 - **Quyết định:**
-  - Làm bản đơn giản theo yêu cầu của Leader: thẻ giữ 2 mặt `front`/`back`, không chờ L6; khi làm L6 thì đổi ô nhập của mỗi dòng.
+  - Làm bản đơn giản theo yêu cầu của Tiến Phát: thẻ giữ 2 mặt `front`/`back`, không chờ L6; khi làm L6 thì đổi ô nhập của mỗi dòng.
   - Một trang vừa tạo vừa sửa bộ, lưu một lần cho cả bộ, thay cho form thêm từng thẻ.
   - Bỏ C6 (danh sách thẻ đã thay nó); C4, C5 để sau; C8 vẫn chờ L6.
   - Cảnh báo thẻ trùng dùng chữ phụ `--text-2` kèm icon `triangle-alert`, không dùng màu vàng, vì `tokens.css` chưa có màu cảnh báo.
@@ -918,18 +918,18 @@
   - Ô thẻ mới mỗi ngày để trống thì trang báo lỗi, không gửi xuống `updateDeck` (tránh lỗi B2).
   - Xóa thẻ và "Học lại từ đầu" đều hỏi xác nhận, vì không hoàn tác được.
 - **Tiếp theo:** khi L6 xong: đổi `COVER_COLORS[i % 6]` trong `album.js` sang `deck.color`, sửa `cardFront` / `cardBack` ở đầu `detail.js` theo trường mới (gắn `lang="ja"`), thêm chọn màu bìa vào dialog sửa bộ (A5).
-- **Vướng mắc:** `?deck=constructor` vẫn hiện như một bộ có thật cho tới khi Leader sửa lỗi B4 trong `core/storage.js`.
+- **Vướng mắc:** `?deck=constructor` vẫn hiện như một bộ có thật cho tới khi Tiến Phát sửa lỗi B4 trong `core/storage.js`.
 
 ## 2026-11-11 — Trang Học (S1–S8)
 
-- **Người làm:** AT.
+- **Người làm:** Trọng Phát.
 - **Đã xong:** luồng chọn bộ, lật thẻ, chấm điểm, xem kết quả và tiếp tục khi thẻ đến hạn. Hoàn tác hiện lại đúng thẻ vừa chấm kể cả khi thẻ khác đến hạn. Dùng các thành phần chung của styleguide, bỏ nút phát âm theo phạm vi sản phẩm. Bản triển khai ở nhánh `feature/study`.
 - **Kiểm tra:** 37 test qua. Đã thử trên Edge với `?seed`, `?reset`, mã bộ sai, phím tắt, hoàn tác, tự tiếp tục, chế độ giảm chuyển động và màn hình 375px.
-- **Tiếp theo:** mở PR cho Leader review. Khi L6 xong, cập nhật mặt thẻ theo cấu trúc thẻ tiếng Nhật.
+- **Tiếp theo:** mở PR cho Tiến Phát review. Khi L6 xong, cập nhật mặt thẻ theo cấu trúc thẻ tiếng Nhật.
 
 ## 2026-11-11 — Cột điều hướng và khung Trang chủ (L12)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - Thay header ngang bằng cột điều hướng ở cả 4 trang và styleguide, làm giống cột icon trong mẫu: cột nổi bo góc, logo, 4 nút tròn chỉ có icon Lucide (rê chuột hoặc Tab tới thì hiện tên), nút furigana ở đáy. Dưới 768px thành thanh tab 5 ô ở đáy, có nhãn chữ.
   - Thêm biến `--rail-width`, `--tabbar-height`; đổi `--z-header` thành `--z-nav`; toast nằm giữa phần nội dung và nổi trên thanh tab.
@@ -939,7 +939,7 @@
   - Nhánh `styles/giao-dien-matcha`.
 - **Quyết định:**
   - Làm thẳng, không qua prototype. Đã chốt: cột rộng 72px, thanh tab cao 64px, panel phải 300px, logo chữ 覚.
-  - Leader xem bản đầu, thấy chưa giống mẫu, nên chốt lại 2 quyết định của vòng hỏi đáp trước:
+  - Tiến Phát xem bản đầu, thấy chưa giống mẫu, nên chốt lại 2 quyết định của vòng hỏi đáp trước:
     - Bỏ nhãn chữ trên cột ở màn hình rộng, thay bằng tooltip; điện thoại vẫn có nhãn.
     - Mục đang chọn dùng xanh matcha đậm thay cho xanh nhạt (mẫu dùng màu đen).
   - Trang chủ chia 2 cột từ 1024px chứ không phải 768px, vì ở 768px cột chính còn quá hẹp ([design.md › Trang chủ](design.md#trang-chủ)).
@@ -951,7 +951,7 @@
 
 ## 2026-11-11 — Màu và chữ mới, tài liệu giao diện (L11)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:**
   - Học theo một mẫu dashboard giáo dục, chốt qua 2 vòng hỏi đáp.
   - Đổi `styles/tokens.css`: màu chính xanh matcha `#527a2e`, nền xám ánh lục, heatmap xanh, 6 màu bìa pastel, biến cho biểu đồ.
@@ -971,7 +971,7 @@
 
 ## 2026-11-11 — Bộ tài liệu `docs/` (L10)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** chuyển `TASKS.md` thành `docs/tasks.md` (thêm cột trạng thái, task L6–L10, bảng lỗi B1–B5, bỏ S9); viết `docs/product.md`, `docs/architecture.md`, `docs/conventions.md` và file này; thêm `AGENTS.md` + `CLAUDE.md` cho agent; rút gọn `README.md`. Nhánh `docs/tai-lieu-du-an`.
 - **Quyết định:** tài liệu để trong `docs/`, viết bằng tiếng Việt. Mỗi thông tin chỉ ghi ở một file (bảng ở [conventions.md › Tài liệu](conventions.md#tài-liệu)). Mỗi PR cập nhật `tasks.md` và thêm một mục vào nhật ký này.
 - **Tiếp theo:** L6 thẻ tiếng Nhật, sửa luôn B1–B5; L2 bật bảo vệ nhánh `main`, điền `CODEOWNERS`.
@@ -979,16 +979,16 @@
 
 ## 2026-11-10 — Hệ thống giao diện (L4)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** `styles/tokens.css`, `styles/components.css`, font Noto Sans JP, trang `pages/styleguide/`, đổi tên class sang kiểu Bootstrap ở 4 trang. Commit `e80b4a2`, 37/37 test xanh.
 - **Quyết định:**
   - Giao diện: chỉ CSS tự viết (bỏ ý dùng Tailwind và thư viện Bootstrap), không có JS cho component, bỏ dark mode, tên class kiểu Bootstrap, `base.css` `@import` 2 file mới nên 4 file HTML không phải sửa. Styleguide là công cụ dev, xóa trước khi nộp.
   - Sản phẩm: app chỉ để học tiếng Nhật, có furigana, không có âm thanh. Thẻ sẽ có trường riêng (`term`, `meaning`, …). Furigana là nút bật/tắt chung. Đổi được chiều học. Giai đoạn sau có thêm dạng bài tập, ghi chú. Chi tiết ở [product.md](product.md).
-- **Vướng mắc:** Claude trên web không push được (Claude GitHub App chưa được cài cho tài khoản sở hữu repo). Commit được chuyển về máy Leader bằng git bundle rồi push thẳng lên `main`, không qua PR.
+- **Vướng mắc:** Claude trên web không push được (Claude GitHub App chưa được cài cho tài khoản sở hữu repo). Commit được chuyển về máy Tiến Phát bằng git bundle rồi push thẳng lên `main`, không qua PR.
 
 ## 2026-11-10 — Review `core/` và chốt cấu trúc code
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** review toàn bộ `core/`, 4 trang, CSS và test. 37/37 test xanh, kể cả khi chạy ở 5 múi giờ khác nhau; SM-2 khớp với Anki. Tìm ra 4 lỗi và vài điểm nhỏ, ghi ở [tasks.md › Lỗi đã biết](tasks.md#lỗi-đã-biết-trong-core) (B1–B5).
 - **Quyết định:**
   - 4 lỗi để sau, sửa cùng lúc khi làm lại `core/` cho thẻ tiếng Nhật.
@@ -996,5 +996,5 @@
 
 ## 2026-11-10 — Codebase nền (L1)
 
-- **Người làm:** Leader.
+- **Người làm:** Tiến Phát.
 - **Đã xong:** tạo repo; cấu trúc mỗi trang một folder; `core/` (lưu localStorage, SM-2, chọn thẻ, dữ liệu mẫu) với 37 test; CSS chung; khung 4 trang có sẵn khung `.todo` và đoạn `DEMO`; `TASKS.md` phân việc. Commit `41b70c6`.

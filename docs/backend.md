@@ -15,16 +15,16 @@ Server và database đã có code (PR #36, #37), frontend đã nối API (BE5–
 
 | Thành phần | Chọn | Trạng thái |
 |---|---|---|
-| Ngôn ngữ server | Node.js | **Đã chốt** (Leader, 2026-11-21) |
+| Ngôn ngữ server | Node.js | **Đã chốt** (Tiến Phát, 2026-11-21) |
 | Phiên bản Node | Node.js 24 (`engines: >=24`, image `node:24-alpine`) | **Đã chốt** (2026-11-25) |
 | Framework | Express 5 | **Đã chốt** (GĐ0, 2026-11-25) |
-| Chạy server | Docker Compose trên máy của kakushi | **Đã chốt** (Leader, 2026-11-22) |
-| Database | PostgreSQL 16 (container `postgres:16-alpine`) | **Đã chốt** (Leader, 2026-11-22) |
-| Ra mạng | Cloudflare Tunnel, tên miền riêng, cùng domain cho web và `/api` | **Đã chốt** (Leader, 2026-11-22) |
+| Chạy server | Docker Compose trên máy của Thuận Phát | **Đã chốt** (Tiến Phát, 2026-11-22) |
+| Database | PostgreSQL 16 (container `postgres:16-alpine`) | **Đã chốt** (Tiến Phát, 2026-11-22) |
+| Ra mạng | Cloudflare Tunnel, tên miền riêng, cùng domain cho web và `/api` | **Đã chốt** (Tiến Phát, 2026-11-22) |
 | Thư viện DB | `pg` (node-postgres), SQL có tham số; không dùng ORM | **Đã chốt** (GĐ0, 2026-11-25) |
 | Đăng nhập | Google OAuth (Google Identity Services, server xác minh ID token bằng `google-auth-library`) + JWT `HS256` của app trong cookie `nholau_session` (`httpOnly; Secure; SameSite=Lax`), 7 ngày, không có refresh token | **Đã chốt** (GĐ0, 2026-11-25) |
 | Migration | File SQL đánh số trong `db/migrations/` (VD `001_init.sql`), chạy bằng `db/migrate.js` | **Đã chốt** (GĐ0, 2026-11-25) |
-| AI | Gemini API (key lấy từ Google AI Studio), model loại Flash | **Đã chốt** (Leader, 2026-11-22) |
+| AI | Gemini API (key lấy từ Google AI Studio), model loại Flash | **Đã chốt** (Tiến Phát, 2026-11-22) |
 | Chạy local | `docker compose up` | **Đã chốt** |
 | Chế độ khách | Giữ localStorage cho người chưa đăng nhập; đăng nhập lần đầu mà máy có dữ liệu thì hỏi "Đưa dữ liệu trên máy lên tài khoản?" (BE7) | **Đã chốt** (GĐ0, 2026-11-25) |
 
@@ -57,7 +57,7 @@ Docker Compose (mạng nội bộ):
 ```
 
 - **Chạy local:** `docker compose up` (chỉ bật `app` và `db`; `tunnel` nằm ở profile `prod` nên không chạy).
-- **Chạy thật (máy kakushi):** `docker compose --profile prod up -d --build`, các service đặt `restart: unless-stopped`.
+- **Chạy thật (máy Thuận Phát):** `docker compose --profile prod up -d --build`, các service đặt `restart: unless-stopped`.
 - **Serve file tĩnh theo danh sách cho phép:** chỉ `index.html`, `/pages`, `/core`, `/styles`, `/dev`. Không serve cả thư mục gốc repo (lộ `.env`, `db/`, `server/`).
 - **Cloudflare:** rule *Bypass cache* cho `/api/*`; app cũng gửi `Cache-Control: no-store` cho mọi `/api/*`. IP thật của người dùng lấy từ header `CF-Connecting-IP` (dùng cho rate limit); không thì mọi request trùng IP của `cloudflared`.
 - **TLS nối DB (`PGSSLMODE`):** trong mạng nội bộ Docker để `disable`; nối DB ở máy khác thì `require`. Đặt qua `.env` theo môi trường.
@@ -320,7 +320,7 @@ Chưa cần bảng `idempotency_keys`, vì mọi thao tác đã có id do trình
 
 ## Chưa chốt
 
-Hỏi Leader trước khi làm các phần này.
+Hỏi Tiến Phát trước khi làm các phần này.
 
 - **Hạn nộp** của phần backend.
-- **Vị trí giao diện AI:** kakushi đã chọn nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" (2026-12-11, cùng lúc làm AI1–AI4). Leader duyệt hoặc đổi khi review PR.
+- **Vị trí giao diện AI:** Thuận Phát đã chọn nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" (2026-12-11, cùng lúc làm AI1–AI4). Tiến Phát duyệt hoặc đổi khi review PR.

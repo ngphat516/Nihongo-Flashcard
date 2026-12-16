@@ -10,12 +10,12 @@ Mọi quyết định kỹ thuật (PostgreSQL 16, Node.js + Express, Docker Com
 
 | Vai trò | Phụ trách | Phạm vi thư mục / file chính | Đầu ra cốt lõi |
 |---|---|---|---|
-| **Daika** | **Database + JWT / Google OAuth** | `db/migrations/001_init.sql`, `db/migrate.js`, `server/db/pool.js`, `server/auth/` | Schema 4 bảng + migration, connection pool + helper transaction, middleware auth (`req.user.id`), Google OAuth + JWT cookie + rate-limit |
-| **At** | **Thiết kế & triển khai API** | `server/index.js`, `server/routes/`, `server/db/mapper.js`, `tests/api/*.test.js` | Khung Express (`createApp()`), static allowlist, bảo mật HTTP, toàn bộ CRUD + filter + transaction routes, test tích hợp 2 user |
-| **Tiến Phát (Leader)** | **Nối Frontend + Quản lý** | `core/models.js`, `core/migrate.js`, `core/storage.js`, `core/repo.js`, `dev/dev.js`, 4 file `index.html`, `styles/`, `pages/*/` | `L16` bỏ `jlpt`, `storage.js` 2 chế độ (khách/đăng nhập), nút đăng nhập/đăng xuất, đồng bộ dữ liệu khách, trạng thái mạng/loading, review PR & kiểm thử bảo mật cuối |
-| **kakushi** | **AI tạo thẻ từ PDF + Deploy / Hạ tầng** | `Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`, `db/migrations/002_ai_usage.sql`, `server/ai/`, `server/routes/ai.js`, UI tách PDF & xem trước AI | Docker Compose (`app`, `db`, `tunnel`), Cloudflare Tunnel + backup `pg_dump`, `pdf.js` client, `/api/ai/cards` + Gemini Flash + `AI_MOCK=1` + hạn mức `ai_usage` + UI xem trước |
+| **Tấn Phát** | **Database + JWT / Google OAuth** | `db/migrations/001_init.sql`, `db/migrate.js`, `server/db/pool.js`, `server/auth/` | Schema 4 bảng + migration, connection pool + helper transaction, middleware auth (`req.user.id`), Google OAuth + JWT cookie + rate-limit |
+| **Trọng Phát** | **Thiết kế & triển khai API** | `server/index.js`, `server/routes/`, `server/db/mapper.js`, `tests/api/*.test.js` | Khung Express (`createApp()`), static allowlist, bảo mật HTTP, toàn bộ CRUD + filter + transaction routes, test tích hợp 2 user |
+| **Tiến Phát** | **Nối Frontend + Quản lý** | `core/models.js`, `core/migrate.js`, `core/storage.js`, `core/repo.js`, `dev/dev.js`, 4 file `index.html`, `styles/`, `pages/*/` | `L16` bỏ `jlpt`, `storage.js` 2 chế độ (khách/đăng nhập), nút đăng nhập/đăng xuất, đồng bộ dữ liệu khách, trạng thái mạng/loading, review PR & kiểm thử bảo mật cuối |
+| **Thuận Phát** | **AI tạo thẻ từ PDF + Deploy / Hạ tầng** | `Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`, `db/migrations/002_ai_usage.sql`, `server/ai/`, `server/routes/ai.js`, UI tách PDF & xem trước AI | Docker Compose (`app`, `db`, `tunnel`), Cloudflare Tunnel + backup `pg_dump`, `pdf.js` client, `/api/ai/cards` + Gemini Flash + `AI_MOCK=1` + hạn mức `ai_usage` + UI xem trước |
 
-**Nguyên tắc chia ranh giới:** mỗi người sở hữu rõ thư mục của mình để hạn chế conflict khi merge. Mọi thay đổi ở `core/`, `server/index.js`, `db/migrations/` phải qua Leader review.
+**Nguyên tắc chia ranh giới:** mỗi người sở hữu rõ thư mục của mình để hạn chế conflict khi merge. Mọi thay đổi ở `core/`, `server/index.js`, `db/migrations/` phải qua Tiến Phát review.
 
 ---
 
@@ -26,47 +26,47 @@ Chốt trước khi tách nhánh code. Nếu cần sửa bất kỳ điểm nào
 ### 2.1. Cây thư mục và quyền sở hữu file
 
 ```text
-docker-compose.yml              # kakushi (Leader review)
-Dockerfile                      # kakushi (Leader review)
-.dockerignore                   # kakushi (không đưa .env, test, ảnh review vào image)
-.env.example                    # kakushi (cả nhóm bổ sung tên biến nếu thêm)
-.env.db.example                 # kakushi (POSTGRES_PASSWORD của role quản trị, app không đọc)
-.gitignore                      # kakushi (thêm .env, .env.*, !.env.example, !.env.db.example)
+docker-compose.yml              # Thuận Phát (Tiến Phát review)
+Dockerfile                      # Thuận Phát (Tiến Phát review)
+.dockerignore                   # Thuận Phát (không đưa .env, test, ảnh review vào image)
+.env.example                    # Thuận Phát (cả nhóm bổ sung tên biến nếu thêm)
+.env.db.example                 # Thuận Phát (POSTGRES_PASSWORD của role quản trị, app không đọc)
+.gitignore                      # Thuận Phát (thêm .env, .env.*, !.env.example, !.env.db.example)
 
 db/
-  migrate.js                    # Daika (chạy tất cả *.sql theo thứ tự)
-  prepare.js                    # kakushi, Daika review (role nholau_app + migration + cấp quyền DML; service migrate của Docker)
+  migrate.js                    # Tấn Phát (chạy tất cả *.sql theo thứ tự)
+  prepare.js                    # Thuận Phát, Tấn Phát review (role nholau_app + migration + cấp quyền DML; service migrate của Docker)
   migrations/
-    001_init.sql                # Daika (4 bảng: users, decks, cards, review_logs)
-    002_ai_usage.sql            # kakushi (bảng ai_usage cho hạn mức AI)
+    001_init.sql                # Tấn Phát (4 bảng: users, decks, cards, review_logs)
+    002_ai_usage.sql            # Thuận Phát (bảng ai_usage cho hạn mức AI)
 
 server/
-  index.js                      # At (export createApp() + khởi động listen khi chạy trực tiếp; gắn router theo thứ tự ở 4.2 bước 1)
+  index.js                      # Trọng Phát (export createApp() + khởi động listen khi chạy trực tiếp; gắn router theo thứ tự ở 4.2 bước 1)
   db/
-    pool.js                     # Daika (1 Pool dùng chung + helper withTransaction)
-    mapper.js                   # At (đổi snake_case DB <-> camelCase JSON)
+    pool.js                     # Tấn Phát (1 Pool dùng chung + helper withTransaction)
+    mapper.js                   # Trọng Phát (đổi snake_case DB <-> camelCase JSON)
   auth/
-    middleware.js               # Daika (requireAuth + hỗ trợ X-Dev-User ở dev)
-    google.js                   # Daika (xác minh ID token Google)
-    jwt.js                      # Daika (ký/xác minh HS256, cookie helper)
-    rate-limit.js               # Daika (rate-limit theo CF-Connecting-IP cho /api/auth/google)
+    middleware.js               # Tấn Phát (requireAuth + hỗ trợ X-Dev-User ở dev)
+    google.js                   # Tấn Phát (xác minh ID token Google)
+    jwt.js                      # Tấn Phát (ký/xác minh HS256, cookie helper)
+    rate-limit.js               # Tấn Phát (rate-limit theo CF-Connecting-IP cho /api/auth/google)
   routes/
-    health.js                   # At (GET /api/health)
-    auth.js                     # Daika (GET /api/auth/config, POST /api/auth/google, POST /api/auth/logout, GET /api/me)
-    collections.js              # At (CRUD /api/:c, batch, delete, DELETE /api/me/data)
-    reviews.js                  # At (POST /api/reviews, POST /api/reviews/:id/undo)
-    ai.js                       # kakushi (POST /api/ai/cards)
+    health.js                   # Trọng Phát (GET /api/health)
+    auth.js                     # Tấn Phát (GET /api/auth/config, POST /api/auth/google, POST /api/auth/logout, GET /api/me)
+    collections.js              # Trọng Phát (CRUD /api/:c, batch, delete, DELETE /api/me/data)
+    reviews.js                  # Trọng Phát (POST /api/reviews, POST /api/reviews/:id/undo)
+    ai.js                       # Thuận Phát (POST /api/ai/cards)
   ai/
-    provider.js                 # kakushi (generateCards(text) gọi Gemini Flash hoặc AI_MOCK=1)
-    prompt.js                   # kakushi (system prompt + khối phân cách chống prompt injection)
-    validate.js                 # kakushi (parse JSON, validateCard, parseFurigana, tối đa 50 thẻ)
+    provider.js                 # Thuận Phát (generateCards(text) gọi Gemini Flash hoặc AI_MOCK=1)
+    prompt.js                   # Thuận Phát (system prompt + khối phân cách chống prompt injection)
+    validate.js                 # Thuận Phát (parse JSON, validateCard, parseFurigana, tối đa 50 thẻ)
 ```
 
 ### 2.2. Quy ước `req.user.id` và Auth giả cho dev (`X-Dev-User`)
 
 - Middleware xác thực gắn `req.user = { id }` vào `req` khi hợp lệ; chưa đăng nhập → trả `401`.
 - Mọi route dữ liệu và AI **chỉ lấy user từ `req.user.id`**, tuyệt đối bỏ qua `userId` / `user_id` trong body hoặc query.
-- **Auth giả khi dev (để At và kakushi code song song khi Daika chưa xong Google OAuth):**
+- **Auth giả khi dev (để Trọng Phát và Thuận Phát code song song khi Tấn Phát chưa xong Google OAuth):**
   - Chỉ kích hoạt khi **cả hai** điều kiện đúng: `process.env.NODE_ENV === 'development' && process.env.DEV_AUTH === '1'`.
   - Nếu thỏa điều kiện và request có header `X-Dev-User: <uuid>`, middleware coi như đã đăng nhập với `req.user = { id: <uuid> }` (validate đúng định dạng UUID; sai định dạng trả `400`).
   - Ở `NODE_ENV=production` (hoặc khi `DEV_AUTH !== '1'`), header `X-Dev-User` **bị bỏ qua hoàn toàn** — bắt buộc có cookie JWT hợp lệ. Phải có test tự động chứng minh điều này.
@@ -127,20 +127,20 @@ BACKUP_DIR=
 
 | Biến | Ai dùng chính | Ghi chú |
 |---|---|---|
-| `DATABASE_URL`, `PGSSLMODE` | Daika, kakushi | Docker nội bộ đặt `PGSSLMODE=disable`; DB ngoài đặt `require` |
-| `JWT_SECRET`, `GOOGLE_CLIENT_ID` | Daika, Tiến Phát | `JWT_SECRET` tối thiểu 32 byte ngẫu nhiên (`openssl rand -base64 48`), khác nhau giữa local và prod |
-| `DEV_AUTH`, `NODE_ENV` | Daika, At, kakushi | Prod luôn `NODE_ENV=production`, `DEV_AUTH=0` |
-| `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_MOCK`, `AI_DAILY_LIMIT` | kakushi | Test chạy với `AI_MOCK=1`, tuyệt đối không gọi Gemini thật. `GEMINI_MODEL` để trống thì dùng `DEFAULT_MODEL` trong `server/ai/provider.js`; chỉ đặt khi Google ngừng model đó |
-| `CLOUDFLARE_TUNNEL_TOKEN` | kakushi | Chỉ dùng ở profile `prod` |
-| `BACKUP_DIR` | kakushi | Chỉ dùng ở profile `prod`: thư mục backup trên máy, để trống là `./backups` |
+| `DATABASE_URL`, `PGSSLMODE` | Tấn Phát, Thuận Phát | Docker nội bộ đặt `PGSSLMODE=disable`; DB ngoài đặt `require` |
+| `JWT_SECRET`, `GOOGLE_CLIENT_ID` | Tấn Phát, Tiến Phát | `JWT_SECRET` tối thiểu 32 byte ngẫu nhiên (`openssl rand -base64 48`), khác nhau giữa local và prod |
+| `DEV_AUTH`, `NODE_ENV` | Tấn Phát, Trọng Phát, Thuận Phát | Prod luôn `NODE_ENV=production`, `DEV_AUTH=0` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_MOCK`, `AI_DAILY_LIMIT` | Thuận Phát | Test chạy với `AI_MOCK=1`, tuyệt đối không gọi Gemini thật. `GEMINI_MODEL` để trống thì dùng `DEFAULT_MODEL` trong `server/ai/provider.js`; chỉ đặt khi Google ngừng model đó |
+| `CLOUDFLARE_TUNNEL_TOKEN` | Thuận Phát | Chỉ dùng ở profile `prod` |
+| `BACKUP_DIR` | Thuận Phát | Chỉ dùng ở profile `prod`: thư mục backup trên máy, để trống là `./backups` |
 
 Container `app` đọc cả file `.env`, nên mật khẩu role quản trị PostgreSQL **không** để ở đây. Nó nằm trong `.env.db` (mẫu `.env.db.example`, chỉ một biến `POSTGRES_PASSWORD`), chỉ container `db` và `migrate` đọc. `DATABASE_URL` trong `.env` luôn là role `nholau_app`; bước `migrate` lấy tên role và mật khẩu từ chính biến này để tạo role (BE1).
 
 ### 2.5. Quy tắc migration
 
 - File đặt trong `db/migrations/` theo dạng `001_<ten>.sql`, `002_<ten>.sql`.
-- `001_init.sql` thuộc **Daika** (4 bảng lõi).
-- `002_ai_usage.sql` thuộc **kakushi** (bảng theo dõi hạn mức AI).
+- `001_init.sql` thuộc **Tấn Phát** (4 bảng lõi).
+- `002_ai_usage.sql` thuộc **Thuận Phát** (bảng theo dõi hạn mức AI).
 - Nếu cần thêm `003_...`, phải báo cả nhóm trước để tránh trùng số. Không bao giờ sửa tay cấu trúc bảng trên DB thật mà không qua file migration.
 
 ---
@@ -173,7 +173,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 
 ## 4. Hướng dẫn triển khai chi tiết từng vai
 
-### 4.1. Daika — Database + JWT / Google OAuth
+### 4.1. Tấn Phát — Database + JWT / Google OAuth
 
 #### Phạm vi file
 - `db/migrations/001_init.sql`
@@ -227,7 +227,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
      3. Truy vấn DB kiểm tra `token_version` trong bảng `users` phải khớp `payload.tv` (để hỗ trợ vô hiệu hóa toàn bộ phiên khi tăng `token_version`).
      4. Chỉ gắn `req.user = { id: user.id }` và gọi `next()` khi tìm thấy phiên khớp. Thiếu cookie, JWT sai hoặc hết hạn, user không còn hoặc phiên bản lệch → `401 UNAUTHORIZED`. Khi lỗi máy chủ cản trở việc kiểm tra, dừng request với `503 INTERNAL_ERROR` theo bảng mã lỗi. Frontend giữ dấu đăng nhập để lần sau kiểm tra lại.
 
-#### Bẫy cần tránh & Checklist nghiệm thu (Daika)
+#### Bẫy cần tránh & Checklist nghiệm thu (Tấn Phát)
 - Không dùng `TIMESTAMP` của Postgres — giữ nguyên `BIGINT` (ms) để khớp `Date.now()` của JS.
 - Không lưu `access_token` hay `refresh_token` của Google vào DB.
 - **Test bắt buộc (`tests/api/auth.test.js`):**
@@ -238,7 +238,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 
 ---
 
-### 4.2. At — Thiết kế & triển khai API
+### 4.2. Trọng Phát — Thiết kế & triển khai API
 
 #### Phạm vi file
 - `server/index.js`
@@ -262,10 +262,10 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
    - **Thứ tự gắn router (bắt buộc):** Express so route theo thứ tự đăng ký. Nếu `collections` gắn trước thì `GET /api/me` khớp `/api/:c` (`c = "me"`) và trả `404`, khiến `storage.js` luôn coi người dùng là khách; `DELETE /api/me/data` cũng vậy.
      ```js
      app.use('/api', healthRouter);       // GET /health
-     app.use('/api', authRouter);         // /auth/*, GET /me   (Daika)
-     app.use('/api', meDataRouter);       // DELETE /me/data    (At)
+     app.use('/api', authRouter);         // /auth/*, GET /me   (Tấn Phát)
+     app.use('/api', meDataRouter);       // DELETE /me/data    (Trọng Phát)
      app.use('/api', reviewsRouter);      // /reviews, /reviews/:id/undo
-     app.use('/api', aiRouter);           // /ai/cards          (kakushi)
+     app.use('/api', aiRouter);           // /ai/cards          (Thuận Phát)
      app.use('/api', collectionsRouter);  // /:c, /:c/:id … LUÔN ĐỂ CUỐI
      ```
    - **Kiểm soát request:**
@@ -331,7 +331,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
        2. Nếu 0 dòng (lượt ôn đã được hoàn tác ở request trước đó): đọc thẻ hiện tại của user và trả `200 { card }` (idempotent, không hoàn tác thêm lần nữa).
        3. Nếu xóa được log → `UPDATE cards SET state=…, due=…, interval=…, ease=…, step=…, reps=…, lapses=…, last_review=…, updated_at=… WHERE id = $1 AND user_id = $2`, mọi trường tiến độ lấy giá trị của `card` trong body, rồi trả `200 { card }`.
 
-#### Bẫy cần tránh & Checklist nghiệm thu (At)
+#### Bẫy cần tránh & Checklist nghiệm thu (Trọng Phát)
 - **Chống cướp UUID xuyên user:** Nếu user B gửi `PUT /api/decks/<id_cua_user_A>`, câu `ON CONFLICT (id) DO UPDATE` có `WHERE decks.user_id = $me` sẽ không cập nhật được dòng nào (0 rows returned) → phải bắt trường hợp này và trả `404`, tuyệt đối không cho user B ghi đè dữ liệu user A. Với `POST /api/:c/batch`, user B gửi item có id của user A thì `DO NOTHING` bỏ qua, bước `SELECT … user_id <> $me` phát hiện ra → rollback cả lượt, trả `404`, dữ liệu user A còn nguyên.
 - **Kế hoạch test 2 user (bắt buộc cho mọi route mới; khung ở BE13, chạy lại trên DB Docker ở BE14):**
   - Tạo 2 user giả `USER_A` và `USER_B` (qua `X-Dev-User` khi test tích hợp hoặc token JWT test).
@@ -342,7 +342,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 
 ---
 
-### 4.3. Tiến Phát (Leader) — Nối Frontend + Quản lý
+### 4.3. Tiến Phát — Nối Frontend + Quản lý
 
 #### Phạm vi file
 - `core/models.js`, `core/migrate.js`, `core/storage.js`, `core/repo.js`, `dev/dev.js`
@@ -390,14 +390,14 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 
 5. **Nút đăng nhập / đăng xuất & đồng bộ dữ liệu khách** (BE6, BE7)
    - Đăng nhập thành công thì gọi `rememberSignedIn(true)` (`core/storage.js`) rồi tải lại trang; đăng xuất thì `rememberSignedIn(false)`. Thiếu bước này thì app vẫn coi là khách.
-   - Script Google Identity Services **chỉ tải khi cần** (mở bảng đăng nhập, bấm Đăng xuất), không đặt trong 4 file HTML, để khách mở trang không gửi request nào tới Google (Leader chốt 2026-11-28, BE6). Client ID lấy từ `GET /api/auth/config`.
+   - Script Google Identity Services **chỉ tải khi cần** (mở bảng đăng nhập, bấm Đăng xuất), không đặt trong 4 file HTML, để khách mở trang không gửi request nào tới Google (Tiến Phát chốt 2026-11-28, BE6). Client ID lấy từ `GET /api/auth/config`.
    - Thêm khu vực tài khoản ở cột điều hướng `.rail` (cả 4 file HTML + `styles/base.css`): hiển thị nút **"Đăng nhập Google"** khi là khách; khi đã đăng nhập hiện avatar nhỏ + tên + nút **"Đăng xuất"** (`POST /api/auth/logout`). Kiểm tra gọn ở cả `1440px` và `375px` (thanh tab dưới đáy).
    - **Đưa dữ liệu khách lên tài khoản:** khi vừa đăng nhập thành công mà `localStorage` (`nholau:decks`, `nholau:cards`, `nholau:reviewLogs`) có dữ liệu, bật hộp thoại hỏi: *"Bạn đang có dữ liệu trên máy. Đưa lên tài khoản?"*.
      - Nếu đồng ý → validate lại bằng logic nhập của C7 rồi đẩy lên server qua `POST /api/decks/batch`, `POST /api/cards/batch`, `POST /api/reviewLogs/batch` (dùng UUID sẵn có nên bấm lại không nhân đôi). Sau đó xóa hoặc đánh dấu đã chuyển ở localStorage.
      - **Đã làm (BE7):** kiểm tra bằng `validateDeck` / `validateCard` trong `core/guest-upload.js` (không import `pages/create/file-io.js`, vì `core/` không import file của trang); đưa lên xong thì xóa khỏi máy. Không sửa `server/`. Chi tiết ở [architecture.md › Các lớp JS](architecture.md#các-lớp-js), quyết định ở [product.md](product.md#đưa-dữ-liệu-trên-máy-lên-tài-khoản).
 
 6. **Trạng thái mạng & Điều phối / Kiểm thử cuối** (BE8, L3, BE11)
-   - Hoàn thiện trạng thái đang tải, báo lỗi mạng rõ ràng (tận dụng khung lỗi của `startPage`) trên **Trang chủ**, đồng thời nhắc Daika (`Album`), kakushi (`Tạo thẻ`), At (`Học`) làm phần của trang mình (mỗi người chỉ sửa folder trang của mình).
+   - Hoàn thiện trạng thái đang tải, báo lỗi mạng rõ ràng (tận dụng khung lỗi của `startPage`) trên **Trang chủ**, đồng thời nhắc Tấn Phát (`Album`), Thuận Phát (`Tạo thẻ`), Trọng Phát (`Học`) làm phần của trang mình (mỗi người chỉ sửa folder trang của mình).
    - Review mọi PR đụng `server/`, `db/`, `core/`, `styles/`.
    - Thực hiện kiểm thử bảo mật cuối cùng trên bản deploy thật (toàn bộ mục Bảo mật trong `docs/backend.md`).
 
@@ -409,14 +409,14 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 
 ---
 
-### 4.4. kakushi — AI tạo thẻ từ PDF + Deploy / Hạ tầng
+### 4.4. Thuận Phát — AI tạo thẻ từ PDF + Deploy / Hạ tầng
 
 #### Phạm vi file
 - `Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`
 - `db/migrations/002_ai_usage.sql`
 - `server/ai/provider.js`, `server/ai/prompt.js`, `server/ai/validate.js`
 - `server/routes/ai.js`
-- Frontend AI: tách chữ PDF (`pdf.js`), hộp thoại/giao diện xem trước AI + thêm vào bộ (vị trí trên trang Tạo thẻ hoặc nút chung chốt cùng Leader sau khi xong API), trạng thái mạng/loading trang Tạo thẻ (`pages/create/`).
+- Frontend AI: tách chữ PDF (`pdf.js`), hộp thoại/giao diện xem trước AI + thêm vào bộ (vị trí trên trang Tạo thẻ hoặc nút chung chốt cùng Tiến Phát sau khi xong API), trạng thái mạng/loading trang Tạo thẻ (`pages/create/`).
 
 #### Việc cần làm theo bước
 
@@ -436,7 +436,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
 3. **Cloudflare Tunnel, OAuth & Backup:** (BE9)
    - Cấu hình tên miền trên Cloudflare trỏ vào `http://app:3000` qua Tunnel.
    - Tạo Cache Rule trên Cloudflare: **Bypass cache** cho mọi đường dẫn `/api/*`.
-   - Phối hợp Leader thêm tên miền thật (`https://<ten-mien>`) và `http://localhost:3000` vào *Authorized JavaScript origins* trên Google Cloud Console.
+   - Phối hợp Tiến Phát thêm tên miền thật (`https://<ten-mien>`) và `http://localhost:3000` vào *Authorized JavaScript origins* trên Google Cloud Console.
    - Thiết lập cron `pg_dump` hằng ngày trên máy host ra file nén (`.sql.gz`), và **diễn tập xóa thử DB local / khôi phục lại từ file backup ít nhất 1 lần** để chắc chắn backup dùng được.
    - **Đã làm (BE9):** thay cron trên máy bằng service `backup` (profile `prod`) trong `docker-compose.yml`, vì máy chạy server là Windows và service tự chạy lại cùng Docker. File vẫn ra thư mục `backups/` trên máy (hoặc `BACKUP_DIR`). Có lệnh `now` và `restore`; cách dùng ở [README › Backup và khôi phục](../README.md#backup-và-khôi-phục). Server đã gửi `Cache-Control: no-store` cho mọi `/api/*` nên Cloudflare không cache dù không có Cache Rule; Cache Rule *Bypass cache* cho `/api/*` cũng đã bật thêm cho chắc.
 
@@ -480,7 +480,7 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
      - Nếu Gemini trả `429` (quota project trên Google AI Studio hết) → trả `429` với thông điệp `"AI đang quá tải, vui lòng thử lại sau."`, **không retry liên tục**.
 
 4. **Giao diện xem trước AI & đưa vào bộ:** (AI2; trạng thái mạng trang Tạo thẻ: BE8)
-   - Nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" (Leader duyệt ở PR #58). Chọn PDF xong chỉ điền sẵn khoảng trang gợi ý; người dùng kiểm tra rồi bấm "Tạo thẻ" mới gọi `POST /api/ai/cards` (mỗi lần gọi tốn một lượt).
+   - Nút "Tạo từ PDF" ở trang Tạo thẻ, cạnh "Nhập file" (Tiến Phát duyệt ở PR #58). Chọn PDF xong chỉ điền sẵn khoảng trang gợi ý; người dùng kiểm tra rồi bấm "Tạo thẻ" mới gọi `POST /api/ai/cards` (mỗi lần gọi tốn một lượt).
    - **Không bao giờ lưu thẳng kết quả AI.** Luôn mở bảng xem trước (dùng chung với Dán nhiều thẻ) cho phép:
      - Bỏ chọn những thẻ không muốn thêm.
      - Đánh dấu thẻ có khả năng trùng với thẻ đang có bằng `plainFurigana(card.term)` (không phân biệt hoa thường); thẻ trùng bỏ chọn sẵn.
@@ -488,9 +488,9 @@ Tất cả route đều nằm dưới prefix `/api`. Trừ `/api/health` và `/a
    - Dựng toàn bộ bảng xem trước bằng `h()` (`core/dom.js`) — **không dùng `innerHTML`**.
    - Bấm "Thêm N thẻ" → thẻ đã chọn thành dòng thẻ chưa lưu trong danh sách thẻ, sửa `term`, `meaning`, `reading`, `example` ở đó (không sửa trong bảng xem trước); bấm Lưu mới gọi `createCards()` qua `core/repo.js`, như Dán nhiều thẻ và Nhập file. Đang tạo bộ mới thì không gửi `deckId`.
    - Chạy mượt ở `1440px` và `375px`, không cuộn ngang; hộp thoại nằm gọn trong màn hình, chỉ khung bảng cuộn.
-   - Ngoài ra, cập nhật trạng thái đang tải / báo lỗi mạng / khóa nút Lưu ở trang Tạo thẻ (`pages/create/`, phần BE8 của kakushi).
+   - Ngoài ra, cập nhật trạng thái đang tải / báo lỗi mạng / khóa nút Lưu ở trang Tạo thẻ (`pages/create/`, phần BE8 của Thuận Phát).
 
-#### Bẫy cần tránh & Checklist nghiệm thu (kakushi)
+#### Bẫy cần tránh & Checklist nghiệm thu (Thuận Phát)
 - Không chạy Hermes Agent / agent có quyền terminal trong backend.
 - `npm test` tuyệt đối không gọi Gemini API thật (`AI_MOCK=1` hoặc stub `provider.js`, test bằng cả payload mẫu đúng định dạng lẫn payload sai/lỗi JSON/chứa `<script>`).
 - Xác nhận bằng trình duyệt/curl: `GET /.env`, `GET /server/ai/provider.js`, `GET /db/migrations/002_ai_usage.sql` đều trả `404`.
@@ -505,25 +505,25 @@ GĐ0 (1 buổi cả nhóm)
   └─ Chốt Hợp đồng chung (mục 2), chọn Express, chốt 3 điểm còn mở (chế độ khách, hạn nộp, vị trí nút AI) · GĐ0
 
 GĐ1 (chạy song song 4 người, không ai chờ ai)
-  ├─ kakushi : Hạ tầng Docker Compose + Dockerfile + .env.example + .gitignore (BE1 phần khung) · BE1
-  ├─ Daika   : db/migrations/001_init.sql + db/migrate.js + server/db/pool.js · BE12
-  ├─ At      : server/index.js (Express + allowlist + error handler + GET /api/health) + bộ khung test 2 user · BE13
+  ├─ Thuận Phát : Hạ tầng Docker Compose + Dockerfile + .env.example + .gitignore (BE1 phần khung) · BE1
+  ├─ Tấn Phát   : db/migrations/001_init.sql + db/migrate.js + server/db/pool.js · BE12
+  ├─ Trọng Phát      : server/index.js (Express + allowlist + error handler + GET /api/health) + bộ khung test 2 user · BE13
   └─ Tiến Phát: L16 (bỏ jlpt trong core/) + bật GitHub Secret scanning & Push protection · L16, L17
 
 GĐ2 (Server lõi chạy song song bằng auth giả X-Dev-User)
-  ├─ Daika   : Google OAuth + JWT cookie + requireAuth (thay X-Dev-User khi prod) + POST /api/auth/* & GET /api/me · BE2
-  ├─ At      : CRUD /api/:c + batch/delete + filter (?deckId, ?from, ?to) + /api/reviews & undo + test 2 user · BE3, BE10, BE4
-  ├─ kakushi : server/ai/* + 002_ai_usage.sql + POST /api/ai/cards (test với AI_MOCK=1) + tách chữ pdf.js · AI3, AI4, AI1
+  ├─ Tấn Phát   : Google OAuth + JWT cookie + requireAuth (thay X-Dev-User khi prod) + POST /api/auth/* & GET /api/me · BE2
+  ├─ Trọng Phát      : CRUD /api/:c + batch/delete + filter (?deckId, ?from, ?to) + /api/reviews & undo + test 2 user · BE3, BE10, BE4
+  ├─ Thuận Phát : server/ai/* + 002_ai_usage.sql + POST /api/ai/cards (test với AI_MOCK=1) + tách chữ pdf.js · AI3, AI4, AI1
   └─ Tiến Phát: core/storage.js 2 chế độ + nối core/repo.js + khóa dev.js khi đã đăng nhập · BE5
 
 GĐ3 (Ghép nối & Deploy thử nghiệm)
   ├─ Tiến Phát: Nút đăng nhập/xuất ở 4 trang HTML + CSS + luồng đưa dữ liệu khách lên tài khoản · BE6, BE7
-  ├─ kakushi : Deploy Cloudflare Tunnel + bypass cache /api/* + cron pg_dump & test restore · BE9
-  └─ At + Daika: Hoàn tất test tích hợp 2 user trên DB thật + rà soát lỗi 409 / idempotency · BE14
+  ├─ Thuận Phát : Deploy Cloudflare Tunnel + bypass cache /api/* + cron pg_dump & test restore · BE9
+  └─ Trọng Phát + Tấn Phát: Hoàn tất test tích hợp 2 user trên DB thật + rà soát lỗi 409 / idempotency · BE14
 
 GĐ4 (Hoàn thiện UI & Kiểm thử bảo mật cuối)
-  ├─ Cả 4 người: Trạng thái loading / lỗi mạng / khóa nút Lưu ở từng trang (Tiến Phát: Home, Daika: Album, kakushi: Create, At: Study) · BE8
-  ├─ kakushi : Giao diện xem trước AI + thêm vào bộ (sau khi chốt vị trí UI với Leader) · AI2
+  ├─ Cả 4 người: Trạng thái loading / lỗi mạng / khóa nút Lưu ở từng trang (Tiến Phát: Home, Tấn Phát: Album, Thuận Phát: Create, Trọng Phát: Study) · BE8
+  ├─ Thuận Phát : Giao diện xem trước AI + thêm vào bộ (sau khi chốt vị trí UI với Tiến Phát) · AI2
   └─ Tiến Phát: Chạy toàn bộ checklist Bảo mật (docs/backend.md) trên domain thật qua Cloudflare Tunnel · BE11
 ```
 
